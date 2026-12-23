@@ -10,6 +10,7 @@ dist/
 # On Windows, *.vault also matches this folder.
 !src/Apex.Vault/
 
+.claude/settings.local.json
 .claude/worktrees/
 TestResults/
 publish/
