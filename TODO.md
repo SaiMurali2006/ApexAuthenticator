@@ -2,28 +2,7 @@
 
 Work from top to bottom. Read [CLAUDE.md](CLAUDE.md) first. Remove an item when it is done and checked in the running app.
 
-## 1. Fix mouse clicks (bug, do this first)
-
-**Reported by the owner:** most elements can't be clicked with the mouse. They only react to the Enter key.
-
-**Why it was missed:** every UI test so far pressed buttons through UI Automation, which skips mouse input. No real mouse click was ever tested.
-
-**Cause: not found yet.** What is known:
-
-- Ruled out: the title bar drag area. It covers only the top 40 px (at 125% scaling), and Windows sends clicks below it to the app content.
-- Main suspect, not proven: the press animation. All three button styles in `Themes/Styles.xaml` set `motion:Bounce.Press`, and `AccountCard` and `DialogChrome` call `Springs.AttachPress`. It scales the button while the mouse is down, which may make the button lose the pointer before the click counts.
-- Also check: the entrance animations in `Springs.Enter`, and `CardReorder`, which listens to the pointer on the whole card list.
-- Posting `WM_LBUTTONDOWN` to the window doesn't work as a test. WinUI ignores it, even for controls that are fine.
-
-**Start here:**
-
-1. Click every kind of control with a real mouse and note which ones fail: icon buttons, normal buttons, cards, the card menu, dialog buttons, theme choices, colour swatches, the drop-down, the switch.
-2. Turn off "Animation effects" in Windows and try again. If clicks work, an animation is the cause.
-3. Remove the `Bounce.Press` setters. If that fixes it, animate something inside the button instead of the button itself.
-
-**Done when:** every control works with a real mouse, by touch and by keyboard, dragging a card still reorders it, and the press animation still feels bouncy.
-
-## 2. Recovery phrase
+## 1. Recovery phrase
 
 **Goal:** a 12-word phrase, like crypto wallets have, that opens the vault when the master password is forgotten.
 
@@ -51,7 +30,7 @@ Work from top to bottom. Read [CLAUDE.md](CLAUDE.md) first. Remove an item when 
 
 **Done when:** tests cover create, recover, wrong word, wrong checksum, replace, remove, password change, backups and tampering, version 2 files still open, and it works in the running app. Update the security model in CLAUDE.md and the "can't be recovered" warning in the README.
 
-## 3. Check by hand
+## 2. Check by hand
 
 None of this has been tested on a real device:
 
@@ -61,10 +40,11 @@ None of this has been tested on a real device:
 - [ ] Windows lock, sleep and sign-out all lock the vault
 - [ ] A copied code pastes correctly and is gone after 30 seconds
 - [ ] 150% text size, high contrast, two monitors with different scaling
+- [ ] Touch screen: tap buttons and dialogs, scroll the list with a finger
 - [ ] Windows 10
 - [ ] Memory over a long day. It grew from 160 to 194 MB over 22 quick locks and was levelling off.
 
-## 4. Ideas
+## 3. Ideas
 
 Ask the owner before starting any of these.
 

@@ -35,8 +35,9 @@ public static class DialogChrome
     private static void OnLoaded(object sender, RoutedEventArgs e)
     {
         var dialog = (ContentDialog)sender;
-        if (Find(dialog, "BackgroundElement") is not Border card) return;
-        Springs.Enter(card, 18, 0.9f);
+        if (Find(dialog, "Container") is not Border container || Find(container, "BackgroundElement") is not Border card) return;
+        // Not the card: WinUI sets its Translation for the shadow, see Springs.StateOf. The stock opening also scales it down from 1.05.
+        Springs.Enter(container, 18, 0.86f);
 
         // Content and buttons share one padding resource, which would double the gap between them.
         if (Find(card, "CommandSpace") is Grid commands) commands.Padding = commands.Padding with { Top = 0 };

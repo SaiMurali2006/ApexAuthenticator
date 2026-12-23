@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Numerics;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
@@ -194,6 +195,8 @@ public static class Springs
     {
         if (element.GetValue(StateProperty) is ElementState existing) return existing;
 
+        // WinUI stops sending pointer input to everything inside an element that has both UIElement.Translation and a handoff visual.
+        Debug.Assert(element.Translation == Vector3.Zero, "Animate a parent or child of this element instead: it would stop reacting to the mouse.");
         ElementCompositionPreview.SetIsTranslationEnabled(element, true);
         var visual = ElementCompositionPreview.GetElementVisual(element);
         visual.Properties.InsertVector3("Translation", Vector3.Zero);
