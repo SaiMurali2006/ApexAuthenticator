@@ -84,12 +84,14 @@ public sealed partial class VaultView : UserControl
             if (account.Id == edited || !slots.TryGetValue(account, out var slot))
             {
                 slot = new Border { Child = CreateCard(account) };
-                var delay = _shownBefore ? TimeSpan.Zero : Stagger * Math.Min(i, StaggeredCards);
+                var added = _shownBefore;
+                var delay = added ? TimeSpan.Zero : Stagger * Math.Min(i, StaggeredCards);
                 slot.Loaded += AnimateIn;
                 void AnimateIn(object sender, RoutedEventArgs e)
                 {
                     ((Border)sender).Loaded -= AnimateIn;
                     Springs.Enter(((Border)sender).Child, delay: delay);
+                    if (added) ((Border)sender).StartBringIntoView();
                 }
             }
             CardPanel.Children.Add(slot);
@@ -250,7 +252,14 @@ public sealed partial class VaultView : UserControl
     private async Task ShowQrAsync(Account account)
     {
         if (!await _host.ConfirmIdentityAsync("Show QR code", "The QR code holds the secret for this account. Enter your master password to show it.")) return;
-        await _host.ShowDialogAsync(new QrDialog(account));
+        QrDialog dialog;
+        try { dialog = new QrDialog(account); }
+        catch (ArgumentException)
+        {
+            _host.Toast("These names are too long for a QR code. Shorten them and try again.", ToastKind.Error);
+            return;
+        }
+        await _host.ShowDialogAsync(dialog);
     }
 
     private async Task DeleteAsync(Account account)

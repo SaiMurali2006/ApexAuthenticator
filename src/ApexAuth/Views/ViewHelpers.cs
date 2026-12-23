@@ -11,8 +11,10 @@ internal static class ViewHelpers
     {
         block.Text = message ?? "";
         block.Visibility = Visible(!string.IsNullOrEmpty(message));
-        if (!string.IsNullOrEmpty(message))
-            FrameworkElementAutomationPeer.CreatePeerForElement(block)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        if (string.IsNullOrEmpty(message)) return;
+        FrameworkElementAutomationPeer.CreatePeerForElement(block)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        // A long dialog scrolls, and the message may be outside the part that shows. Queued so that layout has placed it.
+        block.DispatcherQueue.TryEnqueue(() => block.StartBringIntoView());
     }
 
     public static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;

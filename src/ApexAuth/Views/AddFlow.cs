@@ -82,7 +82,7 @@ internal sealed class AddFlow(AppHost host, Action changed)
             var next = await host.ConfirmAsync(
                 $"{done} of {transfer.BatchSize} codes added",
                 "This transfer has more codes. Show the next one, then continue.",
-                source switch { AddSource.Screen => "Scan next", AddSource.Image => "Choose next", _ => "Paste next" }, false);
+                source switch { AddSource.Screen => "Scan next", AddSource.Image => "Choose next", _ => "Paste next" }, false, "Stop here");
             if (!next) return;
         }
     }
@@ -99,7 +99,7 @@ internal sealed class AddFlow(AppHost host, Action changed)
 
     private static string NothingFound(AddSource source) => source switch
     {
-        AddSource.Screen => "No QR code found on your screen. Make sure all of it is visible and try again.",
+        AddSource.Screen => "No QR code found on your screen. Make it larger, keep all of it visible and try again.",
         AddSource.Image => "No QR code found in that image. Try a sharper or larger one.",
         _ => "There's no QR code or setup link on the clipboard. Copy one and try again."
     };

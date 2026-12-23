@@ -99,11 +99,15 @@ public sealed partial class AccountDialog : ContentDialog
             ? long.TryParse(CounterBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out counter) ? null : "The counter must be a whole number."
             : int.TryParse(PeriodBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out period) && period is >= MinPeriod and <= MaxPeriod
                 ? null : $"The period must be {MinPeriod} to {MaxPeriod} seconds.";
-        OptionsError.SetMessage(optionsError);
-
         if (unnamed) ServiceBox.Focus(FocusState.Programmatic);
         else if (!validKey) KeyBox.Focus(FocusState.Programmatic);
-        else if (optionsError is not null) Options.IsExpanded = true;
+        else if (optionsError is not null)
+        {
+            Options.IsExpanded = true;
+            (counterBased ? CounterBox : PeriodBox).Focus(FocusState.Programmatic);
+        }
+        // Last, so it scrolls into view after the focused box did.
+        OptionsError.SetMessage(optionsError);
         if (unnamed || !validKey || optionsError is not null) return null;
 
         return new Account

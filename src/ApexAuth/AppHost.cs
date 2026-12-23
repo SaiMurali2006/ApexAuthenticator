@@ -314,7 +314,7 @@ public sealed class AppHost
 
     public void Toast(string message, ToastKind kind = ToastKind.Info) => Window.ShowToast(message, kind);
 
-    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, bool destructive)
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, bool destructive, string cancelText = "Cancel")
     {
         var resources = Application.Current.Resources;
         var dialog = new ContentDialog
@@ -323,7 +323,7 @@ public sealed class AppHost
             Title = title,
             Content = new TextBlock { Text = message, Style = (Style)resources["ApexBodyText"], TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = confirmText,
-            CloseButtonText = "Cancel",
+            CloseButtonText = cancelText,
             DefaultButton = destructive ? ContentDialogButton.Close : ContentDialogButton.Primary
         };
         if (destructive) dialog.PrimaryButtonStyle = (Style)resources["ApexDangerButton"];
@@ -356,6 +356,10 @@ public sealed class AppHost
             _dialog = dialog;
             dialog.XamlRoot = Window.ContentRoot.XamlRoot;
             dialog.RequestedTheme = Window.ContentRoot.ActualTheme;
+            // ContentDialog cuts tall content off instead of scrolling it. The margins put the scroll bar beside the content.
+            var content = dialog.Content;
+            dialog.Content = null;
+            dialog.Content = new ScrollViewer { Content = content, Margin = new Thickness(-4, -4, -16, -4), Padding = new Thickness(4, 4, 16, 4) };
             var result = await dialog.ShowAsync();
             return session == _lockCount ? result : ContentDialogResult.None;
         }
