@@ -18,7 +18,8 @@
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- WinUI only: the full Microsoft.WindowsAppSDK package adds 60 MB of AI, search and widget components. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <ProjectReference Include="..\ApexAuth.Core\ApexAuth.Core.csproj" />
     <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
