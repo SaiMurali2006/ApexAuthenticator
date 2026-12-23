@@ -39,6 +39,7 @@ Everything is in `%APPDATA%\ApexAuth`:
 | `data.vault` | Your accounts, encrypted |
 | `settings.json` | Theme, accent colour and auto-lock time |
 | `data.v1.vault` | Your vault from before the upgrade, if there was one |
+| `data.damaged.vault` | A vault that could not be opened, if you chose to start again |
 
 ## Build
 

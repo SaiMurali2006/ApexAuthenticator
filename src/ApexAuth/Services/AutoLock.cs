@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using ApexAuth.Platform;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -14,13 +13,15 @@ public sealed class AutoLock(SettingsService settings)
     // Upper bound on how late a changed setting or a resume from sleep is noticed.
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(10);
 
-    private readonly ConditionalWeakTable<UIElement, object?> _watched = [];
+    // Kept on the element itself: projected wrappers can be collected and recreated, the dependency property can't.
+    private static readonly DependencyProperty WatchedProperty =
+        DependencyProperty.RegisterAttached("Watched", typeof(bool), typeof(AutoLock), new PropertyMetadata(false));
+
     private DispatcherQueueTimer? _timer;
     private Point _pointer;
     private ulong _lastInput;
 
     public event Action? Elapsed;
-    public SettingsService Settings => settings;
 
     public void Attach(UIElement root)
     {
@@ -68,7 +69,8 @@ public sealed class AutoLock(SettingsService settings)
 
     private void Watch(UIElement element)
     {
-        if (!_watched.TryAdd(element, null)) return;
+        if ((bool)element.GetValue(WatchedProperty)) return;
+        element.SetValue(WatchedProperty, true);
         element.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(OnPointerMoved), handledEventsToo: true);
         element.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => OnInput()), handledEventsToo: true);
         element.AddHandler(UIElement.PointerWheelChangedEvent, new PointerEventHandler((_, _) => OnInput()), handledEventsToo: true);

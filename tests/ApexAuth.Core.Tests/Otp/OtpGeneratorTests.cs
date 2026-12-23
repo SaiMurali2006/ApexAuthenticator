@@ -103,16 +103,15 @@ public sealed class OtpGeneratorTests
     public void FormatsForDisplay(string code, string expected) => Assert.Equal(expected, OtpGenerator.Format(code));
 
     [Theory]
-    [InlineData(0, 30, 1.0)]
-    [InlineData(15_000, 15, 0.5)]
-    [InlineData(29_000, 1, 1 / 30.0)]
-    [InlineData(29_999, 1, 1 / 30_000.0)]
-    [InlineData(30_000, 30, 1.0)]
-    public void CountsDown(long milliseconds, int seconds, double fraction)
+    [InlineData(0, 1.0)]
+    [InlineData(15_000, 0.5)]
+    [InlineData(29_000, 1 / 30.0)]
+    [InlineData(29_999, 1 / 30_000.0)]
+    [InlineData(30_000, 1.0)]
+    public void CountsDown(long milliseconds, double fraction)
     {
         var now = DateTimeOffset.FromUnixTimeMilliseconds(milliseconds);
         var account = new Account();
-        Assert.Equal(seconds, OtpGenerator.RemainingSeconds(account, now));
         Assert.Equal(fraction, OtpGenerator.RemainingFraction(account, now), 6);
     }
 
@@ -123,7 +122,6 @@ public sealed class OtpGeneratorTests
         foreach (var now in new[] { DateTimeOffset.MinValue, At(-1), At(-31), DateTimeOffset.MaxValue })
         {
             Assert.Equal(6, OtpGenerator.Generate(account, now).Length);
-            Assert.InRange(OtpGenerator.RemainingSeconds(account, now), 1, 30);
             Assert.InRange(OtpGenerator.RemainingFraction(account, now), 0.0, 1.0);
         }
     }

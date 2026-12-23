@@ -33,7 +33,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             // Nothing secret is loaded yet, so the message is safe to show.
-            MessageBox(0, $"ApexAuth couldn't start. Restart your PC and try again.\n\n{ex.GetType().Name}: {ex.Message}", "ApexAuth", MessageBoxError);
+            MessageBox(0, $"ApexAuth couldn't start. Restart your PC and try again.\n\n{ex.GetType().Name} 0x{ex.HResult:X8}: {ex.Message}", "ApexAuth", MessageBoxError);
             Environment.Exit(1);
         }
     }

@@ -25,7 +25,6 @@ public sealed partial class CountdownRing : UserControl
     private TimeSpan _period;
     private double _startProgress;
     private long _startedAt;
-    private bool _running;
     private DispatcherQueueTimer? _next;
 
     public CountdownRing()
@@ -46,8 +45,10 @@ public sealed partial class CountdownRing : UserControl
         // Foreground and BorderBrush carry the two theme colours; composition brushes can't reference XAML resources.
         RegisterPropertyChangedCallback(ForegroundProperty, (_, _) => Recolor());
         RegisterPropertyChangedCallback(BorderBrushProperty, (_, _) => Recolor());
+        // A card that is removed and added back in one go gets Loaded before the stale Unloaded, so each checks where things stand.
         Loaded += (_, _) =>
         {
+            if (_next is not null) return;
             _next = DispatcherQueue.CreateTimer();
             _next.IsRepeating = false;
             _next.Tick += OnNext;
@@ -55,11 +56,13 @@ public sealed partial class CountdownRing : UserControl
         };
         Unloaded += (_, _) =>
         {
+            if (IsLoaded) return;
             Unwatch();
             _arc.StopAnimation("TrimEnd");
             // The native timer holds its handler strongly, which would keep the whole card alive.
-            _next?.Stop();
-            if (_next is not null) _next.Tick -= OnNext;
+            if (_next is null) return;
+            _next.Stop();
+            _next.Tick -= OnNext;
             _next = null;
         };
     }
@@ -70,16 +73,7 @@ public sealed partial class CountdownRing : UserControl
         _period = period;
         _startProgress = 1 - Math.Clamp(remainingFraction, 0, 1);
         _startedAt = Environment.TickCount64;
-        _running = true;
         Animate();
-    }
-
-    public void Stop()
-    {
-        _running = false;
-        _next?.Stop();
-        _arc.StopAnimation("TrimEnd");
-        _arc.TrimEnd = 0;
     }
 
     private double Remaining => 1 - (_startProgress + (Environment.TickCount64 - _startedAt) / _period.TotalMilliseconds) % 1;
@@ -88,7 +82,7 @@ public sealed partial class CountdownRing : UserControl
     // the system clock, so an endless loop would drift further from the real countdown every period.
     private void Animate()
     {
-        if (!_running || _next is null) return;
+        if (_period == default || _next is null) return;
         var remaining = Remaining;
         var seconds = remaining * _period.TotalSeconds;
         var danger = seconds <= DangerSeconds + 0.05;

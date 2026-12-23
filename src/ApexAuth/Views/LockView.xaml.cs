@@ -37,9 +37,19 @@ public sealed partial class LockView : UserControl
 
         _countdown = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
         _countdown.Interval = TimeSpan.FromMilliseconds(250);
-        _countdown.Tick += (_, _) => UpdateButton();
-        Loaded += (_, _) => { UpdateButton(); FocusInput(); };
-        Unloaded += (_, _) => { _countdown.Stop(); ClearInputs(); };
+        Loaded += (_, _) =>
+        {
+            _countdown.Tick += OnCountdown;
+            UpdateButton();
+            FocusInput();
+        };
+        Unloaded += (_, _) =>
+        {
+            // The native timer holds its handler strongly, which would keep this view alive.
+            _countdown.Stop();
+            _countdown.Tick -= OnCountdown;
+            ClearInputs();
+        };
     }
 
     // The user opened the window, as opposed to the vault locking under an open one.
@@ -74,19 +84,36 @@ public sealed partial class LockView : UserControl
         if (!_creating) ClearInputs();
         SetBusy(true);
         var upgraded = false;
+        var damaged = false;
         var error = await _host.AttemptAsync(vault =>
         {
             if (_creating) { vault.Create(password); return; }
             var copies = vault.FindOldCopies().Count;
-            vault.Unlock(password);
+            try { vault.Unlock(password); }
+            catch (VaultCorruptException ex)
+            {
+                damaged = !ex.NeedsUpdate;
+                throw;
+            }
             upgraded = vault.FindOldCopies().Count > copies;
         });
         SetBusy(false);
+        StartAgainButton.Visibility = ViewHelpers.Visible(damaged);
         if (error is not null) { ShowError(error); return; }
 
         _host.ShowVault();
         if (upgraded) _host.Toast("Vault upgraded. Once your codes look right, delete the old copy in Settings.", ToastKind.Success);
     }
+
+    private void OnStartAgainClick(object sender, RoutedEventArgs e) => _host.Run(async () =>
+    {
+        if (!await _host.ConfirmAsync("Start with an empty vault?",
+            "ApexAuth keeps the damaged file and won't delete it. If you have a backup, you can import it in Settings afterwards.", "Start again", false)) return;
+        await _host.RunVaultAsync(vault => vault.SetAside());
+        _host.ShowLock();
+    });
+
+    private void OnCountdown(DispatcherQueueTimer sender, object args) => UpdateButton();
 
     private async Task UnlockWithHelloAsync(bool requested)
     {

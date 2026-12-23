@@ -61,6 +61,6 @@ Feel: a small, calm, premium Windows 11 app that is playful on touch. Fluent mat
 - Copy is short and plain: sentence case, no jargon, no exclamation marks, errors say what to do next.
 
 ### Resource keys
-Brushes (use `{ThemeResource}`): `ApexAccentBrush` `ApexOnAccentBrush` `ApexAccentSoftBrush` `ApexAccentTextBrush` (accent adjusted for contrast on surfaces) `ApexCardBrush` `ApexCardHoverBrush` `ApexCardStrokeBrush` `ApexTextBrush` `ApexMutedTextBrush` `ApexDangerBrush` `ApexDangerSoftBrush` `ApexOnDangerBrush` `ApexSuccessBrush`
+Brushes (use `{ThemeResource}`): `ApexAccentBrush` `ApexOnAccentBrush` `ApexAccentSoftBrush` `ApexAccentTextBrush` (accent adjusted for contrast on surfaces) `ApexCardBrush` `ApexCardHoverBrush` `ApexCardStrokeBrush` `ApexTextBrush` `ApexMutedTextBrush` `ApexDangerBrush` `ApexSuccessBrush`
 
 Styles (use `{StaticResource}`): buttons `ApexPrimaryButton` `ApexButton` `ApexIconButton` `ApexDangerButton`; text `ApexTitleText` `ApexHeadingText` `ApexBodyText` `ApexCaptionText` `ApexCodeText`; inputs `ApexTextBox` `ApexPasswordBox`; `ApexCard` (Border); `ApexDialog` (ContentDialog)

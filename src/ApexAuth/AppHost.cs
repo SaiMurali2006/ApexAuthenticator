@@ -25,6 +25,7 @@ public sealed class AppHost
     private readonly TrayIcon _tray;
     private VaultView? _vaultView;
     private ContentDialog? _dialog;
+    private (string Message, ToastKind Kind)? _heldToast;
     private int _lockCount;
     private bool _lockPending;
     private bool _exiting;
@@ -142,6 +143,8 @@ public sealed class AppHost
         Window.PlayEntrance();
         SyncActivity();
         (Window.View as LockView)?.OnWindowOpened();
+        if (_heldToast is var (message, kind)) Window.ShowToast(message, kind);
+        _heldToast = null;
     }
 
     public void Exit()
@@ -321,7 +324,12 @@ public sealed class AppHost
 
     // Messages and dialogs
 
-    public void Toast(string message, ToastKind kind = ToastKind.Info) => Window.ShowToast(message, kind);
+    // A message for a hidden window waits until the user opens it.
+    public void Toast(string message, ToastKind kind = ToastKind.Info)
+    {
+        if (NativeWindow.IsVisible(Window)) Window.ShowToast(message, kind);
+        else _heldToast = (message, kind);
+    }
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText, bool destructive, string cancelText = "Cancel")
     {
@@ -337,21 +345,6 @@ public sealed class AppHost
         };
         if (destructive) dialog.PrimaryButtonStyle = (Style)resources["ApexDangerButton"];
         return await ShowDialogAsync(dialog) == ContentDialogResult.Primary;
-    }
-
-    // Null when cancelled.
-    public async Task<string?> AskPasswordAsync(string title, string message, bool isNew)
-    {
-        string? result = null;
-        Task<string?> Accept(string password)
-        {
-            result = password;
-            return Task.FromResult<string?>(null);
-        }
-        var dialog = isNew
-            ? PasswordDialog.New(title, message, "Continue", Accept)
-            : PasswordDialog.Existing(title, message, "Continue", Accept);
-        return await ShowDialogAsync(dialog) == ContentDialogResult.Primary ? result : null;
     }
 
     // WinUI allows one open dialog, so later ones wait their turn. Locking closes the open one and drops those waiting.

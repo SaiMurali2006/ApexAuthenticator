@@ -9,5 +9,6 @@ public static class AppEnvironment
     public static string DataDirectory => DefaultDirectory;
     public static bool AllowScreenCapture => false;
 #endif
+    public static bool IsDefaultDirectory => DataDirectory == DefaultDirectory;
     private static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ApexAuth");
 }

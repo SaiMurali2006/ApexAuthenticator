@@ -179,14 +179,27 @@ public sealed partial class SettingsView : UserControl
     private void OnChangePassword(object sender, RoutedEventArgs e) => _host.Run(async () =>
     {
         var hadHello = _host.Vault.HasQuickUnlock;
-        var dialog = PasswordDialog.Change("Change master password", "A forgotten password can't be recovered.", "Change",
-            (current, next) => _host.AttemptAsync(vault => vault.ChangePassword(current, next)));
-        if (await _host.ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
-        ShowHelloState();
-        _host.Toast(hadHello ? "Password changed. Turn Windows Hello on again to keep using it." : "Password changed.", ToastKind.Success);
-        if (hadHello) await WindowsHello.RemoveAsync();
-        if (_host.Vault.FindOldCopies().Count > 0) await DeleteOldCopiesAsync();
+        var changed = false;
+        await _host.ShowDialogAsync(PasswordDialog.Change("Change master password", "A forgotten password can't be recovered.", "Change",
+            (current, next) => AttemptAsync(vault => vault.ChangePassword(current, next), () =>
+            {
+                changed = true;
+                ShowHelloState();
+                _host.Toast(hadHello ? "Password changed. Turn Windows Hello on again to keep using it." : "Password changed.", ToastKind.Success);
+                if (hadHello) _ = WindowsHello.RemoveAsync();
+            })));
+        if (changed && _host.Vault.State == VaultState.Unlocked && _host.Vault.FindOldCopies().Count > 0) await DeleteOldCopiesAsync();
     });
+
+    // `done` runs whenever the work went through, even when the window was closed or the app locked before it finished.
+    private async Task<string?> AttemptAsync(Action<VaultService> work, Action done, UnlockBackoff? backoff = null)
+    {
+        var finished = false;
+        var error = await _host.AttemptAsync(vault => { work(vault); finished = true; }, backoff);
+        if (!finished) return error;
+        done();
+        return null;
+    }
 
     private void OnDeleteOldCopies(object sender, RoutedEventArgs e) => _host.Run(DeleteOldCopiesAsync);
 
@@ -209,13 +222,12 @@ public sealed partial class SettingsView : UserControl
     {
         var path = await FileDialogs.SaveAsync(_host.Hwnd, $"ApexAuth {DateTime.Now:yyyy-MM-dd}", "ApexAuth backup", BackupExtension);
         if (path is null || _host.Vault.State != VaultState.Unlocked) return;
-        var dialog = PasswordDialog.Existing("Export backup", "Enter your master password. The backup will open with the same one.", "Export",
-            password => _host.AttemptAsync(vault =>
+        await _host.ShowDialogAsync(PasswordDialog.Existing("Export backup", "Enter your master password. The backup will open with the same one.", "Export",
+            password => AttemptAsync(vault =>
             {
                 if (!vault.VerifyPassword(password)) throw new WrongPasswordException();
                 vault.ExportBackup(path, password);
-            }));
-        if (await _host.ShowDialogAsync(dialog) == ContentDialogResult.Primary) _host.Toast("Backup saved.", ToastKind.Success);
+            }, () => _host.Toast("Backup saved.", ToastKind.Success))));
     });
 
     private void OnImport(object sender, RoutedEventArgs e) => _host.Run(async () =>
@@ -223,11 +235,12 @@ public sealed partial class SettingsView : UserControl
         var path = await FileDialogs.OpenAsync(_host.Hwnd, BackupExtension, ".vault");
         if (path is null || _host.Vault.State != VaultState.Unlocked) return;
         var result = default(ImportResult);
-        var dialog = PasswordDialog.Existing("Import backup", "Enter the password this backup was made with.", "Import",
-            password => _host.AttemptAsync(vault => result = vault.ImportBackup(path, password), _host.ImportBackoff));
-        if (await _host.ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
-        TransferButton.IsEnabled = ExportButton.IsEnabled = _host.Vault.Accounts.Count > 0;
-        _host.Toast(AddFlow.Describe(result), result.Added > 0 ? ToastKind.Success : ToastKind.Info);
+        await _host.ShowDialogAsync(PasswordDialog.Existing("Import backup", "Enter the password this backup was made with.", "Import",
+            password => AttemptAsync(vault => result = vault.ImportBackup(path, password), () =>
+            {
+                TransferButton.IsEnabled = ExportButton.IsEnabled = _host.Vault.Accounts.Count > 0;
+                _host.Toast(AddFlow.Describe(result), result.Added > 0 ? ToastKind.Success : ToastKind.Info);
+            }, _host.ImportBackoff)));
     });
 
     private void OnTransfer(object sender, RoutedEventArgs e) => _host.Run(async () =>

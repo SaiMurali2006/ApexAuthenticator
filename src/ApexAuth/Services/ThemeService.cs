@@ -39,7 +39,6 @@ public sealed class ThemeService(SettingsService settings)
     public Color Accent { get; private set; } = Parse(SettingsService.DefaultAccent);
     public bool IsDark => (_root?.ActualTheme ?? ElementTheme.Dark) == ElementTheme.Dark;
     public event Action? Changed;
-    public SettingsService Settings => settings;
 
     // Applies theme + accent to the window (content, title bar buttons, backdrop) and follows Windows when set to System.
     public void Attach(Window window, FrameworkElement root)

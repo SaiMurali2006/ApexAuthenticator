@@ -58,9 +58,6 @@ public static class OtpGenerator
         return 1.0 - elapsed / account.Period;
     }
 
-    public static int RemainingSeconds(Account account, DateTimeOffset now) =>
-        account.Period - SecondsIntoPeriod(account, now);
-
     private static int SecondsIntoPeriod(Account account, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(account.Period, MinPeriod);

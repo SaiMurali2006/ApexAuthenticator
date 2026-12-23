@@ -4,7 +4,6 @@ using ApexAuth.Core.Otp;
 using ApexAuth.Motion;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -37,7 +36,6 @@ public sealed partial class VaultView : UserControl
         _reorder = new CardReorder(CardPanel, Scroller, () => SearchBox.Text.Length == 0, OnReordered);
         _boundary = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _boundary.IsRepeating = false;
-        _boundary.Tick += (_, _) => RefreshCodes();
         Loaded += (_, _) =>
         {
             if (EmptyState.Visibility == Visibility.Visible) EmptyScanButton.Focus(FocusState.Programmatic);
@@ -48,9 +46,18 @@ public sealed partial class VaultView : UserControl
     // Codes tick only while the view is on screen.
     public void SetActive(bool active)
     {
-        _active = active;
+        if (active != _active)
+        {
+            _active = active;
+            // The native timer holds its handler strongly, which would keep the whole view alive after a lock.
+            if (active) _boundary.Tick += OnBoundary;
+            else
+            {
+                _boundary.Stop();
+                _boundary.Tick -= OnBoundary;
+            }
+        }
         if (active) Sync();
-        else _boundary.Stop();
     }
 
     // False when there was nothing to clear.
@@ -113,12 +120,10 @@ public sealed partial class VaultView : UserControl
 
     private void Number()
     {
-        for (var i = 0; i < CardPanel.Children.Count; i++)
-        {
-            AutomationProperties.SetPositionInSet(CardIn(CardPanel.Children[i]), i + 1);
-            AutomationProperties.SetSizeOfSet(CardIn(CardPanel.Children[i]), CardPanel.Children.Count);
-        }
+        for (var i = 0; i < CardPanel.Children.Count; i++) CardIn(CardPanel.Children[i]).SetPosition(i + 1, CardPanel.Children.Count);
     }
+
+    private void OnBoundary(DispatcherQueueTimer sender, object args) => RefreshCodes();
 
     private void RefreshCodes()
     {

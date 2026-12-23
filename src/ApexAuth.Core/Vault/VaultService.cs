@@ -319,6 +319,13 @@ public sealed class VaultService : IDisposable
 
     public void Dispose() => Lock();
 
+    // Makes room for a new vault when this one can't be opened. The file is renamed, never deleted.
+    public void SetAside()
+    {
+        if (State != VaultState.Locked) throw new InvalidOperationException("Only a locked vault can be set aside.");
+        File.Move(VaultPath, FreePath("data.damaged"));
+    }
+
     // Pre-upgrade copies in the vault folder. They still open with the password that was in use when they were made.
     public IReadOnlyList<string> FindOldCopies() =>
         Directory.Exists(_directory)
@@ -363,7 +370,7 @@ public sealed class VaultService : IDisposable
             if (!HaveSameContent(accounts, session.Accounts))
                 throw new VaultCorruptException("The vault couldn't be upgraded. Your original file is unchanged.");
 
-            var copy = FreeCopyPath();
+            var copy = FreePath("data.v1");
             AtomicFile.Write(copy, original, overwrite: false);
             try
             {
@@ -388,10 +395,10 @@ public sealed class VaultService : IDisposable
         }
     }
 
-    private string FreeCopyPath()
+    private string FreePath(string name)
     {
-        var path = Path.Combine(_directory, "data.v1.vault");
-        for (var i = 2; Path.Exists(path); i++) path = Path.Combine(_directory, $"data.v1-{i}.vault");
+        var path = Path.Combine(_directory, $"{name}.vault");
+        for (var i = 2; Path.Exists(path); i++) path = Path.Combine(_directory, $"{name}-{i}.vault");
         return path;
     }
 

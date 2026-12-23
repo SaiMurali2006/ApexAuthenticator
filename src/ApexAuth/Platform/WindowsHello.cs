@@ -7,7 +7,8 @@ namespace ApexAuth.Platform;
 
 public static class WindowsHello
 {
-    private const string CredentialName = "ApexAuth";
+    // A test vault must not replace the credential of the real one.
+    private static readonly string CredentialName = AppEnvironment.IsDefaultDirectory ? "ApexAuth" : "ApexAuth.Test";
     private const string PromptClass = "Credential Dialog Xaml Host";
     private const int PromptAttempts = 50, PromptDelayMilliseconds = 100;
 

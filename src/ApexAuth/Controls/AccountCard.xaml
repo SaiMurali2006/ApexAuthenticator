@@ -39,11 +39,11 @@
           <ColumnDefinition Width="26"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
-          <RowDefinition Height="36"/>
-          <RowDefinition Height="34"/>
+          <RowDefinition Height="Auto" MinHeight="36"/>
+          <RowDefinition Height="Auto" MinHeight="34"/>
         </Grid.RowDefinitions>
 
-        <Border x:Name="Avatar" CornerRadius="10">
+        <Border x:Name="Avatar" Height="36" VerticalAlignment="Center" CornerRadius="10">
           <TextBlock x:Name="Monogram" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
 
@@ -54,8 +54,8 @@
 
         <StackPanel x:Name="Digits" Grid.Row="1" Grid.Column="1" Margin="-1,0,0,0" Orientation="Horizontal"/>
         <StackPanel x:Name="Copied" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Opacity="0" HorizontalAlignment="Left">
-          <FontIcon x:Name="Check" Glyph="&#xEC61;" FontSize="20" Foreground="{ThemeResource ApexSuccessBrush}"/>
-          <TextBlock Style="{StaticResource ApexHeadingText}" Text="Copied" VerticalAlignment="Center"/>
+          <FontIcon x:Name="Check" AutomationProperties.AccessibilityView="Raw" Glyph="&#xEC61;" FontSize="20" Foreground="{ThemeResource ApexSuccessBrush}"/>
+          <TextBlock AutomationProperties.AccessibilityView="Raw" Style="{StaticResource ApexHeadingText}" Text="Copied" VerticalAlignment="Center"/>
         </StackPanel>
 
         <controls:CountdownRing x:Name="Ring" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"/>

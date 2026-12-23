@@ -36,8 +36,6 @@
       <SolidColorBrush x:Key="ApexDangerFillBrush" Color="#D13A50"/>
       <SolidColorBrush x:Key="ApexDangerFillHoverBrush" Color="#C23248"/>
       <SolidColorBrush x:Key="ApexDangerFillPressedBrush" Color="#AE2A3F"/>
-      <SolidColorBrush x:Key="ApexDangerSoftBrush" Color="#1FFF7A8C"/>
-      <SolidColorBrush x:Key="ApexOnDangerBrush" Color="#1E0509"/>
       <SolidColorBrush x:Key="ApexOnDangerFillBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="ApexWarningBrush" Color="#FFC24D"/>
       <SolidColorBrush x:Key="ApexSuccessBrush" Color="#4FD69C"/>
@@ -71,8 +69,6 @@
       <SolidColorBrush x:Key="ApexDangerFillBrush" Color="#C22A42"/>
       <SolidColorBrush x:Key="ApexDangerFillHoverBrush" Color="#AE2039"/>
       <SolidColorBrush x:Key="ApexDangerFillPressedBrush" Color="#9A1830"/>
-      <SolidColorBrush x:Key="ApexDangerSoftBrush" Color="#14C22843"/>
-      <SolidColorBrush x:Key="ApexOnDangerBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="ApexOnDangerFillBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="ApexWarningBrush" Color="#A66200"/>
       <SolidColorBrush x:Key="ApexSuccessBrush" Color="#086A40"/>
@@ -106,8 +102,6 @@
       <SolidColorBrush x:Key="ApexDangerFillBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
       <SolidColorBrush x:Key="ApexDangerFillHoverBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
       <SolidColorBrush x:Key="ApexDangerFillPressedBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
-      <SolidColorBrush x:Key="ApexDangerSoftBrush" Color="{ThemeResource SystemColorWindowColor}"/>
-      <SolidColorBrush x:Key="ApexOnDangerBrush" Color="{ThemeResource SystemColorWindowColor}"/>
       <SolidColorBrush x:Key="ApexOnDangerFillBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
       <SolidColorBrush x:Key="ApexWarningBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
       <SolidColorBrush x:Key="ApexSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>

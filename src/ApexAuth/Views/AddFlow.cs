@@ -26,10 +26,12 @@ internal sealed class AddFlow(AppHost host, Action changed)
         while (true)
         {
             var codes = await ReadAsync(source);
-            if (codes is null) return;
+            // The app may have locked while the file picker was open or the screen was being read.
+            if (codes is null || host.Vault.State != VaultState.Unlocked) return;
 
             var accounts = new List<Account>();
             var unsupported = 0;
+            var unreadable = 0;
             string? problem = null;
             MigrationBatch? found = null;
             foreach (var code in codes)
@@ -52,6 +54,8 @@ internal sealed class AddFlow(AppHost host, Action changed)
                     continue;
                 }
                 problem ??= error;
+                // Other QR codes on the screen have nothing to do with us, but a broken setup code is worth a mention.
+                if (code.StartsWith("otpauth", StringComparison.OrdinalIgnoreCase)) unreadable++;
             }
 
             if (accounts.Count == 0)
@@ -63,7 +67,7 @@ internal sealed class AddFlow(AppHost host, Action changed)
                 var result = default(ImportResult);
                 try
                 {
-                    if (!await ConfirmAsync(accounts, unsupported)) return;
+                    if (!await ConfirmAsync(accounts, unsupported + unreadable)) return;
                     if (!await host.TrySaveAsync(vault => result = vault.AddRange(accounts))) return;
                 }
                 finally
@@ -118,7 +122,7 @@ internal sealed class AddFlow(AppHost host, Action changed)
                 }
                 finally
                 {
-                    NativeWindow.ShowAndFocus(host.Window);
+                    if (host.Vault.State == VaultState.Unlocked) NativeWindow.ShowAndFocus(host.Window);
                 }
             case AddSource.Image:
                 var path = await FileDialogs.OpenAsync(host.Hwnd, ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp");
@@ -151,7 +155,7 @@ internal sealed class AddFlow(AppHost host, Action changed)
             .Distinct().ToList();
     }
 
-    private async Task<bool> ConfirmAsync(List<Account> accounts, int unsupported)
+    private async Task<bool> ConfirmAsync(List<Account> accounts, int leftOut)
     {
         var resources = Application.Current.Resources;
         var list = new StackPanel { Spacing = 12 };
@@ -162,10 +166,10 @@ internal sealed class AddFlow(AppHost host, Action changed)
             if (account.Subtitle.Length > 0) row.Children.Add(Line(account.Subtitle, "ApexCaptionText"));
             list.Children.Add(row);
         }
-        if (unsupported > 0)
-            list.Children.Add(Line(unsupported == 1
-                ? "1 more code uses a type ApexAuth can't read. It will be left out."
-                : $"{unsupported} more codes use a type ApexAuth can't read. They will be left out.", "ApexCaptionText"));
+        if (leftOut > 0)
+            list.Children.Add(Line(leftOut == 1
+                ? "1 more code couldn't be read. It will be left out."
+                : $"{leftOut} more codes couldn't be read. They will be left out.", "ApexCaptionText"));
 
         var dialog = new ContentDialog
         {

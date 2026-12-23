@@ -131,7 +131,7 @@
                 <TextBlock Text="Windows Hello" Style="{StaticResource Label}"/>
                 <TextBlock x:Name="HelloText" Text="Unlock with your face, fingerprint or PIN." Style="{StaticResource Description}"/>
               </StackPanel>
-              <ToggleSwitch x:Name="HelloSwitch" Grid.Column="1" MinWidth="0" OnContent="" OffContent="" VerticalAlignment="Center" IsEnabled="False"
+              <ToggleSwitch x:Name="HelloSwitch" Grid.Column="1" Style="{StaticResource ApexToggleSwitch}" VerticalAlignment="Center" IsEnabled="False"
                             AutomationProperties.Name="Unlock with Windows Hello" Toggled="OnHelloToggled"/>
             </Grid>
             <Grid ColumnSpacing="12">

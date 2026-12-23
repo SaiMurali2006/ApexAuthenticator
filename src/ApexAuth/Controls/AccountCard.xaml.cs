@@ -71,6 +71,13 @@ public sealed partial class AccountCard : UserControl
     public event Action<AccountCard>? ShowQrRequested;
     public event Action<AccountCard>? DeleteRequested;
 
+    // For screen readers: "2 of 5".
+    public void SetPosition(int position, int count)
+    {
+        AutomationProperties.SetPositionInSet(Surface, position);
+        AutomationProperties.SetSizeOfSet(Surface, count);
+    }
+
     // Recomputes the code; animates only when it changed.
     public void Refresh(DateTimeOffset now)
     {
@@ -95,6 +102,8 @@ public sealed partial class AccountCard : UserControl
     {
         if (_showsCopied) Springs.Pulse(Check);
         else SwapCopied(true);
+        FrameworkElementAutomationPeer.CreatePeerForElement(Surface).RaiseNotificationEvent(
+            AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent, "Copied", "ApexCopied");
 
         var stamp = ++_copiedStamp;
         await Task.Delay(CopiedTime);

@@ -15,7 +15,7 @@ public static class GoogleMigration
     private const int MaxBatchSize = 1000;
     private const int GooglePeriod = 30;
     // Keeps each QR code coarse enough for a phone camera, however long the names are.
-    private const int MaxPayloadBytes = 1200;
+    private const int MaxPayloadBytes = 750;
 
     private static class PayloadField { public const int Entry = 1, Version = 2, BatchSize = 3, BatchIndex = 4, BatchId = 5; }
     private static class EntryField { public const int Secret = 1, Name = 2, Issuer = 3, Algorithm = 4, Digits = 5, Type = 6, Counter = 7; }

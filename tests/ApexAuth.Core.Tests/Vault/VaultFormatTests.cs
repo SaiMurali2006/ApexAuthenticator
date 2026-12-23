@@ -212,6 +212,27 @@ public sealed class VaultFormatTests : VaultTestBase
     }
 
     [Fact]
+    public void A_damaged_vault_is_set_aside_without_losing_it()
+    {
+        foreach (var name in new[] { "data.damaged.vault", "data.damaged-2.vault" })
+        {
+            File.WriteAllText(VaultPath, name);
+            var vault = NewService();
+            Assert.False(Assert.Throws<VaultCorruptException>(() => vault.Unlock(Password)).NeedsUpdate);
+            vault.SetAside();
+            Assert.Equal(VaultState.Missing, vault.State);
+            Assert.Equal(name, File.ReadAllText(Path.Combine(Dir, name)));
+            Assert.Throws<InvalidOperationException>(vault.SetAside);
+        }
+
+        var next = NewService();
+        next.Create(Password);
+        Assert.Throws<InvalidOperationException>(next.SetAside);
+        // Only copies from an upgrade may be offered for deletion.
+        Assert.Empty(next.FindOldCopies());
+    }
+
+    [Fact]
     public void A_truncated_file_is_corrupt_at_every_length()
     {
         NewFileJson();
@@ -308,7 +329,9 @@ public sealed class VaultFormatTests : VaultTestBase
     public void A_newer_vault_or_payload_says_so()
     {
         File.WriteAllText(VaultPath, """{"app":"ApexAuth","version":3,"somethingNew":{}}""");
-        Assert.Equal(VaultFile.NewerMessage, Assert.Throws<VaultCorruptException>(() => NewService().Unlock(Password)).Message);
+        var newer = Assert.Throws<VaultCorruptException>(() => NewService().Unlock(Password));
+        Assert.Equal(VaultFile.NewerMessage, newer.Message);
+        Assert.True(newer.NeedsUpdate);
         Assert.Equal(VaultFile.NewerMessage, Assert.Throws<VaultCorruptException>(() => PayloadCodec.Decode("""{"version":2,"vaults":[]}"""u8.ToArray())).Message);
     }
 

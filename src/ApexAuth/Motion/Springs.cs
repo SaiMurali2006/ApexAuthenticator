@@ -77,16 +77,16 @@ public static class Springs
         return Task.WhenAny(done.Task, Task.Delay(ExitTime * 3));
     }
 
-    // Attach once: squish on press, bouncy release; optional hover lift.
-    public static void AttachPress(UIElement element, float pressedScale = 0.94f, float hoverLift = 0f) =>
-        AttachPress(element, element, pressedScale, hoverLift);
+    // Attach once: squish on press, bouncy release.
+    public static void AttachPress(UIElement element, float pressedScale = 0.94f) =>
+        AttachPress(element, element, pressedScale);
 
     // Input on `trigger` moves `target`, for a control whose siblings should move with it.
-    internal static void AttachPress(UIElement trigger, UIElement target, float pressedScale, float hoverLift = 0f)
+    internal static void AttachPress(UIElement trigger, UIElement target, float pressedScale)
     {
         var state = StateOf(trigger);
         var attached = state.Press is not null;
-        state.Press = new(target, pressedScale, hoverLift);
+        state.Press = new(target, pressedScale);
         if (attached) return;
 
         // Buttons mark pointer and key events handled, so listen to handled ones too.
@@ -96,8 +96,7 @@ public static class Springs
         trigger.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler(OnReleased), true);
         trigger.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(OnKeyDown), true);
         trigger.AddHandler(UIElement.KeyUpEvent, new KeyEventHandler(OnKeyUp), true);
-        trigger.PointerEntered += OnEntered;
-        trigger.PointerExited += OnExited;
+        trigger.PointerExited += OnReleased;
         trigger.LostFocus += OnLostFocus;
     }
 
@@ -231,14 +230,6 @@ public static class Springs
         if (e.Key is VirtualKey.Space or VirtualKey.Enter) Release((UIElement)sender);
     }
 
-    private static void OnEntered(object sender, PointerRoutedEventArgs e) => Lift((UIElement)sender, true);
-
-    private static void OnExited(object sender, PointerRoutedEventArgs e)
-    {
-        Release((UIElement)sender);
-        Lift((UIElement)sender, false);
-    }
-
     private static void Press(UIElement trigger)
     {
         if (StateOf(trigger).Press is not { Down: false } press || !Enabled) return;
@@ -255,12 +246,6 @@ public static class Springs
         else visual.Scale = Vector3.One;
     }
 
-    private static void Lift(UIElement trigger, bool raised)
-    {
-        if (StateOf(trigger).Press is not { Lift: not 0 } press || !Enabled) return;
-        SpringY(VisualOf(press.Target), raised ? -press.Lift : 0, 0.6f, 50);
-    }
-
     private sealed class ElementState(Visual visual)
     {
         public Visual Visual { get; } = visual;
@@ -270,11 +255,10 @@ public static class Springs
 
     private sealed record PendingEnter(float FromY, float FromScale, TimeSpan Delay);
 
-    private sealed class PressState(UIElement target, float scale, float lift)
+    private sealed class PressState(UIElement target, float scale)
     {
         public UIElement Target { get; } = target;
         public float Scale { get; } = scale;
-        public float Lift { get; } = lift;
         public bool Down { get; set; }
     }
 }
