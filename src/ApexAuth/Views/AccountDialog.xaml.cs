@@ -122,7 +122,7 @@ public sealed partial class AccountDialog : ContentDialog
         {
             if (_existing is not null)
             {
-                await _host.RunVaultAsync(vault => { vault.Update(account); return true; });
+                await _host.RunVaultAsync(vault => vault.Update(account));
                 return null;
             }
             var result = await _host.RunVaultAsync(vault => vault.AddRange([account]));

@@ -17,6 +17,7 @@ public sealed class AppHost
 {
     private const int WindowWidth = 400;
     private const int WindowHeight = 640;
+    private const int PlainIoError = unchecked((int)0x80131620);
 
     private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
     private readonly SemaphoreSlim _vaultGate = new(1, 1);
@@ -225,12 +226,14 @@ public sealed class AppHost
         }
     }
 
+    public Task RunVaultAsync(Action<VaultService> work) => RunVaultAsync(vault => { work(vault); return true; });
+
     // Saves a change. On failure the user is told that it wasn't saved.
     public async Task<bool> TrySaveAsync(Action<VaultService> change)
     {
         try
         {
-            await RunVaultAsync(vault => { change(vault); return true; });
+            await RunVaultAsync(change);
             return true;
         }
         catch (VaultLockedException)
@@ -251,7 +254,7 @@ public sealed class AppHost
         if (isMasterPassword && Backoff.RemainingSeconds is > 0 and var wait) return $"Too many tries. Wait {wait} s and try again.";
         try
         {
-            await RunVaultAsync(vault => { work(vault); return true; });
+            await RunVaultAsync(work);
             if (isMasterPassword) Backoff.Reset();
             return null;
         }
@@ -300,6 +303,8 @@ public sealed class AppHost
         WrongPasswordException or VaultCorruptException => ex.Message,
         VaultLockedException => "ApexAuth is locked. Unlock it and try again.",
         UnauthorizedAccessException => "Windows blocked access to the file. Check its permissions and try again.",
+        // Raised by our own code, with a message for the user. Windows errors carry their own codes and wording.
+        IOException { HResult: PlainIoError } => ex.Message,
         IOException => "The file couldn't be read or written. Check the disk and try again.",
         OutOfMemoryException => "There isn't enough free memory. Close some apps and try again.",
         _ => "Something went wrong. Try again."

@@ -73,19 +73,19 @@ public sealed partial class LockView : UserControl
 
         if (!_creating) ClearInputs();
         SetBusy(true);
-        var oldVault = OldVaultCopy;
-        var hadOldVault = File.Exists(oldVault);
+        var upgraded = false;
         var error = await _host.AttemptAsync(vault =>
         {
-            if (_creating) vault.Create(password);
-            else vault.Unlock(password);
+            if (_creating) { vault.Create(password); return; }
+            var copies = vault.FindOldCopies().Count;
+            vault.Unlock(password);
+            upgraded = vault.FindOldCopies().Count > copies;
         });
         SetBusy(false);
         if (error is not null) { ShowError(error); return; }
 
         _host.ShowVault();
-        if (!hadOldVault && File.Exists(oldVault))
-            _host.Toast("Your vault was upgraded to stronger encryption.", ToastKind.Success);
+        if (upgraded) _host.Toast("Your vault was upgraded to stronger encryption.", ToastKind.Success);
     }
 
     private async Task UnlockWithHelloAsync(bool requested)
@@ -105,7 +105,7 @@ public sealed partial class LockView : UserControl
             }
             else
             {
-                await _host.RunVaultAsync(vault => { vault.UnlockWithSignature(signature); return true; });
+                await _host.RunVaultAsync(vault => vault.UnlockWithSignature(signature));
                 _host.Backoff.Reset();
                 _host.ShowVault();
             }
@@ -122,9 +122,6 @@ public sealed partial class LockView : UserControl
         if (error is not null) ShowError(error);
         else FocusInput();
     }
-
-    // The vault service copies a version 1 vault here when it upgrades it.
-    private string OldVaultCopy => Path.Combine(Path.GetDirectoryName(_host.Vault.VaultPath)!, "data.v1.vault");
 
     private void SetBusy(bool busy)
     {

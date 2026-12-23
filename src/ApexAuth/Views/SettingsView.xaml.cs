@@ -34,6 +34,7 @@ public sealed partial class SettingsView : UserControl
         VersionText.Text = $"ApexAuth {typeof(App).Assembly.GetName().Version?.ToString(3)}";
         TransferButton.IsEnabled = ExportButton.IsEnabled = host.Vault.Accounts.Count > 0;
         HelloSwitch.IsOn = host.Vault.HasQuickUnlock;
+        ShowOldCopies();
         _syncing = false;
 
         Loaded += (_, _) =>
@@ -184,7 +185,23 @@ public sealed partial class SettingsView : UserControl
         ShowHelloState();
         _host.Toast(hadHello ? "Password changed. Turn Windows Hello on again to keep using it." : "Password changed.", ToastKind.Success);
         if (hadHello) await WindowsHello.RemoveAsync();
+        if (_host.Vault.FindOldCopies().Count > 0) await DeleteOldCopiesAsync();
     });
+
+    private void OnDeleteOldCopies(object sender, RoutedEventArgs e) => _host.Run(DeleteOldCopiesAsync);
+
+    private async Task DeleteOldCopiesAsync()
+    {
+        var confirmed = await _host.ConfirmAsync("Delete old vault copies?",
+            "ApexAuth kept a copy of your vault from before its upgrade. It still opens with the password you used then. Deleting it can't be undone.",
+            "Delete", true);
+        if (!confirmed) return;
+        await _host.RunVaultAsync(vault => vault.DeleteOldCopies());
+        ShowOldCopies();
+        _host.Toast("Old copies deleted.", ToastKind.Success);
+    }
+
+    private void ShowOldCopies() => OldCopies.Visibility = ViewHelpers.Visible(_host.Vault.FindOldCopies().Count > 0);
 
     // Backup and transfer
 
