@@ -1,6 +1,8 @@
 # ApexAuth — CLAUDE.md
 
 > **Sibling spec.** [otherCLAUDE.md](otherCLAUDE.md) is the design-language spec for the Apex family of apps. When you change typography, colour, shape, or animation feel here, add a line to its changelog.
+>
+> **Open work.** [TODO.md](TODO.md) lists what to do next, most urgent first.
 
 ## What this is
 A Windows authenticator that lives in the system tray. C# + WinUI 3 (Windows App SDK, unpackaged). Fully offline: no code in this repo may open a network connection.
