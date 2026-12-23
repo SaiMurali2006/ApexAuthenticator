@@ -32,8 +32,8 @@ internal static class AccountText
         return true;
     }
 
-    // Bidirectional overrides can make one issuer display as another.
+    // Bidirectional overrides can make one issuer display as another, and zero-width marks make two look the same.
     private static bool IsUnsafe(Rune rune) =>
         Rune.GetUnicodeCategory(rune) is UnicodeCategory.Control or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
-        || rune.Value is (>= 0x202A and <= 0x202E) or (>= 0x2066 and <= 0x2069);
+        || rune.Value is 0x200B or 0x200E or 0x200F or (>= 0x202A and <= 0x202E) or (>= 0x2066 and <= 0x2069);
 }

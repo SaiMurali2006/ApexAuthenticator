@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using ApexAuth.Core.Models;
 using ApexAuth.Core.Otp;
+using ApexAuth.Core.Vault;
 
 namespace ApexAuth.Core.Tests.Otp;
 
@@ -125,5 +126,26 @@ public sealed class OtpGeneratorTests
             Assert.InRange(OtpGenerator.RemainingSeconds(account, now), 1, 30);
             Assert.InRange(OtpGenerator.RemainingFraction(account, now), 0.0, 1.0);
         }
+    }
+}
+
+public sealed class StoredAccountTests
+{
+    // An account that can be stored but not shown would keep the user out of all their codes.
+    [Theory]
+    [InlineData(OtpType.Totp)]
+    [InlineData(OtpType.Hotp)]
+    public void Every_account_a_vault_accepts_can_make_a_code(OtpType type)
+    {
+        foreach (var digits in Enumerable.Range(-1, 12))
+            foreach (var period in new[] { int.MinValue, -1, 0, 1, 2, 30, 299, 300, 301, int.MaxValue })
+                foreach (var counter in new[] { -1, 0, long.MaxValue })
+                {
+                    var account = new Account { Issuer = "A", Secret = [1, 2, 3], Type = type, Digits = digits, Period = period, Counter = counter };
+                    try { PayloadCodec.Validate(account); }
+                    catch (ArgumentException) { continue; }
+                    Assert.Equal(digits, OtpGenerator.Generate(account, DateTimeOffset.UnixEpoch.AddDays(20000)).Length);
+                    Assert.InRange(OtpGenerator.RemainingFraction(account, DateTimeOffset.UnixEpoch.AddDays(20000)), 0, 1);
+                }
     }
 }

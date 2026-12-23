@@ -85,7 +85,7 @@ public sealed partial class LockView : UserControl
         if (error is not null) { ShowError(error); return; }
 
         _host.ShowVault();
-        if (upgraded) _host.Toast("Your vault was upgraded to stronger encryption.", ToastKind.Success);
+        if (upgraded) _host.Toast("Vault upgraded. Once your codes look right, delete the old copy in Settings.", ToastKind.Success);
     }
 
     private async Task UnlockWithHelloAsync(bool requested)

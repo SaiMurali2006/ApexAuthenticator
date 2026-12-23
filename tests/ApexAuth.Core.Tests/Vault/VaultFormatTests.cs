@@ -238,6 +238,7 @@ public sealed class VaultFormatTests : VaultTestBase
     [InlineData("{\"version\":0}")]
     [InlineData("{\"version\":-2}")]
     [InlineData("{\"version\":2.5}")]
+    [InlineData("{\"\\ud800ersion\":1}")]
     [InlineData("{\"version\":\"2\"}")]
     [InlineData("{\"version\":99999999999}")]
     [InlineData("{\"\\ud800\":1,\"version\":2}")]

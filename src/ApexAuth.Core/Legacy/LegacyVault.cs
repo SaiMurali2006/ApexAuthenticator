@@ -12,11 +12,10 @@ internal static class LegacyVault
     public const int Version = 1;
 
     private const int SaltSize = 16;
-    private const int MaxN = 1 << 20;
-    private const int MaxR = 16;
-    private const int MaxP = 4;
-    // The largest N and r together would need 2 GiB, more than one array can hold.
-    private const long MaxScryptMemory = 1L << 30;
+    // The most the old app ever wrote. Higher costs would only let a hostile file hold up locking.
+    private const int MaxN = 1 << 17;
+    private const int OnlyR = 8;
+    private const int OnlyP = 1;
 
     private sealed record Envelope(string App, int Version, string Kdf, byte[] Salt, int N, int R, int P, string Token)
     {
@@ -26,9 +25,8 @@ internal static class LegacyVault
             && Kdf == "scrypt"
             && Salt is { Length: SaltSize }
             && N is > 1 and <= MaxN && int.IsPow2(N)
-            && R is >= 1 and <= MaxR
-            && P is >= 1 and <= MaxP
-            && 128L * N * R <= MaxScryptMemory
+            && R == OnlyR
+            && P == OnlyP
             && Token is not null;
     }
 

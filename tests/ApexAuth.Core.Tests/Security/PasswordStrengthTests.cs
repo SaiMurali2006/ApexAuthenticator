@@ -46,11 +46,28 @@ public sealed class PasswordStrengthTests
         Assert.True(result.Level == StrengthLevel.Weak, $"{password}: {result}");
     }
 
+    // The app asks for Good. One name with the usual extras must not get there.
+    [Theory]
+    [InlineData("Charlotte1!")]
+    [InlineData("Stephanie1!")]
+    [InlineData("Tottenham1!")]
+    [InlineData("Innsbruck1!")]
+    [InlineData("Salzburg2024")]
+    [InlineData("Alexander123!")]
+    [InlineData("Wolfgang2024!")]
+    public void RatesOneNameWithExtrasBelowGood(string password)
+    {
+        var result = PasswordStrength.Evaluate(password);
+        Assert.True(result.Level < StrengthLevel.Good, $"{password}: {result}");
+    }
+
     [Theory]
     [InlineData("correct horse battery staple")]
     [InlineData("Xk7#pQz2vLm9")]
     [InlineData("vR8$wq!2Lz")]
     [InlineData("cat dog sun map")]
+    [InlineData("plum tractor nine")]
+    [InlineData("kqzvxwjrtmplqwsx")]
     public void RatesUnpredictablePasswordsGoodOrBetter(string password)
     {
         var result = PasswordStrength.Evaluate(password);

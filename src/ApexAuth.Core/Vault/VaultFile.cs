@@ -56,7 +56,8 @@ internal sealed record VaultFile
                 return version <= CurrentVersion ? version : throw new VaultCorruptException(NewerMessage);
             }
         }
-        catch (JsonException ex)
+        // A property name with a broken escape throws InvalidOperationException.
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
             throw new VaultCorruptException(DamagedMessage, ex);
         }

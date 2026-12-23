@@ -30,6 +30,18 @@ public sealed class QuickUnlockTests : VaultTestBase
     }
 
     [Fact]
+    public void Only_the_enrolled_signature_verifies()
+    {
+        var vault = NewVault();
+        Assert.Throws<InvalidOperationException>(() => vault.VerifySignature(Signature));
+        vault.EnableQuickUnlock(VaultService.NewQuickUnlockChallenge(), Signature);
+        Assert.True(vault.VerifySignature(Signature));
+        Assert.All(new[] { [], Signature[..^1], new byte[256] }, signature => Assert.False(vault.VerifySignature(signature)));
+        vault.Lock();
+        Assert.Throws<VaultLockedException>(() => vault.VerifySignature(Signature));
+    }
+
+    [Fact]
     public void A_wrong_signature_is_refused()
     {
         var vault = NewVault();

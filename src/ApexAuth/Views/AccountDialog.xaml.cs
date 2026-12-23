@@ -11,9 +11,6 @@ namespace ApexAuth.Views;
 // Adds an account from its setup key, or renames an existing one. Saves before it closes, so a failure loses no input.
 public sealed partial class AccountDialog : ContentDialog
 {
-    private const int MinPeriod = 1;
-    private const int MaxPeriod = 300;
-
     private readonly AppHost _host;
     private readonly Account? _existing;
 
@@ -39,8 +36,12 @@ public sealed partial class AccountDialog : ContentDialog
         CounterBox.Visibility = ViewHelpers.Visible(TypeBox.SelectedIndex == 1);
     }
 
-    private void OnKeyLostFocus(object sender, RoutedEventArgs e) =>
-        KeyError.SetMessage(KeyBox.Text.Length == 0 || Base32.TryDecode(KeyBox.Text, out _) ? null : BadKey);
+    private void OnKeyLostFocus(object sender, RoutedEventArgs e)
+    {
+        var valid = Base32.TryDecode(KeyBox.Text, out var secret);
+        CryptographicOperations.ZeroMemory(secret);
+        KeyError.SetMessage(valid || KeyBox.Text.Length == 0 ? null : BadKey);
+    }
 
     private static string BadKey => "Check the key. It only uses the letters A to Z and the digits 2 to 7.";
 
@@ -98,8 +99,8 @@ public sealed partial class AccountDialog : ContentDialog
         var counter = 0L;
         var optionsError = counterBased
             ? long.TryParse(CounterBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out counter) ? null : "The counter must be a whole number."
-            : int.TryParse(PeriodBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out period) && period is >= MinPeriod and <= MaxPeriod
-                ? null : $"The period must be {MinPeriod} to {MaxPeriod} seconds.";
+            : int.TryParse(PeriodBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out period) && period is >= OtpGenerator.MinPeriod and <= OtpGenerator.MaxPeriod
+                ? null : $"The period must be {OtpGenerator.MinPeriod} to {OtpGenerator.MaxPeriod} seconds.";
         if (unnamed) ServiceBox.Focus(FocusState.Programmatic);
         else if (!validKey) KeyBox.Focus(FocusState.Programmatic);
         else if (optionsError is not null)
@@ -109,7 +110,11 @@ public sealed partial class AccountDialog : ContentDialog
         }
         // Last, so it scrolls into view after the focused box did.
         OptionsError.SetMessage(optionsError);
-        if (unnamed || !validKey || optionsError is not null) return null;
+        if (unnamed || !validKey || optionsError is not null)
+        {
+            CryptographicOperations.ZeroMemory(secret);
+            return null;
+        }
 
         return new Account
         {

@@ -224,7 +224,7 @@ public sealed partial class SettingsView : UserControl
         if (path is null || _host.Vault.State != VaultState.Unlocked) return;
         var result = default(ImportResult);
         var dialog = PasswordDialog.Existing("Import backup", "Enter the password this backup was made with.", "Import",
-            password => _host.AttemptAsync(vault => result = vault.ImportBackup(path, password), isMasterPassword: false));
+            password => _host.AttemptAsync(vault => result = vault.ImportBackup(path, password), _host.ImportBackoff));
         if (await _host.ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
         TransferButton.IsEnabled = ExportButton.IsEnabled = _host.Vault.Accounts.Count > 0;
         _host.Toast(AddFlow.Describe(result), result.Added > 0 ? ToastKind.Success : ToastKind.Info);

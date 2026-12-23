@@ -41,12 +41,13 @@ tests/               xUnit tests for Core, with vault fixtures written by the ol
   - `password`: Argon2id (256 MiB, 4 passes, 1 lane, 16-byte salt) → HKDF-SHA256 → wrapping key. Always present.
   - `hello` (optional): HKDF-SHA256 over a Windows Hello signature of a random stored challenge → wrapping key.
   - Associated data binds the purpose, format version and slot parameters to each ciphertext. The payload is padded to 1 KiB blocks so its size doesn't reveal the account count.
-  - KDF parameters read from disk are bounds-checked before use (memory ≤ 1 GiB, passes ≤ 16; scrypt N ≤ 2^20, r ≤ 16, p ≤ 4).
+  - KDF parameters read from disk are bounds-checked before use (memory ≤ 1 GiB, passes ≤ 16; scrypt N ≤ 2^17, r = 8, p = 1, the most the old app wrote).
 - **Legacy v1** (scrypt + AES-128-CBC + HMAC-SHA256) is read-only. First unlock copies the original to `data.v1.vault`, then rewrites as v2.
 - Writes are atomic: temp file, flush to disk, replace.
 - Keys and account secrets are `byte[]`/`Key` and are zeroed on lock. Never put a secret in a `string` except where a UI text box forces it. Never log secrets, codes, passwords or URIs.
-- Wrong passwords back off from the 5th failure (1, 2, 4 … 60 s).
-- Auto-lock on idle (default 5 min), Windows lock, sign-out and suspend. Hiding to the tray does not lock.
+- New master passwords need at least 10 characters and a `Good` rating.
+- Wrong passwords back off from the 5th failure (1, 2, 4 … 60 s). This only slows typing at the PC: a restart resets it.
+- Auto-lock on idle (default 5 min), Windows lock, sign-out and suspend. Hiding to the tray does not lock, but closes any open dialog, because it may show a secret.
 - The window is excluded from screen capture in release builds. Copied codes skip clipboard history and are cleared after 30 s if still ours.
 
 ## Design

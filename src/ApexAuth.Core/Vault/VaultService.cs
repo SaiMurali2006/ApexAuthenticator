@@ -269,6 +269,20 @@ public sealed class VaultService : IDisposable
         _session = session;
     }
 
+    // Whether the signature opens the quick unlock slot of the unlocked vault.
+    public bool VerifySignature(byte[] signature)
+    {
+        try
+        {
+            VaultCrypto.Unwrap(Session.File.Slots.Hello ?? throw NoQuickUnlock(), signature).Dispose();
+            return true;
+        }
+        catch (WrongPasswordException)
+        {
+            return false;
+        }
+    }
+
     // Slow. Backups are v2 files with a password slot only; import also reads legacy v1 backups.
     public void ExportBackup(string path, string password)
     {

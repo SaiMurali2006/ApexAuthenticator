@@ -96,7 +96,14 @@ public static class PasswordStrength
             {
                 if (IsCommonPair(lower[start + length - 2], lower[start + length - 1])) commonPairs++;
                 // Three letters are too few to judge unless they stand alone.
-                var likely = length == 3 ? wholeWord && wordRun == 3 && commonPairs > 0 : length > 3 && commonPairs * 3 >= (length - 1) * 2;
+                var likely = length switch
+                {
+                    2 => false,
+                    3 => wholeWord && wordRun == 3 && commonPairs > 0,
+                    < 6 => commonPairs * 3 >= (length - 1) * 2,
+                    // Names and foreign words have fewer common pairs than English ones.
+                    _ => commonPairs * 2 >= length - 1,
+                };
                 if (likely)
                     Try(length, Math.Max(8 + 0.9 * length, 2.6 * length) + capitalBits, Pattern.None);
             }

@@ -310,7 +310,7 @@ public sealed class VaultServiceTests(ITestOutputHelper output) : VaultTestBase
             new[]
             {
                 Broken(a => a.Secret = []), Broken(a => a.Secret = null!), Broken(a => a.Digits = 5), Broken(a => a.Digits = 9),
-                Broken(a => a.Period = 0), Broken(a => a.Counter = -1), Broken(a => a.Issuer = null!), Broken(a => a.Name = null!),
+                Broken(a => a.Period = 0), Broken(a => a.Period = 301), Broken(a => a.Counter = -1), Broken(a => a.Issuer = null!), Broken(a => a.Name = null!),
                 Broken(a => a.Type = (OtpType)9), Broken(a => a.Algorithm = (OtpHash)9)
             },
             account =>

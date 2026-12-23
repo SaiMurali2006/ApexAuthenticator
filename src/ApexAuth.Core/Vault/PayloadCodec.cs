@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ApexAuth.Core.Models;
+using ApexAuth.Core.Otp;
 
 namespace ApexAuth.Core.Vault;
 
@@ -68,9 +69,12 @@ internal static class PayloadCodec
     }
 
     // Runs on the way in and on the way out, so a vault that was saved can always be opened again.
+    // Anything accepted here must also produce a code: an account that can't would lock the user out of all the others.
     public static void Validate(Account? account)
     {
-        if (account is not { Issuer: not null, Name: not null, Secret.Length: > 0, Digits: >= 6 and <= 8, Period: > 0, Counter: >= 0 }
+        if (account is not { Issuer: not null, Name: not null, Secret.Length: > 0, Counter: >= 0 }
+            || account.Digits is < OtpGenerator.MinDigits or > OtpGenerator.MaxDigits
+            || account.Period is < OtpGenerator.MinPeriod or > OtpGenerator.MaxPeriod
             || !Enum.IsDefined(account.Type)
             || !Enum.IsDefined(account.Algorithm))
         {

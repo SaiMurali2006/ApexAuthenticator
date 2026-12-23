@@ -10,6 +10,7 @@ namespace ApexAuth.Controls;
 // Lay it over the whole window: it draws one pill at the bottom centre and never takes input.
 public sealed partial class ToastHost : UserControl
 {
+    private const double SecondsPerCharacter = 0.06;
     private readonly DispatcherQueueTimer _timer;
     private FrameworkElement? _current;
 
@@ -44,7 +45,7 @@ public sealed partial class ToastHost : UserControl
         Springs.Enter(pill, 26, 0.86f);
         Announce(text, message, kind);
 
-        _timer.Interval = TimeSpan.FromSeconds(kind == ToastKind.Error ? 4 : 1.8);
+        _timer.Interval = TimeSpan.FromSeconds(Math.Max(kind == ToastKind.Error ? 4 : 1.8, message.Length * SecondsPerCharacter));
         _timer.Start();
     }
 

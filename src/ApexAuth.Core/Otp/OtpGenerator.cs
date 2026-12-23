@@ -7,10 +7,10 @@ namespace ApexAuth.Core.Otp;
 
 public static class OtpGenerator
 {
-    internal const int MinDigits = 6;
-    internal const int MaxDigits = 8;
-    internal const int MinPeriod = 1;
-    internal const int MaxPeriod = 300;
+    public const int MinDigits = 6;
+    public const int MaxDigits = 8;
+    public const int MinPeriod = 1;
+    public const int MaxPeriod = 300;
 
     // Current code: TOTP uses `now`, HOTP uses account.Counter. Zero-padded to account.Digits.
     public static string Generate(Account account, DateTimeOffset now)

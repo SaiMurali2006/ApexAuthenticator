@@ -164,13 +164,13 @@ public sealed class LegacyVaultTests : VaultTestBase
     [InlineData("N", "1")]
     [InlineData("N", "3")]
     [InlineData("N", "-16")]
-    [InlineData("N", "2097152")]
+    [InlineData("N", "262144")]
     [InlineData("N", "-2147483648")]
     [InlineData("N", "4294967296")]
     [InlineData("R", "0")]
-    [InlineData("R", "17")]
+    [InlineData("R", "16")]
     [InlineData("P", "0")]
-    [InlineData("P", "5")]
+    [InlineData("P", "2")]
     [InlineData("Kdf", "\"argon2id\"")]
     [InlineData("App", "\"Other\"")]
     [InlineData("Salt", "\"AAAA\"")]
@@ -186,16 +186,6 @@ public sealed class LegacyVaultTests : VaultTestBase
         var original = DiskBytes;
         Assert.Throws<VaultCorruptException>(() => NewService().Unlock(Password));
         AssertUntouched(original);
-    }
-
-    [Fact]
-    public void Scrypt_memory_is_capped_even_when_each_parameter_is_in_range()
-    {
-        var json = LegacyVaultWriter.Write(Password, LegacyVaultWriter.Payload(("A", "JBSWY3DP")));
-        json["N"] = 1 << 20;
-        json["R"] = 16;
-        WriteJson(json);
-        Assert.Throws<VaultCorruptException>(() => NewService().Unlock(Password));
     }
 
     [Theory]

@@ -22,8 +22,8 @@ public sealed partial class NewPasswordFields : UserControl
     {
         if (PasswordInput.Password.Length < VaultService.MinPasswordLength)
             return $"Use at least {VaultService.MinPasswordLength} characters.";
-        if (PasswordStrength.Evaluate(PasswordInput.Password) is { Level: <= StrengthLevel.Weak } weak)
-            return $"That password is easy to guess. {weak.Hint}";
+        if (PasswordStrength.Evaluate(PasswordInput.Password) is { Level: < StrengthLevel.Good } weak)
+            return $"That password is too easy to guess. {weak.Hint}";
         if (PasswordInput.Password != RepeatInput.Password)
             return "The two passwords don't match.";
         return null;

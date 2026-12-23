@@ -36,6 +36,8 @@ public sealed class AppHost
     public AutoLock AutoLock { get; }
     public MainWindow Window { get; }
     public UnlockBackoff Backoff { get; } = new();
+    // Separate, so a mistyped backup password doesn't hold up unlocking.
+    public UnlockBackoff ImportBackoff { get; } = new();
 
     public AppHost()
     {
@@ -124,6 +126,8 @@ public sealed class AppHost
 
     public void HideToTray()
     {
+        // An open dialog may show a secret, and whoever opens the window next hasn't confirmed who they are.
+        _dialog?.Hide();
         NativeWindow.Hide(Window);
         SyncActivity();
     }
@@ -246,19 +250,20 @@ public sealed class AppHost
     }
 
     // Runs work that checks a password. Null on success, otherwise a message for the user.
-    // Master password failures count towards the back-off wherever they happen.
-    public async Task<string?> AttemptAsync(Action<VaultService> work, bool isMasterPassword = true)
+    // Failures count towards the master password's back-off unless another one is given.
+    public async Task<string?> AttemptAsync(Action<VaultService> work, UnlockBackoff? backoff = null)
     {
-        if (isMasterPassword && Backoff.RemainingSeconds is > 0 and var wait) return $"Too many tries. Wait {wait} s and try again.";
+        backoff ??= Backoff;
+        if (backoff.RemainingSeconds is > 0 and var wait) return $"Too many tries. Wait {wait} s and try again.";
         try
         {
             await RunVaultAsync(work);
-            if (isMasterPassword) Backoff.Reset();
+            backoff.Reset();
             return null;
         }
         catch (Exception ex)
         {
-            if (isMasterPassword && ex is WrongPasswordException) Backoff.AddFailure();
+            if (ex is WrongPasswordException) backoff.AddFailure();
             return Describe(ex);
         }
     }
@@ -273,8 +278,14 @@ public sealed class AppHost
             if (session != _lockCount) return false;
             if (signature is not null)
             {
-                CryptographicOperations.ZeroMemory(signature);
-                return true;
+                try
+                {
+                    if (await RunVaultAsync(vault => vault.VerifySignature(signature))) return session == _lockCount;
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(signature);
+                }
             }
         }
         return await ConfirmMasterPasswordAsync(title, message, "Continue") && session == _lockCount;
@@ -350,7 +361,8 @@ public sealed class AppHost
         await _dialogGate.WaitAsync();
         try
         {
-            if (session != _lockCount || _exiting) return ContentDialogResult.None;
+            // A dialog shown in a hidden window would wait there for whoever opens it next.
+            if (session != _lockCount || _exiting || !NativeWindow.IsVisible(Window)) return ContentDialogResult.None;
             _dialog = dialog;
             dialog.XamlRoot = Window.ContentRoot.XamlRoot;
             dialog.RequestedTheme = Window.ContentRoot.ActualTheme;
