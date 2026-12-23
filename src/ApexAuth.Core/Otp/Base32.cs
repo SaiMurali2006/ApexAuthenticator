@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-
 namespace ApexAuth.Core.Otp;
 
 public static class Base32
@@ -46,30 +44,24 @@ public static class Base32
     }
 
     // Upper case without '=' padding, as otpauth URIs require.
-    public static string Encode(ReadOnlySpan<byte> bytes)
-    {
-        if (bytes.IsEmpty) return "";
-
-        var output = new char[(int)((bytes.Length * 8L + 4) / 5)];
-        var buffer = 0;
-        var bits = 0;
-        var written = 0;
-        foreach (var value in bytes)
+    public static string Encode(ReadOnlySpan<byte> bytes) =>
+        string.Create((int)((bytes.Length * 8L + 4) / 5), bytes, static (output, input) =>
         {
-            buffer = ((buffer << 8) | value) & 0xfff;
-            bits += 8;
-            while (bits >= 5)
+            var buffer = 0;
+            var bits = 0;
+            var written = 0;
+            foreach (var value in input)
             {
-                bits -= 5;
-                output[written++] = Alphabet[(buffer >> bits) & 31];
+                buffer = ((buffer << 8) | value) & 0xfff;
+                bits += 8;
+                while (bits >= 5)
+                {
+                    bits -= 5;
+                    output[written++] = Alphabet[(buffer >> bits) & 31];
+                }
             }
-        }
-        if (bits > 0) output[written] = Alphabet[(buffer << (5 - bits)) & 31];
-
-        var text = new string(output);
-        CryptographicOperations.ZeroMemory(System.Runtime.InteropServices.MemoryMarshal.AsBytes(output.AsSpan()));
-        return text;
-    }
+            if (bits > 0) output[written] = Alphabet[(buffer << (5 - bits)) & 31];
+        });
 
     private static bool IsSeparator(char c) => c == '-' || char.IsWhiteSpace(c);
 
