@@ -1,0 +1,48 @@
+<ContentDialog x:Class="ApexAuth.Views.AccountDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource ApexDialog}" DefaultButton="Primary" CloseButtonText="Cancel"
+             Closed="OnClosed" PrimaryButtonClick="OnSubmit">
+  <ContentDialog.Resources>
+    <Style x:Key="ErrorText" TargetType="TextBlock" BasedOn="{StaticResource ApexCaptionText}">
+      <Setter Property="Foreground" Value="{ThemeResource ApexDangerBrush}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Visibility" Value="Collapsed"/>
+      <Setter Property="Margin" Value="0,-8,0,0"/>
+      <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
+    </Style>
+  </ContentDialog.Resources>
+  <StackPanel Spacing="12">
+    <TextBox x:Name="ServiceBox" Header="Service" PlaceholderText="Example" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
+    <TextBox x:Name="NameBox" Header="Account" PlaceholderText="name@example.com" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
+    <TextBlock x:Name="NameError" Style="{StaticResource ErrorText}"/>
+    <StackPanel x:Name="KeyFields" Spacing="12">
+      <TextBox x:Name="KeyBox" Header="Setup key" PlaceholderText="Letters and numbers from the service" Style="{StaticResource ApexTextBox}"
+               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextWrapping="Wrap" LostFocus="OnKeyLostFocus"/>
+      <TextBlock x:Name="KeyError" Style="{StaticResource ErrorText}"/>
+      <Expander x:Name="Options" Header="More options" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Leave these alone unless the service tells you otherwise." Style="{StaticResource ApexCaptionText}" TextWrapping="Wrap"/>
+          <ComboBox x:Name="TypeBox" Header="Type" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="OnTypeChanged">
+            <x:String>Time-based</x:String>
+            <x:String>Counter-based</x:String>
+          </ComboBox>
+          <ComboBox x:Name="AlgorithmBox" Header="Algorithm" HorizontalAlignment="Stretch" SelectedIndex="0">
+            <x:String>SHA-1</x:String>
+            <x:String>SHA-256</x:String>
+            <x:String>SHA-512</x:String>
+          </ComboBox>
+          <ComboBox x:Name="DigitsBox" Header="Digits" HorizontalAlignment="Stretch" SelectedIndex="0">
+            <x:String>6</x:String>
+            <x:String>7</x:String>
+            <x:String>8</x:String>
+          </ComboBox>
+          <TextBox x:Name="PeriodBox" Header="Period in seconds" Text="30" Style="{StaticResource ApexTextBox}"/>
+          <TextBox x:Name="CounterBox" Header="Counter" Text="0" Style="{StaticResource ApexTextBox}" Visibility="Collapsed"/>
+          <TextBlock x:Name="OptionsError" Style="{StaticResource ErrorText}"/>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+    <TextBlock x:Name="SaveError" Style="{StaticResource ErrorText}"/>
+  </StackPanel>
+</ContentDialog>

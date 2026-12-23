@@ -1,6 +1,20 @@
 <Window x:Class="ApexAuth.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:ApexAuth.Controls"
+        xmlns:views="using:ApexAuth.Views"
         Title="ApexAuth">
-  <Grid x:Name="Root"/>
+  <!-- The transparent background makes empty areas hit-testable, so auto-lock sees pointer movement there. -->
+  <Grid x:Name="Root" Background="Transparent">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <StackPanel x:Name="Caption" Orientation="Horizontal" Spacing="8" MinHeight="32" Padding="16,0,0,0" Background="Transparent">
+      <views:Logo Width="18" Height="18" VerticalAlignment="Center"/>
+      <TextBlock Text="ApexAuth" Style="{StaticResource ApexCaptionText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </StackPanel>
+    <Border x:Name="ViewHost" Grid.Row="1"/>
+    <controls:ToastHost x:Name="Toasts" Grid.RowSpan="2"/>
+  </Grid>
 </Window>
