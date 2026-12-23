@@ -1,3 +1,77 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Default is dark. Accent brushes here are the values for the default accent; ThemeService recolours them in place. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Default">
+      <SolidColorBrush x:Key="ApexAccentBrush" Color="#6F65F2"/>
+      <SolidColorBrush x:Key="ApexOnAccentBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexAccentSoftBrush" Color="#337C73FF"/>
+      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="#9C96FF"/>
+
+      <SolidColorBrush x:Key="ApexWindowBrush" Color="#161618"/>
+      <SolidColorBrush x:Key="ApexCardBrush" Color="#0FFFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="#1AFFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ApexOverlayBrush" Color="#28282B"/>
+      <SolidColorBrush x:Key="ApexTrackBrush" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="ApexTextBrush" Color="#F4F4F6"/>
+      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#A9A9B3"/>
+
+      <SolidColorBrush x:Key="ApexDangerBrush" Color="#FF7A8C"/>
+      <SolidColorBrush x:Key="ApexDangerHoverBrush" Color="#FF90A0"/>
+      <SolidColorBrush x:Key="ApexDangerPressedBrush" Color="#F0687B"/>
+      <SolidColorBrush x:Key="ApexDangerSoftBrush" Color="#29FF7A8C"/>
+      <SolidColorBrush x:Key="ApexOnDangerBrush" Color="#1E0509"/>
+      <SolidColorBrush x:Key="ApexWarningBrush" Color="#FFC24D"/>
+      <SolidColorBrush x:Key="ApexSuccessBrush" Color="#4FD69C"/>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="ApexAccentBrush" Color="#6F65F2"/>
+      <SolidColorBrush x:Key="ApexOnAccentBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexAccentSoftBrush" Color="#247C73FF"/>
+      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="#5A4EDB"/>
+
+      <SolidColorBrush x:Key="ApexWindowBrush" Color="#E6E6E9"/>
+      <SolidColorBrush x:Key="ApexCardBrush" Color="#BFFFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="#F2FFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="#12000000"/>
+      <SolidColorBrush x:Key="ApexOverlayBrush" Color="#FBFBFC"/>
+      <SolidColorBrush x:Key="ApexTrackBrush" Color="#1F000000"/>
+      <SolidColorBrush x:Key="ApexTextBrush" Color="#1A1A1F"/>
+      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#5C5C66"/>
+
+      <SolidColorBrush x:Key="ApexDangerBrush" Color="#C22843"/>
+      <SolidColorBrush x:Key="ApexDangerHoverBrush" Color="#AE1F39"/>
+      <SolidColorBrush x:Key="ApexDangerPressedBrush" Color="#9A1830"/>
+      <SolidColorBrush x:Key="ApexDangerSoftBrush" Color="#1AC22843"/>
+      <SolidColorBrush x:Key="ApexOnDangerBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexWarningBrush" Color="#B36B00"/>
+      <SolidColorBrush x:Key="ApexSuccessBrush" Color="#0B7A4B"/>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="HighContrast">
+      <SolidColorBrush x:Key="ApexAccentBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+      <SolidColorBrush x:Key="ApexOnAccentBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+      <SolidColorBrush x:Key="ApexAccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+
+      <SolidColorBrush x:Key="ApexWindowBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexCardBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+      <SolidColorBrush x:Key="ApexOverlayBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexTrackBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+
+      <SolidColorBrush x:Key="ApexDangerBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+      <SolidColorBrush x:Key="ApexDangerHoverBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+      <SolidColorBrush x:Key="ApexDangerPressedBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+      <SolidColorBrush x:Key="ApexDangerSoftBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexOnDangerBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+      <SolidColorBrush x:Key="ApexWarningBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+      <SolidColorBrush x:Key="ApexSuccessBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>
