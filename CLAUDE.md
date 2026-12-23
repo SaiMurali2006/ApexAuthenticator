@@ -5,6 +5,8 @@
 ## What this is
 A Windows authenticator that lives in the system tray. C# + WinUI 3 (Windows App SDK, unpackaged). Fully offline: no code in this repo may open a network connection.
 
+Targets .NET 10 (LTS); versions live in `Directory.Build.props`.
+
 ## Build, test, run
 ```powershell
 dotnet build src/ApexAuth

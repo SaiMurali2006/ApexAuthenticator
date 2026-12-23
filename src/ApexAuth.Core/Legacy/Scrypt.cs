@@ -35,11 +35,8 @@ internal static class Scrypt
         }
     }
 
-    private static byte[] Pbkdf2(byte[] password, byte[] salt, int length)
-    {
-        using var pbkdf2 = new Rfc2898DeriveBytes(password, salt, 1, HashAlgorithmName.SHA256);
-        return pbkdf2.GetBytes(length);
-    }
+    private static byte[] Pbkdf2(byte[] password, byte[] salt, int length) =>
+        Rfc2898DeriveBytes.Pbkdf2(password, salt, 1, HashAlgorithmName.SHA256, length);
 
     private static void Smix(byte[] b, int r, int n)
     {
