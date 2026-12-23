@@ -1,41 +1,50 @@
 # ApexAuth — CLAUDE.md
 
-> **Sibling spec.** [otherCLAUDE.md](otherCLAUDE.md) is the design-language spec for the Apex family of apps. When you change typography, colour, shape, or animation feel here, add a line to its changelog.
+> **Read next.** [docs/architecture.md](docs/architecture.md) shows how the modules fit together. Each module has a README with its job, its promises and what it may touch. [docs/design.md](docs/design.md) is the design language of the Apex family: add a line to its changelog when type, colour, shape or movement changes.
 >
 > **Open work.** [TODO.md](TODO.md) lists what to do next, most urgent first.
 
 ## What this is
-A Windows authenticator that lives in the system tray. C# + WinUI 3 (Windows App SDK, unpackaged). Fully offline: no code in this repo may open a network connection.
+A Windows authenticator that lives in the system tray, made of modules that later Apex apps and a Mac version share. C# + WinUI 3 (Windows App SDK, unpackaged). Fully offline: no code in this repo may open a network connection.
 
 Targets .NET 10 (LTS); versions live in `Directory.Build.props`.
 
 ## Build, test, run
 ```powershell
 dotnet build src/ApexAuth
-dotnet test tests/ApexAuth.Core.Tests
+dotnet test ApexAuth.sln                  # everything
+dotnet test tests/Apex.Vault.Tests        # one module
+dotnet test tests/Apex.Modules.Tests      # borders, no network, READMEs match the code
 dotnet run --project src/ApexAuth
 ```
 Debug builds only: `APEXAUTH_DATA_DIR` redirects all data files, `APEXAUTH_ALLOW_CAPTURE=1` permits screenshots. **Always set `APEXAUTH_DATA_DIR` when testing**, so the real vault in `%APPDATA%\ApexAuth` is never touched.
 
 ## Layout
 ```
-src/ApexAuth.Core/   No UI, no Windows APIs. Models, Vault (v3 format), Legacy (read-only v1), Otp, Qr, Security (password strength, recovery phrase)
-src/ApexAuth/        WinUI 3 app
-  AppHost.cs         Owns every long-lived object; navigation, lock, tray, toast, dialogs
-  Platform/          Win32/WinRT interop: tray, window, clipboard, Hello, session, capture, pickers
-  Services/          Settings, theme, auto-lock
-  Themes/            Tokens.xaml (colours, radii, type), Styles.xaml (control styles)
-  Motion/            Composition spring animations
-  Controls/          AccountCard, CountdownRing, ToastHost, StrengthMeter, QrImage, SpringExpander
-  Views/             LockView, VaultView, SettingsView and dialogs
-tests/               xUnit tests for Core, with vault fixtures written by the old WPF app
+src/                      Shared by every system (net10.0, no Windows):
+  Apex.Vault/              Encrypted file, recovery phrase, password strength
+  Apex.Otp/                Codes, setup links, Google transfers
+  Apex.Qr/                 QR codes
+  Apex.Design/             Colours, contrast, movement, app marks
+  Apex.App/                AppSession: locking, unlocking, saving, identity checks; settings, sentences
+  ApexAuth.Core/           Accounts, adding, searching, read-only v1 files
+                          Windows only:
+  Apex.Platform.Windows/   Every Win32/WinRT call: tray, window, clipboard, Hello, session, capture, pickers
+  Apex.UI.Windows/         Tokens.xaml, Styles.xaml, ThemeService, Springs, shared controls
+  Apex.Shell.Windows/      AppShell (window, navigation, dialogs), lock screen, Settings, phrase and password dialogs
+  ApexAuth/                AppHost, list of codes, account dialogs
+samples/ApexSample/       Tiny app on the same modules; style guide and start for a new app
+tests/                    One project per shared module, and Apex.Modules.Tests for the borders
+docs/                     Architecture, vault format, design; plans for sync, a Mac version and new apps
 ```
 
 ## Conventions
 - File-scoped namespaces, `sealed` classes, no DI container, no MVVM framework. XAML for static layout, code-behind for behaviour.
 - Comments only for a non-obvious constraint. No dead code, no speculative options.
+- Whatever decides something goes into a shared module, with a test. Code in a Windows module only shows, asks and passes on, so a Mac version never needs a second copy of a rule.
+- One module, one namespace. A shared `Apex.*` module never knows an app. When a module uses or touches something new, update its README, or `Apex.Modules.Tests` fails.
 - KDF work never runs on the UI thread.
-- Colours come from `Themes/Tokens.xaml` or `ThemeService`; never hardcode a colour in a view.
+- Colours are decided in `Apex.Design/ThemeColors.cs`, movements in `Apex.Design/Motion.cs`. `Tokens.xaml` copies the colours for XAML. Never hardcode a colour in a view.
 - No new NuGet package without a strong reason. Lock files are committed.
 
 ## Security model
@@ -54,6 +63,7 @@ tests/               xUnit tests for Core, with vault fixtures written by the ol
 - New master passwords need at least 10 characters and a `Good` rating.
 - Wrong passwords and recovery phrases back off from the 5th failure (1, 2, 4 … 60 s). This only slows typing at the PC: a restart resets it.
 - Auto-lock on idle (default 5 min), Windows lock, sign-out and suspend. Hiding to the tray does not lock, but closes any open dialog, because it may show a secret.
+- The app forces a memory clean-up only while it is locked and hidden (`Apex.App/MemoryCleanup.cs`), because moving data around in memory could leave copies of open secrets behind. Don't trim the working set: that can write memory to the page file.
 - The window is excluded from screen capture in release builds. Copied codes skip clipboard history and are cleared after 30 s if still ours.
 
 ## Design

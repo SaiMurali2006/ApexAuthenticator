@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(ApexCoreFramework)</TargetFramework>
+    <!-- Scanning a whole screen is several times slower unoptimised -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <InternalsVisibleTo Include="Apex.Qr.Tests" />
+  </ItemGroup>
+</Project>

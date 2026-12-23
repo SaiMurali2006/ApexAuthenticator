@@ -1,0 +1,10 @@
+<UserControl x:Class="Apex.UI.Logo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.AccessibilityView="Raw" IsTabStop="False">
+  <Viewbox>
+    <Border Width="32" Height="32" CornerRadius="8.6" Background="{ThemeResource ApexAccentBrush}">
+      <Path x:Name="Shape" Fill="{ThemeResource ApexOnAccentBrush}" Width="32" Height="32"/>
+    </Border>
+  </Viewbox>
+</UserControl>

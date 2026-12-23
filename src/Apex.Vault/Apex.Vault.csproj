@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(ApexCoreFramework)</TargetFramework>
+    <!-- Argon2 callers are several times slower unoptimised -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NSec.Cryptography" Version="26.4.0" />
+    <EmbeddedResource Include="Bip39English.txt" LogicalName="Bip39English.txt" />
+    <!-- Tests use a token password cost. Nothing else may weaken it. -->
+    <InternalsVisibleTo Include="Apex.Vault.Tests" />
+    <InternalsVisibleTo Include="ApexAuth.Core.Tests" />
+  </ItemGroup>
+</Project>

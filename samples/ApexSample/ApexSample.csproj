@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../src/Apex.Windows.props" />
+  <Import Project="../../src/Apex.WindowsApp.props" />
+  <PropertyGroup>
+    <RootNamespace>ApexSample</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Apex.App/Apex.App.csproj" />
+    <ProjectReference Include="../../src/Apex.Design/Apex.Design.csproj" />
+    <ProjectReference Include="../../src/Apex.Platform.Windows/Apex.Platform.Windows.csproj" />
+    <ProjectReference Include="../../src/Apex.Shell.Windows/Apex.Shell.Windows.csproj" />
+    <ProjectReference Include="../../src/Apex.UI.Windows/Apex.UI.Windows.csproj" />
+    <ProjectReference Include="../../src/Apex.Vault/Apex.Vault.csproj" />
+  </ItemGroup>
+</Project>

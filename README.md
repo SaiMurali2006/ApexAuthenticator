@@ -23,6 +23,7 @@
 - **Get in fast.** Unlock with Windows Hello or your master password.
 - **Find it, click it, paste it.** Type to search, click to copy, drag to reorder.
 - **Make it yours.** Light or dark, with any accent colour.
+- **Stays out of the way.** Locked in the tray, it gives memory it no longer needs back to Windows.
 - **Stay safe.** Save encrypted backups and restore them any time.
 - **Forgot your password?** 12 words on paper open your vault again.
 
@@ -53,5 +54,41 @@ To make a copy that runs on PCs without .NET:
 ```powershell
 dotnet publish src/ApexAuth -c Release --self-contained -o publish
 ```
+
+## Check it yourself
+
+The code is split into small modules, so you can check one without reading the rest.
+
+| Module | Its job |
+| --- | --- |
+| `Apex.Vault` | The encrypted file |
+| `Apex.Otp` | One-time codes |
+| `Apex.Qr` | QR codes |
+| `Apex.Design` | Colours, contrast and movement |
+| `Apex.App` | Locking, unlocking and settings |
+| `Apex.Platform.Windows` | Every direct call into Windows |
+| `Apex.UI.Windows` | Styles and animations |
+| `Apex.Shell.Windows` | Lock screen, Settings and tray |
+| `ApexAuth.Core`, `ApexAuth` | The authenticator itself |
+
+- [How the code is split](docs/architecture.md), and where to look for what
+- [The vault file, byte by byte](docs/vault-format.md)
+
+Each module has a README that says what it builds on and what it may touch. A test compares that with the compiled code, and checks that nothing can use the network:
+
+```powershell
+dotnet test tests/Apex.Modules.Tests
+```
+
+Tests for one module: `dotnet test tests/Apex.Vault.Tests`
+
+## Build on it
+
+The same modules are meant for more Apex apps. None of these plans is built yet.
+
+- [Make a new app](docs/new-app.md), starting from a tiny sample
+- [Design language](docs/design.md)
+- [Plan: sync between devices](docs/sync-plan.md)
+- [Plan: a Mac version](docs/mac-plan.md)
 
 Want to work on the code? Start with [CLAUDE.md](CLAUDE.md).

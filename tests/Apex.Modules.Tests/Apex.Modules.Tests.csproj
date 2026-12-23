@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Apex.Design/Apex.Design.csproj" />
+    <!-- Brings the encryption library for every system into the output folder. -->
+    <ProjectReference Include="../../src/Apex.Vault/Apex.Vault.csproj" />
+    <!-- Built first and then read as files: the checks look at what was compiled, not at the source. -->
+    <ProjectReference Include="../../src/ApexAuth/ApexAuth.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="ApexApp" />
+    <ProjectReference Include="../../samples/ApexSample/ApexSample.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="ApexApp" />
+  </ItemGroup>
+  <Target Name="NoteAppFolders" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <AssemblyMetadata Include="%(ApexApp.Filename)" Value="%(ApexApp.RootDir)%(ApexApp.Directory)" />
+      <AssemblyMetadata Include="Repository" Value="$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))" />
+    </ItemGroup>
+  </Target>
+</Project>

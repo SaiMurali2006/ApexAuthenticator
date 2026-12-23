@@ -100,16 +100,32 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
-      "ZXing.Net": {
-        "type": "Transitive",
-        "resolved": "0.16.11",
-        "contentHash": "OZfAVu88hl87BffQ+rlWCj/vLvAhhCK4QnFaoveeF/MY8SjHNSYBQ3qyUEWlPKNgBQGh1syXhCDg10vUnCsqkg=="
+      "apex.app": {
+        "type": "Project",
+        "dependencies": {
+          "Apex.Design": "[2.0.0, )",
+          "Apex.Vault": "[2.0.0, )"
+        }
+      },
+      "apex.design": {
+        "type": "Project"
+      },
+      "apex.otp": {
+        "type": "Project"
+      },
+      "apex.vault": {
+        "type": "Project",
+        "dependencies": {
+          "NSec.Cryptography": "[26.4.0, )"
+        }
       },
       "apexauth.core": {
         "type": "Project",
         "dependencies": {
-          "NSec.Cryptography": "[26.4.0, )",
-          "ZXing.Net": "[0.16.11, )"
+          "Apex.App": "[2.0.0, )",
+          "Apex.Design": "[2.0.0, )",
+          "Apex.Otp": "[2.0.0, )",
+          "Apex.Vault": "[2.0.0, )"
         }
       }
     }

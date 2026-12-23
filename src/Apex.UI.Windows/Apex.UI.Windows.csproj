@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Apex.Windows.props" />
+  <PropertyGroup>
+    <RootNamespace>Apex.UI</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Apex.Design/Apex.Design.csproj" />
+  </ItemGroup>
+</Project>

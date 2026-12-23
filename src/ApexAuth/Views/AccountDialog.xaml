@@ -1,7 +1,7 @@
 <ContentDialog x:Class="ApexAuth.Views.AccountDialog"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="using:ApexAuth.Controls"
+             xmlns:ui="using:Apex.UI"
              Style="{StaticResource ApexDialog}" DefaultButton="Primary" CloseButtonText="Cancel"
              Closed="OnClosed" PrimaryButtonClick="OnSubmit">
   <ContentDialog.Resources>
@@ -21,7 +21,7 @@
       <TextBox x:Name="KeyBox" Header="Setup key" PlaceholderText="Letters and numbers from the service" Style="{StaticResource ApexTextBox}"
                IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextWrapping="Wrap" LostFocus="OnKeyLostFocus"/>
       <TextBlock x:Name="KeyError" Style="{StaticResource ErrorText}"/>
-      <controls:SpringExpander x:Name="Options" Header="More options" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+      <ui:SpringExpander x:Name="Options" Header="More options" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="12">
           <TextBlock Text="Leave these alone unless the service tells you otherwise." Style="{StaticResource ApexCaptionText}" TextWrapping="Wrap"/>
           <ComboBox x:Name="TypeBox" Header="Type" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="OnTypeChanged">
@@ -42,7 +42,7 @@
           <TextBox x:Name="CounterBox" Header="Counter" Text="0" Style="{StaticResource ApexTextBox}" Visibility="Collapsed"/>
           <TextBlock x:Name="OptionsError" Style="{StaticResource ErrorText}"/>
         </StackPanel>
-      </controls:SpringExpander>
+      </ui:SpringExpander>
     </StackPanel>
   </StackPanel>
 </ContentDialog>

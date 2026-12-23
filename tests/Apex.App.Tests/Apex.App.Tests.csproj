@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Apex.App/Apex.App.csproj" />
+  </ItemGroup>
+</Project>

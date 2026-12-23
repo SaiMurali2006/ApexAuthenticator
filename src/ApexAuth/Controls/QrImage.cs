@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices.WindowsRuntime;
-using ApexAuth.Core.Qr;
+using Apex.Qr;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;

@@ -1,8 +1,8 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ApexAuth.Core.Models;
-using ApexAuth.Core.Vault;
+using Apex.Otp;
+using Apex.Vault;
 
 namespace ApexAuth.Core.Legacy;
 
@@ -20,7 +20,7 @@ internal static class LegacyVault
     private sealed record Envelope(string App, int Version, string Kdf, byte[] Salt, int N, int R, int P, string Token)
     {
         public bool IsWellFormed =>
-            App == VaultFile.AppName
+            App == AccountVault.App
             && Version == LegacyVault.Version
             && Kdf == "scrypt"
             && Salt is { Length: SaltSize }
@@ -51,7 +51,7 @@ internal static class LegacyVault
         }
         catch (Exception ex) when (ex is FormatException or CryptographicException or JsonException)
         {
-            throw new VaultCorruptException(VaultFile.DamagedMessage, ex);
+            throw VaultCorruptException.Damaged(AccountVault.App, ex);
         }
         finally
         {
@@ -66,18 +66,18 @@ internal static class LegacyVault
         {
             return JsonSerializer.Deserialize<Envelope>(bytes) is { IsWellFormed: true } envelope
                 ? envelope
-                : throw new VaultCorruptException(VaultFile.DamagedMessage);
+                : throw VaultCorruptException.Damaged(AccountVault.App);
         }
         catch (JsonException ex)
         {
-            throw new VaultCorruptException(VaultFile.DamagedMessage, ex);
+            throw VaultCorruptException.Damaged(AccountVault.App, ex);
         }
     }
 
     private static List<Account> ReadAccounts(ReadOnlySpan<byte> json)
     {
         if (JsonSerializer.Deserialize<Payload>(json) is not { Version: LegacyVault.Version, Accounts: { } stored } || stored.Contains(null!))
-            throw new VaultCorruptException(VaultFile.DamagedMessage);
+            throw VaultCorruptException.Damaged(AccountVault.App);
 
         if (stored.Find(account => account.Secret is not { Length: > 0 }) is { } unreadable)
         {

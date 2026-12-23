@@ -1,7 +1,7 @@
 <UserControl x:Class="ApexAuth.Controls.AccountCard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="using:ApexAuth.Controls"
+             xmlns:ui="using:Apex.UI"
              IsTabStop="False" HorizontalAlignment="Stretch">
   <Grid x:Name="Root" ContextRequested="OnContextRequested"
         PointerEntered="OnPointerEntered" PointerExited="OnPointerExited" PointerCanceled="OnPointerExited"
@@ -58,7 +58,7 @@
           <TextBlock AutomationProperties.AccessibilityView="Raw" Style="{StaticResource ApexHeadingText}" Text="Copied" VerticalAlignment="Center"/>
         </StackPanel>
 
-        <controls:CountdownRing x:Name="Ring" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"/>
+        <ui:CountdownRing x:Name="Ring" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center"/>
       </Grid>
     </Button>
 

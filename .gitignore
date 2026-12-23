@@ -7,6 +7,8 @@ dist/
 *.suo
 *.vault
 *.vault-backup
+# On Windows, *.vault also matches this folder.
+!src/Apex.Vault/
 
 .claude/worktrees/
 TestResults/

@@ -2,7 +2,7 @@
 
 > **Purpose.** This document is the canonical design specification for the *Apex* family of Windows desktop apps (ApexAuth, ApexPass, and any sibling apps). It exists so any new app — including [[ApexPass]] — can reproduce ApexAuth's visual identity verbatim. Treat it as a contract: if you ship an Apex app that doesn't match these rules, you've drifted.
 >
-> **ApexAuth 2.0 no longer follows this document in full.** It was rebuilt in WinUI 3; the first changelog entry lists what changed. ApexPass still follows it.
+> **This page describes the older WPF look.** The current design language of the family is [docs/design.md](docs/design.md). ApexAuth 2.0 follows that one; ApexPass still used this one on 2026-12-23.
 >
 > Maintainer note: keep this file up to date whenever ApexAuth's design system evolves. The "Changelog" section at the bottom must reflect every meaningful change.
 
@@ -520,6 +520,7 @@ Suggested ApexPass-only additions, all following these rules:
 
 | Date (UTC) | Change |
 |---|---|
+| 2026-12-23 | **New home for the design language.** The current rules moved to [docs/design.md](docs/design.md), and colours, contrast, movements and marks to the module `src/Apex.Design`. The look did not change. |
 | 2026-12-23 | **ApexAuth: recovery phrase.** New text link style (`ApexLinkButton`, accent text, no fill, same press squish) for second choices such as "Forgot password?". The 12 words sit in a card in two columns, read downwards: muted numbers, SemiBold words, each rising in 20 ms after the one before. |
 | 2026-12-23 | **ApexAuth: smooth "More options".** Expanding a section grows on a spring (damping 0.72, about 330 ms) and takes the dialog and the scroll position along; closing is quicker and does not bounce. WinUI's stock expander snapped to its full height first. The dialog entrance now moves the dialog's container instead of its card and starts at scale 0.86. |
 | 2026-12-23 | **ApexAuth 2.0: WinUI 3.** ApexAuth moved from WPF to WinUI 3, so sections 2 to 11 now describe the WPF look that ApexPass still uses. What ApexAuth does instead: Mica Alt window with neutral surfaces (no accent bleed into panels); `Segoe UI Variable` with Bold/SemiBold headings and Normal body text instead of Bold everywhere; codes in `Cascadia Mono` SemiBold 28; radii 8 / 12 / 16; a countdown ring instead of a progress bar; Segoe Fluent icons instead of hand-drawn ones; card actions in a "More" menu; theme and accent on the Settings page instead of behind the logo; composition springs instead of `ElasticEase`, settling within about 450 ms. The accent is nudged until its text contrast is at least 4.5:1. Unchanged: default violet `#7C73FF`, Light/Dark/System, a flat accent tile with a clean "A", press squish and bouncy release. Current values are in `src/ApexAuth/Themes/Tokens.xaml`. |

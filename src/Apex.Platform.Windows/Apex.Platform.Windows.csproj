@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Apex.Windows.props" />
+  <PropertyGroup>
+    <RootNamespace>Apex.Platform</RootNamespace>
+    <!-- The only module that may: everything that calls Windows directly lives here. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

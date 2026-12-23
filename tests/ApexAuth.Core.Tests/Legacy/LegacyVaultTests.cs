@@ -1,13 +1,12 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using ApexAuth.Core.Models;
-using ApexAuth.Core.Tests.Vault;
-using ApexAuth.Core.Vault;
+using Apex.Otp;
+using Apex.Vault;
 
 namespace ApexAuth.Core.Tests.Legacy;
 
-public sealed class LegacyVaultTests : VaultTestBase
+public sealed class LegacyVaultTests : AccountVaultTestBase
 {
     private static readonly JsonNode Expected = JsonNode.Parse(File.ReadAllBytes(Fixture("legacy-expected.json")))!;
     private static readonly string FixturePassword = (string)Expected["Password"]!;
@@ -53,7 +52,7 @@ public sealed class LegacyVaultTests : VaultTestBase
         Assert.Equal(VaultState.Locked, vault.State);
         Assert.False(vault.HasQuickUnlock);
         vault.Unlock(FixturePassword);
-        AssertFixtureAccounts(vault.Accounts);
+        AssertFixtureAccounts(vault.Items);
 
         Assert.Equal(original, File.ReadAllBytes(CopyPath()));
         Assert.Equal(3, (int)ParseJson(DiskBytes)["version"]!);
@@ -61,7 +60,7 @@ public sealed class LegacyVaultTests : VaultTestBase
 
         // The second unlock is an ordinary one.
         var upgraded = DiskBytes;
-        AssertFixtureAccounts(Reopen(FixturePassword).Accounts);
+        AssertFixtureAccounts(Reopen(FixturePassword).Items);
         Assert.Equal(upgraded, DiskBytes);
         Assert.False(File.Exists(CopyPath("data.v1-2.vault")));
     }
@@ -129,8 +128,8 @@ public sealed class LegacyVaultTests : VaultTestBase
             ("zeta", "JBSWY3DP"), ("Beta: b: c", "JBSWY3DP"), ("alpha:", "JBSWY3DP"), (":gamma", "jbsw y3dp"), ("  :  ", "JBSW-Y3DP=="), (null, "JBSWY3DP")));
         Assert.Equal(
             ["|", "|  :  ", "|:gamma", "|alpha:", "Beta|b: c", "|zeta"],
-            Reopen().Accounts.Select(account => $"{account.Issuer}|{account.Name}"));
-        Assert.All(Reopen().Accounts, account => Assert.Equal("Hello"u8.ToArray(), account.Secret));
+            Reopen().Items.Select(account => $"{account.Issuer}|{account.Name}"));
+        Assert.All(Reopen().Items, account => Assert.Equal("Hello"u8.ToArray(), account.Secret));
     }
 
     [Fact]
@@ -142,7 +141,7 @@ public sealed class LegacyVaultTests : VaultTestBase
             Version = 1,
             Accounts = new[] { id, id, Guid.Empty }.Select((x, i) => new { Id = x, Label = $"{i}", Secret = "JBSWY3DP", CreatedUtc = DateTime.UtcNow })
         }));
-        var accounts = Reopen().Accounts;
+        var accounts = Reopen().Items;
         Assert.Equal(id, accounts[0].Id);
         Assert.Equal(3, accounts.Select(account => account.Id).Append(Guid.Empty).Distinct().Count() - 1);
     }
@@ -153,8 +152,8 @@ public sealed class LegacyVaultTests : VaultTestBase
         var vault = NewVault();
         Assert.Throws<WrongPasswordException>(() => vault.ImportBackup(Fixture("legacy-backup.json"), FixturePassword));
         Assert.Equal(new ImportResult(3, 0), vault.ImportBackup(Fixture("legacy-backup.json"), FixtureBackupPassword));
-        AssertFixtureAccounts(vault.Accounts);
-        AssertFixtureAccounts(Reopen().Accounts);
+        AssertFixtureAccounts(vault.Items);
+        AssertFixtureAccounts(Reopen().Items);
         Assert.Equal(new ImportResult(0, 3), vault.ImportBackup(Fixture("legacy-backup.json"), FixtureBackupPassword));
         Assert.False(File.Exists(CopyPath()));
     }
@@ -209,7 +208,7 @@ public sealed class LegacyVaultTests : VaultTestBase
     public void An_empty_v1_vault_upgrades()
     {
         WriteLegacy("""{"Version":1,"Accounts":[]}""");
-        Assert.Empty(Reopen().Accounts);
+        Assert.Empty(Reopen().Items);
         Assert.True(File.Exists(CopyPath()));
     }
 

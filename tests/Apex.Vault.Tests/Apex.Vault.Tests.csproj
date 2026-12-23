@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Apex.Vault/Apex.Vault.csproj" />
+    <Compile Include="../Blocked.cs" />
+  </ItemGroup>
+</Project>

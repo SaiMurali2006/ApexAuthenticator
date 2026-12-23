@@ -1,4 +1,5 @@
-using ApexAuth.Platform;
+using Apex.Platform;
+using ApexAuth.Core;
 
 namespace ApexAuth;
 
@@ -8,6 +9,6 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        if (SingleInstance.TryAcquire()) XamlGeneratedProgram.XamlGeneratedMain();
+        if (SingleInstance.TryAcquire(ApexAuthApp.Identity.Name, ApexAuthApp.Identity.DataDirectory)) XamlGeneratedProgram.XamlGeneratedMain();
     }
 }

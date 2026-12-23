@@ -1,7 +1,9 @@
+using Apex.Design;
+using Apex.Otp;
+using Apex.Shell;
+using Apex.UI;
 using ApexAuth.Controls;
-using ApexAuth.Core.Models;
-using ApexAuth.Core.Otp;
-using ApexAuth.Motion;
+using ApexAuth.Core;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,10 +16,8 @@ using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 namespace ApexAuth.Views;
 
 // Kept alive while the vault is unlocked, so search text and scroll position survive a visit to settings.
-public sealed partial class VaultView : UserControl
+public sealed partial class VaultView : UserControl, IHomeView
 {
-    private const int StaggeredCards = 10;
-    private static readonly TimeSpan Stagger = TimeSpan.FromMilliseconds(35);
     // Lands just after the boundary, so a timer that fires a touch early can't show the old code for another period.
     private static readonly TimeSpan BoundarySlack = TimeSpan.FromMilliseconds(20);
 
@@ -44,24 +44,24 @@ public sealed partial class VaultView : UserControl
     }
 
     // Codes tick only while the view is on screen.
-    public void SetActive(bool active)
+    public void SetActive(bool visible)
     {
-        if (active != _active)
+        if (visible != _active)
         {
-            _active = active;
+            _active = visible;
             // The native timer holds its handler strongly, which would keep the whole view alive after a lock.
-            if (active) _boundary.Tick += OnBoundary;
+            if (visible) _boundary.Tick += OnBoundary;
             else
             {
                 _boundary.Stop();
                 _boundary.Tick -= OnBoundary;
             }
         }
-        if (active) Sync();
+        if (visible) Sync();
     }
 
     // False when there was nothing to clear.
-    public bool ClearSearch()
+    public bool GoBack()
     {
         if (SearchBox.Text.Length == 0) return false;
         SearchBox.Text = "";
@@ -75,7 +75,7 @@ public sealed partial class VaultView : UserControl
     // Matches the panel to the vault. Cards are reused unless their account object changed or is named in `edited`.
     private void Sync(Guid? edited = null)
     {
-        var accounts = _host.Vault.Accounts;
+        var accounts = _host.Vault.Items;
         if (edited is not null || !_shownBefore || !Cards.Select(card => card.Account).SequenceEqual(accounts)) Rebuild(accounts, edited);
         _shownBefore = true;
         RefreshCodes();
@@ -92,7 +92,7 @@ public sealed partial class VaultView : UserControl
             {
                 slot = new Border { Child = CreateCard(account) };
                 var added = _shownBefore;
-                var delay = added ? TimeSpan.Zero : Stagger * Math.Min(i, StaggeredCards);
+                var delay = added ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Motion.StaggerMs * Math.Min(i, Motion.StaggeredItems));
                 slot.Loaded += AnimateIn;
                 void AnimateIn(object sender, RoutedEventArgs e)
                 {
@@ -130,16 +130,9 @@ public sealed partial class VaultView : UserControl
         _boundary.Stop();
         if (!_active) return;
         var now = DateTimeOffset.UtcNow;
-        var next = long.MaxValue;
-        foreach (var card in Cards)
-        {
-            card.Refresh(now);
-            if (card.Account.Type != OtpType.Totp) continue;
-            var period = card.Account.Period * 1000L;
-            next = Math.Min(next, period - now.ToUnixTimeMilliseconds() % period);
-        }
-        if (next == long.MaxValue) return;
-        _boundary.Interval = TimeSpan.FromMilliseconds(next) + BoundarySlack;
+        foreach (var card in Cards) card.Refresh(now);
+        if (OtpGenerator.UntilNextCode(Cards.Select(card => card.Account), now) is not { } next) return;
+        _boundary.Interval = next + BoundarySlack;
         _boundary.Start();
     }
 
@@ -147,13 +140,10 @@ public sealed partial class VaultView : UserControl
 
     private void Filter()
     {
-        var words = SearchBox.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var matches = 0;
         foreach (var slot in CardPanel.Children)
         {
-            var account = CardIn(slot).Account;
-            var match = words.All(word => account.Issuer.Contains(word, StringComparison.CurrentCultureIgnoreCase)
-                                       || account.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase));
+            var match = AccountSearch.Matches(CardIn(slot).Account, SearchBox.Text);
             slot.Visibility = ViewHelpers.Visible(match);
             if (match) matches++;
         }
@@ -168,7 +158,7 @@ public sealed partial class VaultView : UserControl
 
     private void OnClearSearch(object sender, RoutedEventArgs e)
     {
-        ClearSearch();
+        GoBack();
         SearchBox.Focus(FocusState.Programmatic);
     }
 

@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using ApexAuth.Core.Models;
-using ApexAuth.Core.Otp;
-using ApexAuth.Core.Vault;
+using Apex.App;
+using Apex.Otp;
+using Apex.UI;
+using Apex.Vault;
+using ApexAuth.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -36,14 +38,7 @@ public sealed partial class AccountDialog : ContentDialog
         CounterBox.Visibility = ViewHelpers.Visible(TypeBox.SelectedIndex == 1);
     }
 
-    private void OnKeyLostFocus(object sender, RoutedEventArgs e)
-    {
-        var valid = Base32.TryDecode(KeyBox.Text, out var secret);
-        CryptographicOperations.ZeroMemory(secret);
-        KeyError.SetMessage(valid || KeyBox.Text.Length == 0 ? null : BadKey);
-    }
-
-    private static string BadKey => "Check the key. It only uses the letters A to Z and the digits 2 to 7.";
+    private void OnKeyLostFocus(object sender, RoutedEventArgs e) => KeyError.SetMessage(AccountForm.FindKeyProblem(KeyBox.Text));
 
     private async void OnSubmit(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
@@ -62,7 +57,7 @@ public sealed partial class AccountDialog : ContentDialog
         catch (Exception ex)
         {
             args.Cancel = true;
-            Error.SetMessage(AppHost.Describe(ex));
+            Error.SetMessage(UserText.Describe(ex));
         }
         finally
         {
@@ -76,54 +71,23 @@ public sealed partial class AccountDialog : ContentDialog
     // Null when a field needs fixing.
     private Account? Read()
     {
-        var issuer = ServiceBox.Text.Trim();
-        var name = NameBox.Text.Trim();
-        var unnamed = issuer.Length == 0 && name.Length == 0;
-        Error.SetMessage(unnamed ? "Enter a service or account name." : null);
-        if (_existing is not null)
-        {
-            if (unnamed) { ServiceBox.Focus(FocusState.Programmatic); return null; }
-            // A copy, so the list keeps its old values if saving fails.
-            return new Account
-            {
-                Id = _existing.Id, Issuer = issuer, Name = name, Secret = (byte[])_existing.Secret.Clone(), Type = _existing.Type,
-                Algorithm = _existing.Algorithm, Digits = _existing.Digits, Period = _existing.Period, Counter = _existing.Counter, CreatedUtc = _existing.CreatedUtc
-            };
-        }
+        var form = _existing is not null
+            ? AccountForm.Rename(_existing, ServiceBox.Text, NameBox.Text)
+            : AccountForm.ReadNew(ServiceBox.Text, NameBox.Text, KeyBox.Text, TypeBox.SelectedIndex == 1 ? OtpType.Hotp : OtpType.Totp,
+                (OtpHash)AlgorithmBox.SelectedIndex, DigitsBox.SelectedIndex + OtpGenerator.MinDigits, PeriodBox.Text, CounterBox.Text);
 
-        var validKey = Base32.TryDecode(KeyBox.Text, out var secret);
-        KeyError.SetMessage(validKey ? null : KeyBox.Text.Trim().Length == 0 ? "Enter the setup key from the service." : BadKey);
-
-        var counterBased = TypeBox.SelectedIndex == 1;
-        var period = 30;
-        var counter = 0L;
-        var optionsError = counterBased
-            ? long.TryParse(CounterBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out counter) ? null : "The counter must be a whole number."
-            : int.TryParse(PeriodBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out period) && period is >= OtpGenerator.MinPeriod and <= OtpGenerator.MaxPeriod
-                ? null : $"The period must be {OtpGenerator.MinPeriod} to {OtpGenerator.MaxPeriod} seconds.";
-        if (unnamed) ServiceBox.Focus(FocusState.Programmatic);
-        else if (!validKey) KeyBox.Focus(FocusState.Programmatic);
-        else if (optionsError is not null)
+        Error.SetMessage(form.NameError);
+        KeyError.SetMessage(form.KeyError);
+        if (form.NameError is not null) ServiceBox.Focus(FocusState.Programmatic);
+        else if (form.KeyError is not null) KeyBox.Focus(FocusState.Programmatic);
+        else if (form.OptionsError is not null)
         {
             Options.IsExpanded = true;
-            (counterBased ? CounterBox : PeriodBox).Focus(FocusState.Programmatic);
+            (TypeBox.SelectedIndex == 1 ? CounterBox : PeriodBox).Focus(FocusState.Programmatic);
         }
         // Last, so it scrolls into view after the focused box did.
-        OptionsError.SetMessage(optionsError);
-        if (unnamed || !validKey || optionsError is not null)
-        {
-            CryptographicOperations.ZeroMemory(secret);
-            return null;
-        }
-
-        return new Account
-        {
-            Issuer = issuer, Name = name, Secret = secret,
-            Type = counterBased ? OtpType.Hotp : OtpType.Totp,
-            Algorithm = (OtpHash)AlgorithmBox.SelectedIndex,
-            Digits = DigitsBox.SelectedIndex + 6,
-            Period = period, Counter = counter
-        };
+        OptionsError.SetMessage(form.OptionsError);
+        return form.Account;
     }
 
     private async Task<string?> SaveAsync(Account account)
@@ -140,7 +104,7 @@ public sealed partial class AccountDialog : ContentDialog
         }
         catch (Exception ex) when (ex is not VaultLockedException)
         {
-            return $"The change wasn't saved. {AppHost.Describe(ex)}";
+            return UserText.NotSaved(ex);
         }
     }
 }

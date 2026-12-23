@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Apex.Windows.props" />
+  <PropertyGroup>
+    <RootNamespace>Apex.Shell</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Apex.App/Apex.App.csproj" />
+    <ProjectReference Include="../Apex.Design/Apex.Design.csproj" />
+    <ProjectReference Include="../Apex.Platform.Windows/Apex.Platform.Windows.csproj" />
+    <ProjectReference Include="../Apex.UI.Windows/Apex.UI.Windows.csproj" />
+    <ProjectReference Include="../Apex.Vault/Apex.Vault.csproj" />
+  </ItemGroup>
+</Project>

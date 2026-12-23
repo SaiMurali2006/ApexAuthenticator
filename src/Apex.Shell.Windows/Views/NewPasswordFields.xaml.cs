@@ -1,0 +1,43 @@
+using Apex.App;
+using Apex.Vault;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Windows.System;
+
+namespace Apex.Shell;
+
+// Password, strength meter and repeat box, used wherever a new master password is chosen.
+public sealed partial class NewPasswordFields : UserControl
+{
+    public NewPasswordFields() => InitializeComponent();
+
+    public event Action? Submitted;
+
+    public string Header { set => PasswordInput.Header = value; }
+    public string Password => PasswordInput.Password;
+
+    // Null when the password may be used, otherwise what to change.
+    public string? Validate() => NewPassword.FindProblem(PasswordInput.Password, RepeatInput.Password);
+
+    public void Clear() => PasswordInput.Password = RepeatInput.Password = "";
+
+    public void FocusFirst() => PasswordInput.Focus(FocusState.Programmatic);
+
+    private void OnPasswordChanged(object sender, RoutedEventArgs e) =>
+        Meter.Update(PasswordStrength.Evaluate(PasswordInput.Password));
+
+    private void OnKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter) return;
+        if (ReferenceEquals(sender, PasswordInput) && RepeatInput.Password.Length == 0)
+        {
+            e.Handled = true;
+            RepeatInput.Focus(FocusState.Keyboard);
+        }
+        else
+        {
+            Submitted?.Invoke();
+        }
+    }
+}

@@ -1,0 +1,16 @@
+<Project>
+  <!-- Shared by every Windows-only project. -->
+  <PropertyGroup>
+    <TargetFramework>$(ApexAppFramework)</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinUI only: the full Microsoft.WindowsAppSDK package adds 60 MB of AI, search and widget components. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+  </ItemGroup>
+</Project>

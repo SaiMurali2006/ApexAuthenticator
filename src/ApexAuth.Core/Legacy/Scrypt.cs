@@ -1,7 +1,7 @@
+using System;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using System;
 
 namespace ApexAuth.Core.Legacy;
 

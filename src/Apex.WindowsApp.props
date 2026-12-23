@@ -1,0 +1,10 @@
+<Project>
+  <!-- On top of Apex.Windows.props, for the projects that are apps. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <ApplicationManifest>$(MSBuildThisFileDirectory)Apex.WindowsApp.manifest</ApplicationManifest>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+</Project>

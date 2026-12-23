@@ -73,11 +73,62 @@
         "resolved": "0.16.11",
         "contentHash": "OZfAVu88hl87BffQ+rlWCj/vLvAhhCK4QnFaoveeF/MY8SjHNSYBQ3qyUEWlPKNgBQGh1syXhCDg10vUnCsqkg=="
       },
+      "apex.app": {
+        "type": "Project",
+        "dependencies": {
+          "Apex.Design": "[2.0.0, )",
+          "Apex.Vault": "[2.0.0, )"
+        }
+      },
+      "apex.design": {
+        "type": "Project"
+      },
+      "apex.otp": {
+        "type": "Project"
+      },
+      "apex.platform.windows": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
+        }
+      },
+      "apex.qr": {
+        "type": "Project",
+        "dependencies": {
+          "ZXing.Net": "[0.16.11, )"
+        }
+      },
+      "apex.shell.windows": {
+        "type": "Project",
+        "dependencies": {
+          "Apex.App": "[2.0.0, )",
+          "Apex.Design": "[2.0.0, )",
+          "Apex.Platform.Windows": "[2.0.0, )",
+          "Apex.UI.Windows": "[2.0.0, )",
+          "Apex.Vault": "[2.0.0, )",
+          "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
+        }
+      },
+      "apex.ui.windows": {
+        "type": "Project",
+        "dependencies": {
+          "Apex.Design": "[2.0.0, )",
+          "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
+        }
+      },
+      "apex.vault": {
+        "type": "Project",
+        "dependencies": {
+          "NSec.Cryptography": "[26.4.0, )"
+        }
+      },
       "apexauth.core": {
         "type": "Project",
         "dependencies": {
-          "NSec.Cryptography": "[26.4.0, )",
-          "ZXing.Net": "[0.16.11, )"
+          "Apex.App": "[2.0.0, )",
+          "Apex.Design": "[2.0.0, )",
+          "Apex.Otp": "[2.0.0, )",
+          "Apex.Vault": "[2.0.0, )"
         }
       }
     },

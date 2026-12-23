@@ -1,9 +1,8 @@
 using System.Globalization;
 using System.Numerics;
-using ApexAuth.Core.Models;
-using ApexAuth.Core.Otp;
-using ApexAuth.Motion;
-using ApexAuth.Themes;
+using Apex.Design;
+using Apex.Otp;
+using Apex.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -18,8 +17,7 @@ namespace ApexAuth.Controls;
 // Click or Enter copies. Overflow and right-click menus hold Edit, Show QR, Delete. HOTP shows a "next code" button instead of the ring.
 public sealed partial class AccountCard : UserControl
 {
-    private const int HueCount = 12;
-    private static readonly Dictionary<(int Hue, bool Dark), (Brush Fill, Brush Text)> AvatarBrushes = [];
+    private static readonly Dictionary<Rgba, Brush> AvatarBrushes = [];
     private static readonly TimeSpan CopiedTime = TimeSpan.FromMilliseconds(1100);
 
     private readonly Button? _next;
@@ -126,10 +124,10 @@ public sealed partial class AccountCard : UserControl
         }
 
         Springs.Fade(hide, 0, 90);
-        Springs.SpringY(hide, copied ? -10 : 10, 1, 30);
+        Springs.SpringY(hide, copied ? -10 : 10, new(1, 30));
         Springs.Fade(show, 1, 140, 0);
-        Springs.SpringY(show, 0, 0.5f, 45, copied ? 14 : -14);
-        if (copied) Springs.SpringScale(Springs.VisualOf(Check), Vector3.One, 0.4f, 45, new Vector3(0.3f, 0.3f, 1));
+        Springs.SpringY(show, 0, new(0.5, 45), copied ? 14 : -14);
+        if (copied) Springs.SpringScale(Springs.VisualOf(Check), Vector3.One, new(0.4, 45), new Vector3(0.3f, 0.3f, 1));
     }
 
     private void ShowCode(string code, bool animate)
@@ -156,7 +154,7 @@ public sealed partial class AccountCard : UserControl
             var delay = TimeSpan.FromMilliseconds(16 * order++);
             // Never fully hidden: the new code stays readable while it rolls in.
             Springs.Fade(visual, 1, 110, 0.35f, delay);
-            Springs.SpringY(visual, 0, 0.5f, 42, 9, delay);
+            Springs.SpringY(visual, 0, new(0.5, 42), 9, delay);
         }
     }
 
@@ -197,8 +195,7 @@ public sealed partial class AccountCard : UserControl
 
     private void ApplyAvatar()
     {
-        var title = Account.Title.Trim();
-        Monogram.Text = title.Length > 0 ? StringInfo.GetNextTextElement(title).ToUpperInvariant() : "?";
+        Monogram.Text = AvatarColors.LetterFor(Account.Title);
         if (Tokens.HighContrast)
         {
             Avatar.Background = Tokens.Brush("ApexCardBrush", ActualTheme);
@@ -208,23 +205,16 @@ public sealed partial class AccountCard : UserControl
         }
 
         Avatar.BorderThickness = default;
-        (Avatar.Background, Monogram.Foreground) = AvatarFor(title, ActualTheme != ElementTheme.Light);
+        (Avatar.Background, Monogram.Foreground) = AvatarFor(Account.Title.Trim(), ActualTheme != ElementTheme.Light);
     }
 
-    // Even OKLCH lightness gives every hue the same weight and the same contrast.
     private static (Brush Fill, Brush Text) AvatarFor(string issuer, bool dark)
     {
-        var hash = 2166136261u;
-        foreach (var c in issuer.ToUpperInvariant()) hash = (hash ^ c) * 16777619u;
-        hash = (hash ^ (hash >> 15)) * 2246822519u;
-        var hue = (int)((hash ^ (hash >> 13)) % HueCount);
-        if (AvatarBrushes.TryGetValue((hue, dark), out var brushes)) return brushes;
+        var (fill, text) = AvatarColors.For(issuer, dark);
+        return (BrushOf(fill), BrushOf(text));
 
-        var degrees = hue * 360.0 / HueCount + 12;
-        brushes = dark
-            ? (new SolidColorBrush(ColorMath.FromOklch(0.37, 0.08, degrees)), new SolidColorBrush(ColorMath.FromOklch(0.88, 0.09, degrees)))
-            : (new SolidColorBrush(ColorMath.FromOklch(0.89, 0.06, degrees)), new SolidColorBrush(ColorMath.FromOklch(0.42, 0.12, degrees)));
-        return AvatarBrushes[(hue, dark)] = brushes;
+        static Brush BrushOf(Rgba color) =>
+            AvatarBrushes.TryGetValue(color, out var brush) ? brush : AvatarBrushes[color] = new SolidColorBrush(color.ToColor());
     }
 
     private void ShowMenu(FrameworkElement target, Point? position)
