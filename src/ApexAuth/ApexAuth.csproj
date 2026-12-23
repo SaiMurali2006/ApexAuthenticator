@@ -12,6 +12,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <AssemblyName>ApexAuth</AssemblyName>
     <RootNamespace>ApexAuth</RootNamespace>
   </PropertyGroup>
