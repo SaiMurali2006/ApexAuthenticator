@@ -1,0 +1,189 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:motion="using:ApexAuth.Motion"
+                    xmlns:themes="using:ApexAuth.Themes">
+
+  <!-- Buttons -->
+  <Style x:Key="ApexPrimaryButton" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+    <Setter Property="Padding" Value="16,7,16,8"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="motion:Bounce.Press" Value="0.95"/>
+  </Style>
+
+  <Style x:Key="ApexButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+    <Setter Property="Padding" Value="16,7,16,8"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="motion:Bounce.Press" Value="0.95"/>
+  </Style>
+
+  <Style x:Key="ApexIconButton" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+    <Setter Property="Width" Value="36"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="motion:Bounce.Press" Value="0.86"/>
+  </Style>
+
+  <Style x:Key="ApexDangerButton" TargetType="Button" BasedOn="{StaticResource ApexButton}">
+    <Setter Property="Background" Value="{ThemeResource ApexDangerFillBrush}"/>
+    <Setter Property="Foreground" Value="{ThemeResource ApexOnDangerFillBrush}"/>
+    <Setter Property="BorderBrush" Value="{ThemeResource AccentButtonBorderBrush}"/>
+    <Setter Property="BackgroundSizing" Value="OuterBorderEdge"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <ContentPresenter x:Name="ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BackgroundSizing="{TemplateBinding BackgroundSizing}"
+                            Foreground="{TemplateBinding Foreground}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            ContentTransitions="{TemplateBinding ContentTransitions}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            AutomationProperties.AccessibilityView="Raw">
+            <ContentPresenter.BackgroundTransition>
+              <BrushTransition Duration="0:0:0.083"/>
+            </ContentPresenter.BackgroundTransition>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal"/>
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="ContentPresenter.Background" Value="{ThemeResource ApexDangerFillHoverBrush}"/>
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="ContentPresenter.Background" Value="{ThemeResource ApexDangerFillPressedBrush}"/>
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="ContentPresenter.Background" Value="{ThemeResource AccentButtonBackgroundDisabled}"/>
+                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AccentButtonForegroundDisabled}"/>
+                    <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource AccentButtonBorderBrushDisabled}"/>
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+          </ContentPresenter>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Text -->
+  <Style x:Key="ApexBodyText" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="LineHeight" Value="20"/>
+    <Setter Property="Foreground" Value="{ThemeResource ApexTextBrush}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+
+  <Style x:Key="ApexTitleText" TargetType="TextBlock" BasedOn="{StaticResource ApexBodyText}">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+    <Setter Property="FontSize" Value="26"/>
+    <Setter Property="LineHeight" Value="34"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+  </Style>
+
+  <Style x:Key="ApexHeadingText" TargetType="TextBlock" BasedOn="{StaticResource ApexBodyText}">
+    <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+    <Setter Property="FontSize" Value="17"/>
+    <Setter Property="LineHeight" Value="24"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style x:Key="ApexCaptionText" TargetType="TextBlock" BasedOn="{StaticResource ApexBodyText}">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="LineHeight" Value="16"/>
+    <Setter Property="Foreground" Value="{ThemeResource ApexMutedTextBrush}"/>
+  </Style>
+
+  <Style x:Key="ApexCodeText" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
+    <Setter Property="FontSize" Value="28"/>
+    <Setter Property="LineHeight" Value="34"/>
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{ThemeResource ApexAccentTextBrush}"/>
+  </Style>
+
+  <!-- Inputs -->
+  <Style x:Key="ApexTextBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+    <Setter Property="MinHeight" Value="40"/>
+    <Setter Property="Padding" Value="12,9,8,10"/>
+    <Setter Property="CornerRadius" Value="8"/>
+  </Style>
+
+  <Style x:Key="ApexPasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
+    <Setter Property="MinHeight" Value="40"/>
+    <Setter Property="Padding" Value="12,9,8,10"/>
+    <Setter Property="CornerRadius" Value="8"/>
+  </Style>
+
+  <!-- For settings rows: no labels, and flush with the row edge. -->
+  <Style x:Key="ApexToggleSwitch" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="OnContent" Value=""/>
+    <Setter Property="OffContent" Value=""/>
+    <Setter Property="Margin" Value="0,0,-12,0"/>
+  </Style>
+
+  <!-- The control radius would turn a 20 px box into a circle. -->
+  <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+    <Setter Property="CornerRadius" Value="5"/>
+  </Style>
+
+  <!-- Surfaces -->
+
+  <!-- The invisible full-size button of an account card; the card draws its own surface and states. -->
+  <Style x:Key="ApexCardSurface" TargetType="Button">
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="UseSystemFocusVisuals" Value="True"/>
+    <Setter Property="FocusVisualMargin" Value="-1"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <ContentPresenter Background="Transparent"
+                            Content="{TemplateBinding Content}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="ApexCard" TargetType="Border">
+    <Setter Property="Background" Value="{ThemeResource ApexCardBrush}"/>
+    <Setter Property="BorderBrush" Value="{ThemeResource ApexCardStrokeBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="12"/>
+    <Setter Property="Padding" Value="16"/>
+    <Setter Property="BackgroundSizing" Value="InnerBorderEdge"/>
+  </Style>
+
+  <Style x:Key="ApexDialog" TargetType="ContentDialog" BasedOn="{StaticResource DefaultContentDialogStyle}">
+    <Setter Property="CornerRadius" Value="16"/>
+    <Setter Property="PrimaryButtonStyle" Value="{StaticResource ApexPrimaryButton}"/>
+    <Setter Property="SecondaryButtonStyle" Value="{StaticResource ApexButton}"/>
+    <Setter Property="CloseButtonStyle" Value="{StaticResource ApexButton}"/>
+    <Setter Property="themes:DialogChrome.Attached" Value="True"/>
+  </Style>
+</ResourceDictionary>

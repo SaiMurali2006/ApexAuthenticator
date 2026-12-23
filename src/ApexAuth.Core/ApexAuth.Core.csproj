@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(ApexCoreFramework)</TargetFramework>
+    <!-- scrypt and Argon2 callers are several times slower unoptimised -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NSec.Cryptography" Version="26.4.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <InternalsVisibleTo Include="ApexAuth.Core.Tests" />
+  </ItemGroup>
+</Project>

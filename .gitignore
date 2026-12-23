@@ -7,3 +7,7 @@ dist/
 *.suo
 *.vault
 *.vault-backup
+
+.claude/worktrees/
+TestResults/
+publish/

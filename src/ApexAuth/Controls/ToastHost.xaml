@@ -1,0 +1,23 @@
+<UserControl x:Class="ApexAuth.Controls.ToastHost"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsTabStop="False" IsHitTestVisible="False">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Pill">
+      <Grid HorizontalAlignment="Center" VerticalAlignment="Bottom" Padding="12,0,12,20">
+        <Border Background="{ThemeResource ApexToastBrush}" BorderBrush="{ThemeResource ApexCardStrokeBrush}" BorderThickness="1"
+                CornerRadius="20" MinHeight="40" Padding="14,9,18,10" Translation="0,0,24">
+          <Border.Shadow>
+            <ThemeShadow/>
+          </Border.Shadow>
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <FontIcon FontSize="16" VerticalAlignment="Center"/>
+            <TextBlock Style="{StaticResource ApexBodyText}" MaxWidth="290" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid x:Name="Host"/>
+</UserControl>
