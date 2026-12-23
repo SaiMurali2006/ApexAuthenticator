@@ -305,6 +305,17 @@ public sealed class VaultService : IDisposable
 
     public void Dispose() => Lock();
 
+    // Pre-upgrade copies in the vault folder. They still open with the password that was in use when they were made.
+    public IReadOnlyList<string> FindOldCopies() =>
+        Directory.Exists(_directory)
+            ? [.. Directory.EnumerateFiles(_directory, "data.v1*.vault"), .. Directory.EnumerateFiles(_directory, "data.vault.bak")]
+            : [];
+
+    public void DeleteOldCopies()
+    {
+        foreach (var path in FindOldCopies()) File.Delete(path);
+    }
+
     private static VaultSession Open(byte[] bytes, string password)
     {
         var file = VaultFile.Parse(bytes);
