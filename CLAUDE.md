@@ -26,7 +26,7 @@ src/ApexAuth/        WinUI 3 app
   Services/          Settings, theme, auto-lock
   Themes/            Tokens.xaml (colours, radii, type), Styles.xaml (control styles)
   Motion/            Composition spring animations
-  Controls/          AccountCard, CountdownRing, ToastHost, StrengthMeter, QrImage
+  Controls/          AccountCard, CountdownRing, ToastHost, StrengthMeter, QrImage, SpringExpander
   Views/             LockView, VaultView, SettingsView and dialogs
 tests/               xUnit tests for Core, with vault fixtures written by the old WPF app
 ```

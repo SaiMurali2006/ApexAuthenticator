@@ -85,7 +85,7 @@ Where:
 ### 3.2 Token map
 
 | Token | Dark `Surface(a, l)` | Light `Surface(a, l)` | Purpose |
-|---|---|---|---|
+|---|---|
 | `BgBrush`              | `0.03, 0.00` | `0.07, 0.03` | Window background. Light mode = visible tinted wash so pure-white panels can pop against it. |
 | `BgAltBrush`           | `0.02, 0.00` | `0.05, 0.02` | Outer/alt surface |
 | `PanelBrush`           | `0.05, 0.03` | `0.00, 0.00` | Header, vault control, dialog shell. Pure white in light mode for max contrast against `BgBrush`. |
@@ -520,6 +520,7 @@ Suggested ApexPass-only additions, all following these rules:
 
 | Date (UTC) | Change |
 |---|---|
+| 2026-12-23 | **ApexAuth: smooth "More options".** Expanding a section grows on a spring (damping 0.72, about 330 ms) and takes the dialog and the scroll position along; closing is quicker and does not bounce. WinUI's stock expander snapped to its full height first. The dialog entrance now moves the dialog's container instead of its card and starts at scale 0.86. |---|---|
 | 2026-12-23 | **ApexAuth 2.0: WinUI 3.** ApexAuth moved from WPF to WinUI 3, so sections 2 to 11 now describe the WPF look that ApexPass still uses. What ApexAuth does instead: Mica Alt window with neutral surfaces (no accent bleed into panels); `Segoe UI Variable` with Bold/SemiBold headings and Normal body text instead of Bold everywhere; codes in `Cascadia Mono` SemiBold 28; radii 8 / 12 / 16; a countdown ring instead of a progress bar; Segoe Fluent icons instead of hand-drawn ones; card actions in a "More" menu; theme and accent on the Settings page instead of behind the logo; composition springs instead of `ElasticEase`, settling within about 450 ms. The accent is nudged until its text contrast is at least 4.5:1. Unchanged: default violet `#7C73FF`, Light/Dark/System, a flat accent tile with a clean "A", press squish and bouncy release. Current values are in `src/ApexAuth/Themes/Tokens.xaml`. |
 | 2026-05-25 | Initial design language extraction from ApexAuth (post-typography + border rework). Defines palette derivation, radius scale, weight scale, animation feel, and ApexPass adaptation guide. |
 | 2026-05-25 | **Polish pass.** Progress bar reshaped to `r=6` outer / `r=5` indicator with 1px `LineSoftBrush` outline and 1px inset (height bumped to `10px` for substance). Standardized outer panel margin at `14px` everywhere; lock-card padding `22→20` (matches dialog); lock subtitle/button vertical rhythm tightened (`16/16` instead of `18/18`); confirm-password gap `10→8`. Dialog footer gap unified to `8px` total (cancel `4`, primary `4`). Destructive primary buttons now use `OnDangerBrush` for proper red-button text contrast. Logo button gets a `1.06×` `BackEase` scale on hover (only "grow" hover in Apex) + the `ApexFocusVisualStyle`. Card icon buttons (Copy/Edit/Delete) now press-animate to `scale 0.88` like the rest of the button family. Hex preview swatch in popup dropped to `LineSoftBrush` border (was the harsher `LineBrush`). Added `ApexFocusVisualStyle` — a 1.5px dashed accent ring at `-3px` offset — wired into `RoundedButtonBase`, replacing WPF's dotted black outline. Account dialog "Finish" relabelled to "Save" for verb consistency. |
