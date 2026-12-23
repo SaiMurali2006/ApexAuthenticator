@@ -55,12 +55,13 @@ public sealed partial class AccountDialog : ContentDialog
             IsPrimaryButtonEnabled = false;
             var error = await SaveAsync(account);
             args.Cancel = error is not null;
-            SaveError.SetMessage(error);
+            Error.SetMessage(error);
+            if (error is not null) ServiceBox.Focus(FocusState.Programmatic);
         }
         catch (Exception ex)
         {
             args.Cancel = true;
-            SaveError.SetMessage(AppHost.Describe(ex));
+            Error.SetMessage(AppHost.Describe(ex));
         }
         finally
         {
@@ -77,7 +78,7 @@ public sealed partial class AccountDialog : ContentDialog
         var issuer = ServiceBox.Text.Trim();
         var name = NameBox.Text.Trim();
         var unnamed = issuer.Length == 0 && name.Length == 0;
-        NameError.SetMessage(unnamed ? "Enter a service or account name." : null);
+        Error.SetMessage(unnamed ? "Enter a service or account name." : null);
         if (_existing is not null)
         {
             if (unnamed) { ServiceBox.Focus(FocusState.Programmatic); return null; }

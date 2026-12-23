@@ -10,7 +10,8 @@ public sealed partial class QrDialog : ContentDialog
     {
         InitializeComponent();
         Title = account.Title;
-        AccountName.SetMessage(account.Subtitle);
+        AccountName.Text = account.Subtitle;
+        AccountName.Visibility = ViewHelpers.Visible(account.Subtitle.Length > 0);
         Code.Show(OtpAuthUri.Build(account));
     }
 

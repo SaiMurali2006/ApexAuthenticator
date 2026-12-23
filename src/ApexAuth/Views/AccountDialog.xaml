@@ -15,7 +15,7 @@
   <StackPanel Spacing="12">
     <TextBox x:Name="ServiceBox" Header="Service" PlaceholderText="Example" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
     <TextBox x:Name="NameBox" Header="Account" PlaceholderText="name@example.com" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
-    <TextBlock x:Name="NameError" Style="{StaticResource ErrorText}"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ErrorText}"/>
     <StackPanel x:Name="KeyFields" Spacing="12">
       <TextBox x:Name="KeyBox" Header="Setup key" PlaceholderText="Letters and numbers from the service" Style="{StaticResource ApexTextBox}"
                IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextWrapping="Wrap" LostFocus="OnKeyLostFocus"/>
@@ -43,6 +43,5 @@
         </StackPanel>
       </Expander>
     </StackPanel>
-    <TextBlock x:Name="SaveError" Style="{StaticResource ErrorText}"/>
   </StackPanel>
 </ContentDialog>
