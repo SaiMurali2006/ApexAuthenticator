@@ -1,0 +1,11 @@
+<UserControl x:Class="ApexAuth.Controls.CountdownRing"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="26" Height="26" IsTabStop="False"
+             Foreground="{ThemeResource ApexAccentTextBrush}"
+             BorderBrush="{ThemeResource ApexDangerBrush}">
+  <Grid Background="Transparent" PointerEntered="OnPointerEntered">
+    <Ellipse Stroke="{ThemeResource ApexTrackBrush}" StrokeThickness="3"/>
+    <Border x:Name="Host"/>
+  </Grid>
+</UserControl>
