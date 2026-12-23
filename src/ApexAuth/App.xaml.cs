@@ -23,8 +23,8 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        // Not earlier: with the DLL search path restricted before this point, WinUI can't find its theme resources and the app dies on startup.
         ProcessHardening.Apply();
-        if (!SingleInstance.TryAcquire()) { Exit(); return; }
         try
         {
             _host = new AppHost();

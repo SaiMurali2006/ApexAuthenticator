@@ -37,6 +37,7 @@ public static unsafe class NativeWindow
         var presenter = OverlappedPresenter.Create();
         presenter.IsResizable = false;
         presenter.IsMaximizable = false;
+        presenter.IsMinimizable = false;
         window.AppWindow.SetPresenter(presenter);
 
         var hwnd = Handle(window);

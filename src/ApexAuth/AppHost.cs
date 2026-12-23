@@ -4,7 +4,6 @@ using ApexAuth.Platform;
 using ApexAuth.Services;
 using ApexAuth.Views;
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -49,8 +48,6 @@ public sealed class AppHost
         Window = new MainWindow();
         Theme.Attach(Window, Window.ContentRoot);
         NativeWindow.Configure(Window, WindowWidth, WindowHeight);
-        // Closing already hides to the tray, so a second way to put the window aside only confuses.
-        ((OverlappedPresenter)Window.AppWindow.Presenter).IsMinimizable = false;
         NativeWindow.SetIcon(Window, Theme.Accent);
         _tray = new TrayIcon(Theme.Accent);
         _session = new SessionWatcher(Window);
@@ -105,13 +102,12 @@ public sealed class AppHost
         SyncActivity();
     }
 
-    // Clears the clipboard if it holds our code, wipes the vault, returns to the lock view. Does not raise a hidden window.
+    // Wipes the vault, clears the clipboard if it holds our code, returns to the lock view. Does not raise a hidden window.
+    // The vault goes first: Windows may freeze or end the process straight after it announces the end of a session. Safe to repeat.
     public void LockVault()
     {
         if (_exiting) return;
         _lockCount++;
-        Clipboard.ClearIfOurs();
-        _dialog?.Hide();
         if (_vaultGate.Wait(0))
         {
             try { Vault.Lock(); }
@@ -121,6 +117,8 @@ public sealed class AppHost
         {
             _lockPending = true;
         }
+        Clipboard.ClearIfOurs();
+        _dialog?.Hide();
         ShowLock();
     }
 
@@ -324,7 +322,7 @@ public sealed class AppHost
             Content = new TextBlock { Text = message, Style = (Style)resources["ApexBodyText"], TextWrapping = TextWrapping.Wrap },
             PrimaryButtonText = confirmText,
             CloseButtonText = cancelText,
-            DefaultButton = destructive ? ContentDialogButton.Close : ContentDialogButton.Primary
+            DefaultButton = destructive ? ContentDialogButton.None : ContentDialogButton.Primary
         };
         if (destructive) dialog.PrimaryButtonStyle = (Style)resources["ApexDangerButton"];
         return await ShowDialogAsync(dialog) == ContentDialogResult.Primary;
