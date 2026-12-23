@@ -22,5 +22,13 @@ internal static class ViewHelpers
         });
     }
 
+    // For a box that holds words of the recovery phrase: nothing typed there reaches the clipboard, the spelling checker or word suggestions.
+    public static void KeepPrivate(this TextBox box)
+    {
+        box.IsSpellCheckEnabled = box.IsTextPredictionEnabled = false;
+        box.CopyingToClipboard += (_, args) => args.Handled = true;
+        box.CuttingToClipboard += (_, args) => args.Handled = true;
+    }
+
     public static Visibility Visible(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 }

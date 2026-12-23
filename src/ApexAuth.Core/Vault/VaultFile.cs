@@ -11,7 +11,9 @@ namespace ApexAuth.Core.Vault;
 internal sealed record VaultFile
 {
     public const string AppName = "ApexAuth";
-    public const int CurrentVersion = 2;
+    // Version 3 added the recovery slot. Version 2 files still open, and are written as version 3 on their next save.
+    public const int CurrentVersion = 3;
+    private const int OldestVersion = 2;
     public const int MaxFileSize = 16 * 1024 * 1024;
     public const string DamagedMessage = "This file is damaged or isn't an ApexAuth vault.";
     public const string NewerMessage = "This vault was made by a newer version of ApexAuth. Update the app to open it.";
@@ -77,8 +79,9 @@ internal sealed record VaultFile
             throw new VaultCorruptException(DamagedMessage, ex);
         }
 
-        if (file is not { App: AppName, Version: CurrentVersion, Slots.Password.IsWellFormed: true, Payload.IsWellFormed: true }
-            || file.Slots.Hello is { IsWellFormed: false })
+        if (file is not { App: AppName, Version: >= OldestVersion and <= CurrentVersion, Slots.Password.IsWellFormed: true, Payload.IsWellFormed: true }
+            || file.Slots.Hello is { IsWellFormed: false }
+            || file.Slots.Recovery is { IsWellFormed: false })
         {
             throw new VaultCorruptException(DamagedMessage);
         }
@@ -88,7 +91,7 @@ internal sealed record VaultFile
 
     public static VaultFile Seal(Key dataKey, KeySlots slots, IReadOnlyList<Account> accounts)
     {
-        var plaintext = PayloadCodec.Encode(accounts);
+        var plaintext = PayloadCodec.Encode(accounts, slots.Recovery?.PublicKey);
         try
         {
             return new VaultFile { App = AppName, Version = CurrentVersion, Slots = slots, Payload = VaultCrypto.Seal(dataKey, plaintext) };
@@ -101,10 +104,18 @@ internal sealed record VaultFile
 
     public IReadOnlyList<Account> OpenPayload(Key dataKey)
     {
-        var plaintext = VaultCrypto.Open(dataKey, Payload) ?? throw new VaultCorruptException(DamagedMessage);
+        var plaintext = VaultCrypto.Open(dataKey, Payload, Version) ?? throw new VaultCorruptException(DamagedMessage);
         try
         {
-            return PayloadCodec.Decode(plaintext);
+            var accounts = PayloadCodec.Decode(plaintext, out var recoveryKey);
+            // Later data keys are wrapped for the key in the slot, so one that someone wrote into the file must never be trusted.
+            if (!recoveryKey.AsSpan().SequenceEqual(Slots.Recovery?.PublicKey))
+            {
+                foreach (var account in accounts) CryptographicOperations.ZeroMemory(account.Secret);
+                throw new VaultCorruptException(DamagedMessage);
+            }
+
+            return accounts;
         }
         finally
         {
@@ -123,6 +134,7 @@ internal sealed record KeySlots
 {
     public required PasswordSlot Password { get; init; }
     public HelloSlot? Hello { get; init; }
+    public RecoverySlot? Recovery { get; init; }
 }
 
 internal sealed record PasswordSlot
@@ -162,6 +174,25 @@ internal sealed record HelloSlot
     public bool IsWellFormed =>
         Kdf == Algorithm
         && Challenge is { Length: VaultCrypto.ChallengeSize }
+        && Nonce is { Length: VaultCrypto.NonceSize }
+        && WrappedKey is { Length: VaultCrypto.WrappedKeySize };
+}
+
+internal sealed record RecoverySlot
+{
+    public const string Algorithm = "x25519-hkdf-sha256";
+
+    public required string Kdf { get; init; }
+    public required byte[] PublicKey { get; init; }
+    public required byte[] EphemeralKey { get; init; }
+    public required byte[] Nonce { get; init; }
+    public required byte[] WrappedKey { get; init; }
+
+    [JsonIgnore]
+    public bool IsWellFormed =>
+        Kdf == Algorithm
+        && PublicKey is { Length: VaultCrypto.KeySize }
+        && EphemeralKey is { Length: VaultCrypto.KeySize }
         && Nonce is { Length: VaultCrypto.NonceSize }
         && WrappedKey is { Length: VaultCrypto.WrappedKeySize };
 }

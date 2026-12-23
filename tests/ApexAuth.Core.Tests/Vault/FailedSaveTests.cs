@@ -1,3 +1,4 @@
+using ApexAuth.Core.Security;
 using ApexAuth.Core.Vault;
 
 namespace ApexAuth.Core.Tests.Vault;
@@ -22,6 +23,8 @@ public sealed class FailedSaveTests : VaultTestBase
         ["next hotp code"] = vault => vault.NextHotpCode(vault.Accounts[2].Id),
         ["enable quick unlock"] = vault => vault.EnableQuickUnlock(VaultService.NewQuickUnlockChallenge(), new byte[256]),
         ["disable quick unlock"] = vault => vault.DisableQuickUnlock(),
+        ["set recovery phrase"] = vault => vault.SetRecoveryPhrase(RecoveryPhrase.Create()),
+        ["remove recovery phrase"] = vault => vault.RemoveRecoveryPhrase(),
         ["change password"] = vault => vault.ChangePassword(Password, OtherPassword)
     };
 
@@ -43,6 +46,8 @@ public sealed class FailedSaveTests : VaultTestBase
     {
         var vault = NewVault(Totp("A", 1), Totp("B", 20), Hotp("H", 40, counter: 7));
         vault.EnableQuickUnlock(VaultService.NewQuickUnlockChallenge(), Signature);
+        using var phrase = RecoveryPhrase.Create();
+        vault.SetRecoveryPhrase(phrase);
         var accounts = Describe(vault.Accounts);
         var challenge = vault.QuickUnlockChallenge;
         var disk = DiskBytes;
@@ -65,6 +70,7 @@ public sealed class FailedSaveTests : VaultTestBase
         var reopened = Reopen();
         Assert.Equal(accounts, Describe(reopened.Accounts.SkipLast(1)));
         reopened.UnlockWithSignature(Signature);
+        Assert.True(NewService().VerifyRecoveryPhrase(phrase));
 
         void AssertFails()
         {

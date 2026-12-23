@@ -21,13 +21,23 @@ public sealed partial class PasswordDialog : ContentDialog
         if (asksNew) CurrentInput.Header = "Current password";
     }
 
-    public static PasswordDialog Existing(string title, string message, string confirmText, Func<string, Task<string?>> submit) =>
-        new(title, message, confirmText, false, (current, _) => submit(current));
+    // True when the user followed the link offered by `offerPhrase` instead of entering the password.
+    public bool PhraseChosen { get; private set; }
+
+    public static PasswordDialog Existing(string title, string message, string confirmText, Func<string, Task<string?>> submit, bool offerPhrase = false) =>
+        new(title, message, confirmText, false, (current, _) => submit(current)) { PhraseLink = { Visibility = ViewHelpers.Visible(offerPhrase) } };
+
 
     public static PasswordDialog Change(string title, string message, string confirmText, Func<string, string, Task<string?>> submit) =>
         new(title, message, confirmText, true, submit);
 
     private void OnOpened(ContentDialog sender, ContentDialogOpenedEventArgs args) => CurrentInput.Focus(FocusState.Programmatic);
+
+    private void OnUsePhrase(object sender, RoutedEventArgs e)
+    {
+        PhraseChosen = true;
+        Hide();
+    }
 
     private void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
     {
@@ -74,7 +84,7 @@ public sealed partial class PasswordDialog : ContentDialog
 
     private void SetBusy(bool busy)
     {
-        IsPrimaryButtonEnabled = CurrentInput.IsEnabled = NewFields.IsEnabled = !busy;
+        IsPrimaryButtonEnabled = CurrentInput.IsEnabled = NewFields.IsEnabled = PhraseLink.IsEnabled = !busy;
         // The dialog can't close until the work is done.
         if (GetTemplateChild("CloseButton") is Button cancel) cancel.IsEnabled = !busy;
         Busy.Visibility = ViewHelpers.Visible(busy);

@@ -29,11 +29,12 @@ public sealed partial class LockView : UserControl
 
         TitleText.Text = _creating ? "Create a master password" : "Unlock ApexAuth";
         IntroText.Text = _creating
-            ? "It locks your codes on this PC. A forgotten password can't be recovered, so keep a copy somewhere safe."
+            ? "It locks your codes on this PC. Keep a copy somewhere safe in case you forget it."
             : "Enter your master password to see your codes.";
         PasswordInput.Visibility = ViewHelpers.Visible(!_creating);
         NewFields.Visibility = ViewHelpers.Visible(_creating);
         HelloButton.Visibility = ViewHelpers.Visible(_helloEnabled);
+        ForgotLink.Visibility = ViewHelpers.Visible(!_creating && host.Vault.HasRecoveryPhrase);
 
         _countdown = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
         _countdown.Interval = TimeSpan.FromMilliseconds(250);
@@ -62,6 +63,8 @@ public sealed partial class LockView : UserControl
     private void OnSubmitClick(object sender, RoutedEventArgs e) => Submit();
 
     private void OnHelloClick(object sender, RoutedEventArgs e) => _host.Run(() => UnlockWithHelloAsync(true));
+
+    private void OnForgotClick(object sender, RoutedEventArgs e) => _host.Run(() => PhraseFlow.RecoverAsync(_host));
 
     private void OnPasswordKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -103,6 +106,7 @@ public sealed partial class LockView : UserControl
 
         _host.ShowVault();
         if (upgraded) _host.Toast("Vault upgraded. Once your codes look right, delete the old copy in Settings.", ToastKind.Success);
+        if (_creating) await PhraseFlow.OfferAsync(_host);
     }
 
     private void OnStartAgainClick(object sender, RoutedEventArgs e) => _host.Run(async () =>
@@ -153,7 +157,7 @@ public sealed partial class LockView : UserControl
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        PasswordInput.IsEnabled = NewFields.IsEnabled = HelloButton.IsEnabled = !busy;
+        PasswordInput.IsEnabled = NewFields.IsEnabled = HelloButton.IsEnabled = ForgotLink.IsEnabled = !busy;
         Busy.IsActive = busy;
         Busy.Visibility = ViewHelpers.Visible(busy);
         if (busy) Error.SetMessage(null);

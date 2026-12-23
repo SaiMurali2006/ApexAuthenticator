@@ -30,6 +30,12 @@
     <Setter Property="motion:Bounce.Press" Value="0.86"/>
   </Style>
 
+  <Style x:Key="ApexLinkButton" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+    <Setter Property="Padding" Value="12,6,12,7"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="motion:Bounce.Press" Value="0.95"/>
+  </Style>
+
   <Style x:Key="ApexDangerButton" TargetType="Button" BasedOn="{StaticResource ApexButton}">
     <Setter Property="Background" Value="{ThemeResource ApexDangerFillBrush}"/>
     <Setter Property="Foreground" Value="{ThemeResource ApexOnDangerFillBrush}"/>

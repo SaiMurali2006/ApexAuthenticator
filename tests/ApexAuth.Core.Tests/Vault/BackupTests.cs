@@ -8,7 +8,7 @@ public sealed class BackupTests : VaultTestBase
     private string BackupPath => Path.Combine(Dir, "backup.apexauth");
 
     [Fact]
-    public void A_backup_has_its_own_password_slot_and_nothing_else()
+    public void A_backup_has_its_own_password_slot_and_no_quick_unlock()
     {
         var vault = NewVault(Totp("A", 1));
         vault.EnableQuickUnlock(VaultService.NewQuickUnlockChallenge(), new byte[256]);
@@ -17,6 +17,7 @@ public sealed class BackupTests : VaultTestBase
         var original = VaultFile.Parse(DiskBytes);
         var backup = VaultFile.Parse(File.ReadAllBytes(BackupPath));
         Assert.Null(backup.Slots.Hello);
+        Assert.Null(backup.Slots.Recovery);
         Assert.NotEqual(original.Slots.Password.Salt, backup.Slots.Password.Salt);
         Assert.Equal(original.Slots.Password.MemoryKiB, backup.Slots.Password.MemoryKiB);
         Assert.Equal(original.Slots.Password.Passes, backup.Slots.Password.Passes);

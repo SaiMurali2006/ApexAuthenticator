@@ -24,6 +24,7 @@
 - **Find it, click it, paste it.** Type to search, click to copy, drag to reorder.
 - **Make it yours.** Light or dark, with any accent colour.
 - **Stay safe.** Save encrypted backups and restore them any time.
+- **Forgot your password?** 12 words on paper open your vault again.
 
 ## Security
 
@@ -33,7 +34,9 @@
 - **Keeps codes private.** Hidden from screenshots and screen sharing. Copied codes are cleared after 30 seconds.
 
 > [!IMPORTANT]
-> A forgotten master password can't be recovered. Closing the window hides ApexAuth in the tray but doesn't lock it.
+> If you forget your master password, only a recovery phrase can open your vault. Make one in Settings and write it down. It opens your vault and backup files, but can't bring your accounts back without one of them.
+>
+> Closing the window hides ApexAuth in the tray but doesn't lock it.
 
 ## Get started
 

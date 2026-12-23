@@ -34,6 +34,7 @@ public sealed partial class SettingsView : UserControl
         VersionText.Text = $"ApexAuth {typeof(App).Assembly.GetName().Version?.ToString(3)}";
         TransferButton.IsEnabled = ExportButton.IsEnabled = host.Vault.Accounts.Count > 0;
         HelloSwitch.IsOn = host.Vault.HasQuickUnlock;
+        ShowPhraseState();
         ShowOldCopies();
         _syncing = false;
 
@@ -180,7 +181,8 @@ public sealed partial class SettingsView : UserControl
     {
         var hadHello = _host.Vault.HasQuickUnlock;
         var changed = false;
-        await _host.ShowDialogAsync(PasswordDialog.Change("Change master password", "A forgotten password can't be recovered.", "Change",
+        await _host.ShowDialogAsync(PasswordDialog.Change("Change master password",
+            _host.Vault.HasRecoveryPhrase ? "Your recovery phrase stays the same." : "If you forget it, only a recovery phrase can open your vault.", "Change",
             (current, next) => AttemptAsync(vault => vault.ChangePassword(current, next), () =>
             {
                 changed = true;
@@ -190,6 +192,35 @@ public sealed partial class SettingsView : UserControl
             })));
         if (changed && _host.Vault.State == VaultState.Unlocked && _host.Vault.FindOldCopies().Count > 0) await DeleteOldCopiesAsync();
     });
+
+    private void OnMakePhrase(object sender, RoutedEventArgs e) => _host.Run(async () =>
+    {
+        if (!await _host.ConfirmIdentityAsync("Recovery phrase", "Enter your master password first.")) return;
+        await PhraseFlow.MakeAsync(_host);
+        ShowPhraseState();
+    });
+
+    private void OnRemovePhrase(object sender, RoutedEventArgs e) => _host.Run(async () =>
+    {
+        if (!await _host.ConfirmAsync("Remove your recovery phrase?",
+            "Your 12 words will stop opening this vault. Keep them for the backups you already have.", "Remove", true)) return;
+        if (await _host.TrySaveAsync(vault => vault.RemoveRecoveryPhrase())) _host.Toast("Recovery phrase removed.", ToastKind.Success);
+        ShowPhraseState();
+    });
+
+    private void ShowPhraseState()
+    {
+        if (_host.Vault.State != VaultState.Unlocked) return;
+        var on = _host.Vault.HasRecoveryPhrase;
+        PhraseText.Text = on
+            ? "On. Your 12 words open this vault if you forget your master password."
+            : "12 words that open this vault if you forget your master password.";
+        PhraseButton.Content = on ? "Make a new phrase" : "Make a recovery phrase";
+        RemovePhraseButton.Visibility = ViewHelpers.Visible(on);
+        BackupText.Text = on
+            ? "A backup is an encrypted file. It opens with the master password or recovery phrase you use today, even if you change them later."
+            : "A backup is an encrypted file. It opens with the master password you use today, even if you change it later.";
+    }
 
     // `done` runs whenever the work went through, even when the window was closed or the app locked before it finished.
     private async Task<string?> AttemptAsync(Action<VaultService> work, Action done, UnlockBackoff? backoff = null)
@@ -234,14 +265,23 @@ public sealed partial class SettingsView : UserControl
     {
         var path = await FileDialogs.OpenAsync(_host.Hwnd, BackupExtension, ".vault");
         if (path is null || _host.Vault.State != VaultState.Unlocked) return;
-        var result = default(ImportResult);
-        await _host.ShowDialogAsync(PasswordDialog.Existing("Import backup", "Enter the password this backup was made with.", "Import",
-            password => AttemptAsync(vault => result = vault.ImportBackup(path, password), () =>
-            {
-                TransferButton.IsEnabled = ExportButton.IsEnabled = _host.Vault.Accounts.Count > 0;
-                _host.Toast(AddFlow.Describe(result), result.Added > 0 ? ToastKind.Success : ToastKind.Info);
-            }, _host.ImportBackoff)));
+        var dialog = PasswordDialog.Existing("Import backup", "Enter the password this backup was made with.", "Import",
+            password => ImportAsync(vault => vault.ImportBackup(path, password)), VaultService.BackupHasRecoveryPhrase(path));
+        await _host.ShowDialogAsync(dialog);
+        if (!dialog.PhraseChosen) return;
+        await _host.ShowDialogAsync(new PhraseDialog("Import backup", "Type the 12 words you had when this backup was made, in order.", "Import",
+            phrase => ImportAsync(vault => vault.ImportBackup(path, phrase))));
     });
+
+    private Task<string?> ImportAsync(Func<VaultService, ImportResult> import)
+    {
+        var result = default(ImportResult);
+        return AttemptAsync(vault => result = import(vault), () =>
+        {
+            TransferButton.IsEnabled = ExportButton.IsEnabled = _host.Vault.Accounts.Count > 0;
+            _host.Toast(AddFlow.Describe(result), result.Added > 0 ? ToastKind.Success : ToastKind.Info);
+        }, _host.ImportBackoff);
+    }
 
     private void OnTransfer(object sender, RoutedEventArgs e) => _host.Run(async () =>
     {

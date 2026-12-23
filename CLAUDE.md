@@ -19,7 +19,7 @@ Debug builds only: `APEXAUTH_DATA_DIR` redirects all data files, `APEXAUTH_ALLOW
 
 ## Layout
 ```
-src/ApexAuth.Core/   No UI, no Windows APIs. Models, Vault (v2 format), Legacy (read-only v1), Otp, Qr, Security
+src/ApexAuth.Core/   No UI, no Windows APIs. Models, Vault (v3 format), Legacy (read-only v1), Otp, Qr, Security (password strength, recovery phrase)
 src/ApexAuth/        WinUI 3 app
   AppHost.cs         Owns every long-lived object; navigation, lock, tray, toast, dialogs
   Platform/          Win32/WinRT interop: tray, window, clipboard, Hello, session, capture, pickers
@@ -39,16 +39,20 @@ tests/               xUnit tests for Core, with vault fixtures written by the ol
 - No new NuGet package without a strong reason. Lock files are committed.
 
 ## Security model
-- **Vault v2** (`data.vault`, JSON envelope). A random 32-byte data key encrypts the payload with XChaCha20-Poly1305. Key slots wrap the data key:
+- **Vault v3** (`data.vault`, JSON envelope). A random 32-byte data key encrypts the payload with XChaCha20-Poly1305. Key slots wrap the data key:
   - `password`: Argon2id (256 MiB, 4 passes, 1 lane, 16-byte salt) → HKDF-SHA256 → wrapping key. Always present.
   - `hello` (optional): HKDF-SHA256 over a Windows Hello signature of a random stored challenge → wrapping key.
+  - `recovery` (optional): 12 BIP-39 words (128 random bits) → HKDF-SHA256 → X25519 key pair. The data key is wrapped with HKDF-SHA256 over X25519(new ephemeral key, phrase's public key).
   - Associated data binds the purpose, format version and slot parameters to each ciphertext. The payload is padded to 1 KiB blocks so its size doesn't reveal the account count.
   - KDF parameters read from disk are bounds-checked before use (memory ≤ 1 GiB, passes ≤ 16; scrypt N ≤ 2^17, r = 8, p = 1, the most the old app wrote).
-- **Legacy v1** (scrypt + AES-128-CBC + HMAC-SHA256) is read-only. First unlock copies the original to `data.v1.vault`, then rewrites as v2.
+- **Recovery phrase.** Only its public key is stored, so password changes and backups can wrap their new data keys without the words. A copy of the public key sits inside the encrypted payload; if the two differ, the file counts as damaged, because someone may have planted their own key. The words are never stored, logged or put on the clipboard. Making or replacing a phrase asks for the master password or Windows Hello. Recovering sets a new password and data key and turns Hello off.
+- Replacing or removing a phrase, or turning Hello off, keeps the data key, because a new one would need the password. Changing the master password replaces it.
+- **v2** files (no recovery slot) still open and are written as v3 on their next save. Their password and hello slots carry over unchanged, so those two keep version 2 in their associated data.
+- **Legacy v1** (scrypt + AES-128-CBC + HMAC-SHA256) is read-only. First unlock copies the original to `data.v1.vault`, then rewrites as v3.
 - Writes are atomic: temp file, flush to disk, replace.
 - Keys and account secrets are `byte[]`/`Key` and are zeroed on lock. Never put a secret in a `string` except where a UI text box forces it. Never log secrets, codes, passwords or URIs.
 - New master passwords need at least 10 characters and a `Good` rating.
-- Wrong passwords back off from the 5th failure (1, 2, 4 … 60 s). This only slows typing at the PC: a restart resets it.
+- Wrong passwords and recovery phrases back off from the 5th failure (1, 2, 4 … 60 s). This only slows typing at the PC: a restart resets it.
 - Auto-lock on idle (default 5 min), Windows lock, sign-out and suspend. Hiding to the tray does not lock, but closes any open dialog, because it may show a secret.
 - The window is excluded from screen capture in release builds. Copied codes skip clipboard history and are cleared after 30 s if still ours.
 
@@ -65,4 +69,4 @@ Feel: a small, calm, premium Windows 11 app that is playful on touch. Fluent mat
 ### Resource keys
 Brushes (use `{ThemeResource}`): `ApexAccentBrush` `ApexOnAccentBrush` `ApexAccentSoftBrush` `ApexAccentTextBrush` (accent adjusted for contrast on surfaces) `ApexCardBrush` `ApexCardHoverBrush` `ApexCardStrokeBrush` `ApexTextBrush` `ApexMutedTextBrush` `ApexDangerBrush` `ApexSuccessBrush`
 
-Styles (use `{StaticResource}`): buttons `ApexPrimaryButton` `ApexButton` `ApexIconButton` `ApexDangerButton`; text `ApexTitleText` `ApexHeadingText` `ApexBodyText` `ApexCaptionText` `ApexCodeText`; inputs `ApexTextBox` `ApexPasswordBox`; `ApexCard` (Border); `ApexDialog` (ContentDialog)
+Styles (use `{StaticResource}`): buttons `ApexPrimaryButton` `ApexButton` `ApexIconButton` `ApexDangerButton` `ApexLinkButton` (for a HyperlinkButton); text `ApexTitleText` `ApexHeadingText` `ApexBodyText` `ApexCaptionText` `ApexCodeText`; inputs `ApexTextBox` `ApexPasswordBox`; `ApexCard` (Border); `ApexDialog` (ContentDialog)

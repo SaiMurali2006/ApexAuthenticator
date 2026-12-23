@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using ApexAuth.Core.Legacy;
 using ApexAuth.Core.Models;
 using ApexAuth.Core.Otp;
+using ApexAuth.Core.Security;
 using NSec.Cryptography;
 
 namespace ApexAuth.Core.Vault;
@@ -40,7 +41,7 @@ public sealed class VaultService : IDisposable
         if (State != VaultState.Missing) throw new InvalidOperationException("A vault already exists.");
 
         Directory.CreateDirectory(_directory);
-        var file = NewFile(password, [], out var dataKey);
+        var file = NewFile(password, [], null, out var dataKey);
         try
         {
             AtomicFile.Write(VaultPath, file.Serialize(), overwrite: false);
@@ -54,7 +55,7 @@ public sealed class VaultService : IDisposable
         _session = new VaultSession(dataKey, file, []);
     }
 
-    // Slow. Opens v2 vaults and legacy v1 vaults; a v1 vault is upgraded to v2 in place after its original is copied to data.v1.vault.
+    // Slow. Also opens legacy v1 vaults; one is upgraded in place after its original is copied to data.v1.vault.
     public void Unlock(string password)
     {
         var bytes = VaultFile.Read(VaultPath);
@@ -87,25 +88,13 @@ public sealed class VaultService : IDisposable
         }
     }
 
-    // Slow. Rotates the data key, so it also removes quick unlock.
+    // Slow. Rotates the data key, so it also removes quick unlock. The recovery phrase keeps working.
     public void ChangePassword(string current, string next)
     {
         var session = Session;
         CheckNewPassword(next);
         VaultCrypto.Unwrap(session.File.Slots.Password, current).Dispose();
-
-        var file = NewFile(next, session.Accounts, out var dataKey);
-        try
-        {
-            AtomicFile.Write(VaultPath, file.Serialize(), overwrite: true);
-        }
-        catch
-        {
-            dataKey.Dispose();
-            throw;
-        }
-
-        session.Adopt(dataKey, file, session.Accounts);
+        SetPassword(session, next);
     }
 
     // Wipes every account secret and key from memory.
@@ -222,22 +211,9 @@ public sealed class VaultService : IDisposable
 
     // Quick unlock: a second key slot wrapped by HKDF(signature) where signature = Windows Hello signing QuickUnlockChallenge.
     // False for a file that can't be read; unlocking with the password reports why.
-    public bool HasQuickUnlock
-    {
-        get
-        {
-            try
-            {
-                return ReadHelloSlot() is not null;
-            }
-            catch (Exception ex) when (ex is VaultCorruptException or IOException or UnauthorizedAccessException)
-            {
-                return false;
-            }
-        }
-    }
+    public bool HasQuickUnlock => HasSlot(() => ReadSlots()?.Hello);
 
-    public byte[] QuickUnlockChallenge => (ReadHelloSlot() ?? throw NoQuickUnlock()).Challenge.ToArray();
+    public byte[] QuickUnlockChallenge => (ReadSlots()?.Hello ?? throw NoQuickUnlock()).Challenge.ToArray();
 
     public static byte[] NewQuickUnlockChallenge() => RandomNumberGenerator.GetBytes(VaultCrypto.ChallengeSize);
 
@@ -283,7 +259,60 @@ public sealed class VaultService : IDisposable
         }
     }
 
-    // Slow. Backups are v2 files with a password slot only; import also reads legacy v1 backups.
+    // Recovery phrase: a third key slot that opens with the phrase. The vault keeps only a public key made from it.
+    public bool HasRecoveryPhrase => HasSlot(() => ReadSlots()?.Recovery);
+
+    public static bool BackupHasRecoveryPhrase(string path) => HasSlot(() => ReadSlots(path)?.Recovery);
+
+    // Makes or replaces it. Backups keep opening with the phrase they were exported with.
+    public void SetRecoveryPhrase(RecoveryPhrase phrase)
+    {
+        var session = Session;
+        var recovery = VaultCrypto.WrapForRecovery(session.DataKey, VaultCrypto.RecoveryPublicKey(phrase));
+        Save(session, session.File.Slots with { Recovery = recovery }, session.Accounts);
+    }
+
+    public void RemoveRecoveryPhrase()
+    {
+        var session = Session;
+        if (session.File.Slots.Recovery is null) return;
+        Save(session, session.File.Slots with { Recovery = null }, session.Accounts);
+    }
+
+    // Whether the phrase opens the vault on disk, which stays locked.
+    public bool VerifyRecoveryPhrase(RecoveryPhrase phrase)
+    {
+        try
+        {
+            Open(VaultFile.Read(VaultPath), phrase).Dispose();
+            return true;
+        }
+        catch (WrongRecoveryPhraseException)
+        {
+            return false;
+        }
+    }
+
+    // Slow. Unlocks with the phrase and replaces the forgotten password. Rotates the data key, so it also removes quick unlock.
+    public void Recover(RecoveryPhrase phrase, string next)
+    {
+        CheckNewPassword(next);
+        var session = Open(VaultFile.Read(VaultPath), phrase);
+        try
+        {
+            SetPassword(session, next);
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+
+        Lock();
+        _session = session;
+    }
+
+    // Slow. Backups have a password slot and the vault's recovery phrase, if any; import also reads legacy v1 backups.
     public void ExportBackup(string path, string password)
     {
         var session = Session;
@@ -291,11 +320,19 @@ public sealed class VaultService : IDisposable
         if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(VaultPath), StringComparison.OrdinalIgnoreCase))
             throw new IOException("That file is your vault. Choose another name for the backup.");
 
-        var file = NewFile(password, session.Accounts, out var dataKey);
+        var file = NewFile(password, session.Accounts, session.File.Slots.Recovery?.PublicKey, out var dataKey);
         dataKey.Dispose();
         AtomicFile.Write(path, file.Serialize(), overwrite: true);
     }
 
+    public ImportResult ImportBackup(string path, RecoveryPhrase phrase)
+    {
+        _ = Session;
+        using var backup = Open(VaultFile.Read(path), phrase);
+        return AddRange(backup.Accounts);
+    }
+
+    // Slow.
     public ImportResult ImportBackup(string path, string password)
     {
         _ = Session;
@@ -343,6 +380,13 @@ public sealed class VaultService : IDisposable
         return Open(file, VaultCrypto.Unwrap(file.Slots.Password, password));
     }
 
+    private static VaultSession Open(byte[] bytes, RecoveryPhrase phrase)
+    {
+        if (VaultFile.ReadVersion(bytes) == LegacyVault.Version) throw NoRecoveryPhrase();
+        var file = VaultFile.Parse(bytes);
+        return Open(file, VaultCrypto.Unwrap(file.Slots.Recovery ?? throw NoRecoveryPhrase(), phrase));
+    }
+
     private static VaultSession Open(VaultFile file, Key dataKey)
     {
         try
@@ -363,7 +407,7 @@ public sealed class VaultService : IDisposable
         VaultSession? session = null;
         try
         {
-            var upgraded = NewFile(password, accounts, out var dataKey).Serialize();
+            var upgraded = NewFile(password, accounts, null, out var dataKey).Serialize();
             dataKey.Dispose();
 
             session = Open(upgraded, password);
@@ -417,13 +461,34 @@ public sealed class VaultService : IDisposable
         }
     }
 
-    // A fresh data key and a password slot only. The caller disposes the key.
-    private VaultFile NewFile(string password, IReadOnlyList<Account> accounts, out Key dataKey)
+    private void SetPassword(VaultSession session, string next)
+    {
+        var file = NewFile(next, session.Accounts, session.File.Slots.Recovery?.PublicKey, out var dataKey);
+        try
+        {
+            AtomicFile.Write(VaultPath, file.Serialize(), overwrite: true);
+        }
+        catch
+        {
+            dataKey.Dispose();
+            throw;
+        }
+
+        session.Adopt(dataKey, file, session.Accounts);
+    }
+
+    // A fresh data key with a password slot, and a recovery slot if there is a key for one. The caller disposes the data key.
+    private VaultFile NewFile(string password, IReadOnlyList<Account> accounts, byte[]? recoveryKey, out Key dataKey)
     {
         dataKey = VaultCrypto.NewDataKey();
         try
         {
-            return VaultFile.Seal(dataKey, new KeySlots { Password = VaultCrypto.WrapWithPassword(dataKey, password, _cost) }, accounts);
+            var slots = new KeySlots
+            {
+                Password = VaultCrypto.WrapWithPassword(dataKey, password, _cost),
+                Recovery = recoveryKey is null ? null : VaultCrypto.WrapForRecovery(dataKey, recoveryKey)
+            };
+            return VaultFile.Seal(dataKey, slots, accounts);
         }
         catch
         {
@@ -450,15 +515,30 @@ public sealed class VaultService : IDisposable
         Zero(saved.Where(account => !ReferenceEquals(account, match)));
     }
 
-    private HelloSlot? ReadHelloSlot()
+    private KeySlots? ReadSlots() => _session is not null ? _session.File.Slots : File.Exists(VaultPath) ? ReadSlots(VaultPath) : null;
+
+    // Null for a legacy file.
+    private static KeySlots? ReadSlots(string path)
     {
-        if (_session is not null) return _session.File.Slots.Hello;
-        if (!File.Exists(VaultPath)) return null;
-        var bytes = VaultFile.Read(VaultPath);
-        return VaultFile.ReadVersion(bytes) == VaultFile.CurrentVersion ? VaultFile.Parse(bytes).Slots.Hello : null;
+        var bytes = VaultFile.Read(path);
+        return VaultFile.ReadVersion(bytes) == LegacyVault.Version ? null : VaultFile.Parse(bytes).Slots;
+    }
+
+    private static bool HasSlot(Func<object?> read)
+    {
+        try
+        {
+            return read() is not null;
+        }
+        catch (Exception ex) when (ex is VaultCorruptException or IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     private static InvalidOperationException NoQuickUnlock() => new("Quick unlock isn't set up.");
+
+    private static InvalidOperationException NoRecoveryPhrase() => new("This file has no recovery phrase.");
 
     private static Account Find(VaultSession session, Guid id) =>
         session.Accounts.FirstOrDefault(account => account.Id == id) ?? throw new KeyNotFoundException("That account no longer exists.");

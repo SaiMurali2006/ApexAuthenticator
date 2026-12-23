@@ -143,6 +143,14 @@
               <ComboBox x:Name="AutoLockBox" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.Name="Lock when idle" SelectionChanged="OnAutoLockChanged"/>
             </Grid>
             <Button x:Name="PasswordButton" Content="Change master password" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnChangePassword"/>
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="2">
+                <TextBlock Text="Recovery phrase" Style="{StaticResource Label}"/>
+                <TextBlock x:Name="PhraseText" Style="{StaticResource Description}"/>
+              </StackPanel>
+              <Button x:Name="PhraseButton" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnMakePhrase"/>
+              <Button x:Name="RemovePhraseButton" Content="Remove recovery phrase" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnRemovePhrase"/>
+            </StackPanel>
             <StackPanel x:Name="OldCopies" Spacing="12">
               <StackPanel Spacing="2">
                 <TextBlock Text="Old vault copies" Style="{StaticResource Label}"/>
@@ -156,8 +164,7 @@
         <TextBlock Text="Backup" Style="{StaticResource SectionTitle}"/>
         <Border Style="{StaticResource ApexCard}">
           <StackPanel Spacing="12">
-            <TextBlock Text="A backup is an encrypted file. It opens with the master password you use today, even if you change it later."
-                       Style="{StaticResource Description}"/>
+            <TextBlock x:Name="BackupText" Style="{StaticResource Description}"/>
             <Button x:Name="ExportButton" Content="Export backup" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnExport"/>
             <Button x:Name="ImportButton" Content="Import backup" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnImport"/>
           </StackPanel>

@@ -9,7 +9,8 @@ namespace ApexAuth.Core.Vault;
 // The plaintext inside the payload: versioned JSON, padded with spaces so its size doesn't reveal the account count.
 internal static class PayloadCodec
 {
-    public const int CurrentVersion = 1;
+    // Version 2 added the recovery key.
+    public const int CurrentVersion = 2;
     public const int BlockSize = 1024;
 
     private static readonly JsonSerializerOptions Json = new()
@@ -23,15 +24,18 @@ internal static class PayloadCodec
     private sealed record Payload
     {
         public required int Version { get; init; }
+        // The public half of the recovery phrase's key.
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public byte[]? RecoveryKey { get; init; }
         public required IReadOnlyList<Account> Accounts { get; init; }
     }
 
     // The caller zeroes the result.
-    public static byte[] Encode(IReadOnlyList<Account> accounts)
+    public static byte[] Encode(IReadOnlyList<Account> accounts, byte[]? recoveryKey = null)
     {
         foreach (var account in accounts) Validate(account);
 
-        var json = JsonSerializer.SerializeToUtf8Bytes(new Payload { Version = CurrentVersion, Accounts = accounts }, Json);
+        var json = JsonSerializer.SerializeToUtf8Bytes(new Payload { Version = CurrentVersion, RecoveryKey = recoveryKey, Accounts = accounts }, Json);
         try
         {
             var padded = new byte[(json.Length + BlockSize - 1) / BlockSize * BlockSize];
@@ -45,7 +49,7 @@ internal static class PayloadCodec
         }
     }
 
-    public static IReadOnlyList<Account> Decode(ReadOnlyMemory<byte> plaintext)
+    public static IReadOnlyList<Account> Decode(ReadOnlyMemory<byte> plaintext, out byte[]? recoveryKey)
     {
         try
         {
@@ -56,10 +60,14 @@ internal static class PayloadCodec
                     throw new VaultCorruptException(VaultFile.NewerMessage);
             }
 
-            if (JsonSerializer.Deserialize<Payload>(plaintext.Span, Json) is not { Version: CurrentVersion, Accounts: { } accounts })
+            if (JsonSerializer.Deserialize<Payload>(plaintext.Span, Json) is not { Version: >= 1 and <= CurrentVersion, Accounts: { } accounts } payload
+                || payload is { Version: 1, RecoveryKey: not null })
+            {
                 throw new VaultCorruptException(VaultFile.DamagedMessage);
+            }
 
             foreach (var account in accounts) Validate(account);
+            recoveryKey = payload.RecoveryKey;
             return accounts;
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException)

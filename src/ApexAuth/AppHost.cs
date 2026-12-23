@@ -252,7 +252,7 @@ public sealed class AppHost
         }
     }
 
-    // Runs work that checks a password. Null on success, otherwise a message for the user.
+    // Runs work that checks a password or recovery phrase. Null on success, otherwise a message for the user.
     // Failures count towards the master password's back-off unless another one is given.
     public async Task<string?> AttemptAsync(Action<VaultService> work, UnlockBackoff? backoff = null)
     {
@@ -266,7 +266,7 @@ public sealed class AppHost
         }
         catch (Exception ex)
         {
-            if (ex is WrongPasswordException) backoff.AddFailure();
+            if (ex is WrongPasswordException or WrongRecoveryPhraseException) backoff.AddFailure();
             return Describe(ex);
         }
     }
@@ -312,7 +312,7 @@ public sealed class AppHost
 
     public static string Describe(Exception ex) => ex switch
     {
-        WrongPasswordException or VaultCorruptException => ex.Message,
+        WrongPasswordException or WrongRecoveryPhraseException or VaultCorruptException => ex.Message,
         VaultLockedException => "ApexAuth is locked. Unlock it and try again.",
         UnauthorizedAccessException => "Windows blocked access to the file. Check its permissions and try again.",
         // Raised by our own code, with a message for the user. Windows errors carry their own codes and wording.
@@ -374,7 +374,7 @@ public sealed class AppHost
     }
 }
 
-// Delays guesses from the fifth wrong password on: 1, 2, 4 … 60 s. Lives as long as the process, across lock and unlock.
+// Delays guesses from the fifth wrong password or phrase on: 1, 2, 4 … 60 s. Lives as long as the process, across lock and unlock.
 public sealed class UnlockBackoff
 {
     private const int FreeFailures = 4;

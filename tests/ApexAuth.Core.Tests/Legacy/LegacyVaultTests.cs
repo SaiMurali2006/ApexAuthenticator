@@ -56,7 +56,7 @@ public sealed class LegacyVaultTests : VaultTestBase
         AssertFixtureAccounts(vault.Accounts);
 
         Assert.Equal(original, File.ReadAllBytes(CopyPath()));
-        Assert.Equal(2, (int)ParseJson(DiskBytes)["version"]!);
+        Assert.Equal(3, (int)ParseJson(DiskBytes)["version"]!);
         Assert.Equal(["data.v1.vault", "data.vault"], Directory.GetFileSystemEntries(Dir).Select(Path.GetFileName).Order());
 
         // The second unlock is an ordinary one.
