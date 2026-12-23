@@ -342,7 +342,7 @@ public sealed class VaultServiceTests(ITestOutputHelper output) : VaultTestBase
         Assert.Equal(long.MaxValue, vault.Accounts[0].Counter);
     }
 
-    [Fact(Skip = "OtpGenerator.Generate is still a stub on this branch; remove this Skip once Otp/ is merged.")]
+    [Fact]
     public void NextHotpCode_returns_the_code_for_the_incremented_counter()
     {
         var account = Hotp("RFC 4226", 1);
