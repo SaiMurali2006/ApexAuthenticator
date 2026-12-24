@@ -28,7 +28,7 @@ public sealed partial class QrImage : UserControl
     {
         IsTabStop = false;
         MaxWidth = MaxHeight = 264;
-        Content = new Border { Background = new SolidColorBrush(Colors.White), CornerRadius = new CornerRadius(12), Child = _image };
+        Content = new Border { Background = new SolidColorBrush(Colors.White), CornerRadius = (CornerRadius)Application.Current.Resources["OverlayCornerRadius"], Child = _image };
         AutomationProperties.SetName(_image, "QR code");
         SizeChanged += (_, _) => Render();
         Loaded += (_, _) =>

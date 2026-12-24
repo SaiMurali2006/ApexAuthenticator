@@ -50,9 +50,9 @@ public static class Motion
     // Styles.xaml repeats the size of a pressed button.
     public const double PressedButton = 0.95, PressedCard = 0.97;
 
-    // A code changed.
+    // "Yes, again": something is copied that was copied a moment ago.
     public static Spring Pulse { get; } = new(0.42, 45);
-    // Its digits roll in one after the other, never fully hidden.
+    // A code changed: its new digits roll in one after the other, never fully hidden.
     public static Spring Roll { get; } = new(0.5, 42);
     public const double RollBy = 9, RollStaggerMs = 16, RollFadeMs = 110, RollFadeFrom = 0.35;
     // The arrow of "next code" turns once.

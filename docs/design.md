@@ -16,7 +16,7 @@ All sizes are in px at 100% scaling.
 | The accents on offer, or how an accent is adjusted | `src/Apex.Design/AccentPalette.cs` |
 | A movement | `src/Apex.Design/Motion.cs` |
 | Text, buttons, inputs, cards, corners, heights | `src/Apex.UI.Windows/Themes/Styles.xaml` and `Tokens.xaml` |
-| Messages, the ring, the mark on screen | `src/Apex.UI.Windows/Controls` |
+| The list, its cards, the empty list, messages, the ring, the mark on screen | `src/Apex.UI.Windows/Controls` |
 | The window, lock screen, Settings and password dialogs | `src/Apex.Shell.Windows` |
 | A sentence that every app uses | `src/Apex.App/UserText.cs` |
 | The name, mark, accent and words of one app | `src/ApexAuth.Core/ApexAuthApp.cs`, `src/ApexPass.Core/ApexPassApp.cs` |
@@ -135,6 +135,8 @@ In OKLCH, the tile has L 0.37 and C 0.08 in dark, L 0.89 and C 0.06 in light. Th
 | `ApexBodyText` | 14 | 20 | Normal | – | `Text` | Everything else. SemiBold for the name of an item or a setting. |
 | `ApexCaptionText` | 12 | 16 | Normal | – | `MutedText` | Second lines, explanations. In `Danger` for an error. |
 | `ApexCodeText` | 28 | 34 | SemiBold | Cascadia Mono, Consolas | `AccentText` | Codes, in two groups with a gap of 9 px |
+| `ApexSecretText` | 16 | 24 | Normal | Cascadia Mono, Consolas | `Text` | Passwords and generated results. Breaks anywhere, because they have no spaces. |
+| `ApexLetterText` | 16 | – | SemiBold | – | – | The letter on a tile |
 
 `AccentText` is `Text` from the accent. The title of a dialog is 20 SemiBold. Text wraps; only the name and second line of a list item are cut off with "…".
 
@@ -163,6 +165,9 @@ Corners, from small to large: 5 for a check box, 8 for buttons and fields, 10 fo
 | `CheckBox` | 5 | – | – | Normal | – | 20 px |
 | `ApexCard` | 12 | – | 16 | – | – | `Card` with a 1 px line in `CardStroke`. No shadow. |
 | `ApexCardSurface` | 12 | – | – | – | – | The invisible button that covers a card of the list |
+| `ApexLetterTile` | 10 | 36 | – | – | – | A 36 px square in front of a list item |
+| `ApexSegmentFrame` | 10 | – | 2 | – | – | The frame around joined choices, a 1 px line in `CardStroke` |
+| `ApexSegment` | 8 | – | – | – | – | One of the joined choices, SemiBold |
 | `ApexDialog` | 16 | – | – | – | – | `Overlay` with a 1 px line in `CardStroke` |
 
 Sizes that the system's own controls read on Windows, from `Tokens.xaml`:
@@ -183,7 +188,7 @@ Sizes that the system's own controls read on Windows, from `Tokens.xaml`:
 Smaller parts:
 
 - **On and off** is a switch at the right end of its row, without the words "On" and "Off".
-- **Joined choices** (System, Light, Dark): a frame with a 1 px line, 2 px of padding and equal parts with corners of 8. The chosen one is `Soft` with SemiBold text in `AccentText`.
+- **Joined choices** (System, Light, Dark): `ApexSegment` in an `ApexSegmentFrame`, equal parts 2 px apart. The text is SemiBold. The chosen one is `Soft` with its text in `AccentText`.
 - **Colour choices:** round, 32 px, with a dot of 22 px. The chosen one has a 2 px ring in `Text`.
 - **An icon inside a field,** such as the eye, has no border of its own.
 - **Countdown ring:** 26 px, a line of 3 px with round ends, `AccentText` on `Track`. The gap opens clockwise from the top. `Danger` from 5 seconds on.
@@ -192,7 +197,7 @@ Smaller parts:
 
 ### Icons
 
-One set only: the system's own. On Windows that is Segoe Fluent Icons, 16 px. Never an emoji or a typed sign such as "×" in place of an icon. The same action has the same icon in every app:
+One set only: the system's own. On Windows that is Segoe Fluent Icons, 16 px (`ApexIcon`). Never an emoji or a typed sign such as "×" in place of an icon. The same action has the same icon in every app:
 
 | Action | Code | Action | Code |
 | --- | --- | --- | --- |
@@ -221,12 +226,14 @@ Centred, 32 px at the sides, 12 px between the parts: the mark (72 px, with 12 p
 ### The app's list
 
 - On top, 4 px below the title bar: a search field that fills the row, then icon buttons for Add, Settings and Lock.
+- Under the search field there can be one row to narrow the list, made of joined choices. It is hidden while the list is empty.
 - Below it, the cards. A card is one big button that does the most useful thing, such as copying. Padding is 14, 13, 11, 11.
 - Inside a card: a letter tile (36 px, corners of 10, a 16 px SemiBold letter), 12 px, then the name in SemiBold with the second line below it. What the app is about, such as the code, comes under that.
+- A card without that second row is compact: 60 px high, padding 14, 12, 11, 12, with everything on one line. A card can have icon buttons of its own on the right. "More options" is then to the right of them.
 - "More options" is a 32 px icon button at the top right of the card. It shows when the mouse is over the card or the keyboard is on it. A right click opens the same menu.
 - In a menu, "Delete" comes last, after a line, in `Danger`.
 - **Nothing in the list yet:** a 72 px tile in `Soft` with corners of 16 and a 30 px icon, a title that says what to do ("Add your first account"), one sentence, the main button, and a neutral one.
-- **Nothing found:** "No matches for “bank”" and a button "Clear search".
+- **Nothing found:** "No matches for “bank”" and a button "Clear search", or only "No matches" if nothing was typed.
 
 ### Settings
 
@@ -261,6 +268,13 @@ A spring has a damping (the lower below 1, the more it bounces) and a period. On
 | `Press` | 0.9 | 16 ms | A control goes down under the finger |
 | `Release` | 0.42 | 45 ms | It comes back with a bounce |
 | `Pulse` | 0.42 | 45 ms | A short swell, for "yes, again" |
+| `Roll` | 0.5 | 42 ms | A new digit of a code rises into place |
+| `Spin` | 0.7 | 75 ms | The arrow of "next code" turns once |
+| `SwapOut` | 1 | 30 ms | What "Copied" covers moves away, without a bounce |
+| `SwapIn` | 0.5 | 45 ms | "Copied" arrives, and later what it covered |
+| `Pop` | 0.4 | 45 ms | Its tick grows |
+| `Fill` | 0.6 | 50 ms | A bar of the strength meter fills from the left |
+| `Empty` | 1 | 25 ms | It empties, without a bounce |
 | `Shake` | 0.17 | 15 ms | Sideways, for a wrong password |
 | `Open` | 0.72 | 42 ms | A section opens and takes everything below along |
 | `Close` | 0.99 | 28 ms | It closes, faster and without a bounce |
@@ -269,8 +283,37 @@ A spring has a damping (the lower below 1, the more it bounces) and a period. On
 | --- | --- | --- |
 | `FadeInMs` | 160 ms | Fading in, along with `Rise` |
 | `FadeOutMs` | 130 ms | Fading out while it leaves |
+| `HoverMs` | 120 ms | A card lights up under the mouse |
+| `RiseBy` | 14 px | How far below its place a page or card starts |
+| `PageRiseBy` | 24 px | Settings, which covers another page |
+| `DialogRiseBy` | 18 px | A dialog |
+| `DialogGrowFrom` | 0.86 | Its size at the start |
+| `ToastRiseBy` | 26 px | A message |
+| `ToastGrowFrom` | 0.86 | Its size at the start |
+| `WindowRiseBy` | 28 px | The window |
+| `WindowGrowFrom` | 0.96 | Its size at the start |
+| `DropBy` | 8 px | How far something drops while it leaves |
+| `ToastDropBy` | 10 px | The same for a message |
 | `StaggerMs` | 35 ms | Between two cards of a list that appears |
 | `StaggeredItems` | 10 | After this many, the rest of the list comes together |
+| `WordRiseBy` | 10 px | A word of a recovery phrase |
+| `WordDelayMs` | 60 ms | Before the first of the 12 words |
+| `WordStaggerMs` | 20 ms | Between two words |
+| `PressedButton` | 0.95 | The size of a button while pressed |
+| `PressedCard` | 0.97 | The size of a card while pressed |
+| `RollBy` | 9 px | How far below its place a new digit starts |
+| `RollStaggerMs` | 16 ms | Between two new digits |
+| `RollFadeMs` | 110 ms | A new digit fades in |
+| `RollFadeFrom` | 0.35 | Its opacity at the start |
+| `SwapOutBy` | 10 px | How far the covered text moves away |
+| `SwapOutMs` | 90 ms | It fades out |
+| `SwapInBy` | 14 px | How far away "Copied" starts |
+| `SwapInMs` | 140 ms | It fades in |
+| `PopFrom` | 0.3 | The size of the tick at the start |
+| `CopiedMs` | 1100 ms | "Copied" stays this long |
+| `MakeRoomMs` | 220 ms | Cards glide out of the way of a dragged one |
+| `FillStaggerMs` | 40 ms | Between two bars of the strength meter that fill |
+| `RingColorMs` | 250 ms | A ring turns red |
 
 Fading in follows the curve `cubic-bezier(0.2, 0.7, 0.3, 1)`, leaving `cubic-bezier(0.4, 0, 1, 0.7)`.
 
@@ -282,8 +325,10 @@ Fading in follows the curve `cubic-bezier(0.2, 0.7, 0.3, 1)`, leaving `cubic-bez
 | The 12 words appear | Each rises 10 px, 20 ms after the one before |
 | A message comes and goes | Rises 26 px and grows from 0.86, leaves by dropping 10 px |
 | Press and release | Down to the size under [Controls](#controls), 0.97 for a card, and back to 1 |
-| Something is copied | A tick grows from 0.3, and "Copied" stands in for the code for 1.1 seconds. Copied again, the tick pulses. |
+| Something is copied | A tick grows from 0.3, and "Copied" stands in for the code, or for the second line of a compact card, for 1.1 seconds. Copied again, the tick pulses. |
 | A code changes | Each new digit rises 9 px, 16 ms after the one before. It is never fainter than 35%, so the code stays readable. |
+| "Next code" is pressed | Its arrow turns once |
+| A password gets stronger or weaker | The bars of the meter fill one after the other, 40 ms apart, and empty together |
 | A wrong password | The field or the error shakes |
 | A card is dragged | The others glide out of the way in 220 ms |
 
@@ -303,8 +348,9 @@ Fading in follows the curve `cubic-bezier(0.2, 0.7, 0.3, 1)`, leaving `cubic-bez
 Anywhere else, this says how much of the way is left: 1 at the start, below 0 while it swings past the end. The position is `to + (from - to) * left(ms, d, p)`.
 
 ```js
-function left(ms, d, p) { // for d below 1
+function left(ms, d, p) {
   const t = ms / p, f = Math.sqrt(1 - d * d);
+  if (d === 1) return Math.exp(-t) * (1 + t);
   return Math.exp(-d * t) * (Math.cos(f * t) + d / f * Math.sin(f * t));
 }
 left(100, 0.62, 60); // 0.364
@@ -354,6 +400,7 @@ Add a line when type, colour, shape or movement changes.
 
 | Date | What changed |
 | --- | --- |
+| 2026-12-25 | The list, its cards and the empty list are shared by every app, and every movement has a name in the tables. New: a compact card, a filter row under the search field, `ApexSecretText` for passwords. ApexAuth looks the same as before. |
 | 2026-12-24 | This file became complete enough to hand to another project, and tests compare its tables with the code. The page about the older look is gone. The look itself did not change. |
 | 2026-12-23 | This page became the design language of the family. Colours, contrast, movements and marks moved to `Apex.Design`, so that other systems can share them. The look itself did not change. |
 | 2026-12-23 | Recovery phrase: text link style for second choices, and the 12 words in a card with two columns. |
