@@ -43,7 +43,7 @@ internal sealed class CardReorder
     // Moves a slot and lets every slot glide from where it was drawn to its new place.
     public void Move(int from, int to)
     {
-        var slots = _panel.Children.ToList();
+        var slots = _panel.Children.Skip(Math.Min(from, to)).Take(Math.Abs(from - to) + 1).ToList();
         var before = slots.Select(slot => slot.ActualOffset.Y + slot.Translation.Y).ToList();
         _panel.Children.Move((uint)from, (uint)to);
         _panel.UpdateLayout();

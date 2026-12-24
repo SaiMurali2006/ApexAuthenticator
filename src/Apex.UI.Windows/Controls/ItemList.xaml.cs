@@ -1,11 +1,12 @@
 using Apex.Design;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Windows.System;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace Apex.UI;
 
@@ -17,6 +18,8 @@ public sealed partial class ItemList : UserControl
     private const double FirstGuess = 60;
     // In screens from the visible part. The gap between the two keeps small movements from making the same cards again and again.
     private const double MakeWithin = 1, KeepWithin = 2;
+    // Cards outside the visible part are made this many at a time, whenever there is nothing else to do.
+    private const int MadeAhead = 2;
     // A short list keeps the cards that a search hides, so they are back at once.
     private const int ShortList = 40;
 
@@ -30,6 +33,7 @@ public sealed partial class ItemList : UserControl
     private Slot? _incoming;
     private double _cardHeight = FirstGuess;
     private bool _measured;
+    private bool _moreWaiting;
 
     public ItemList()
     {
@@ -186,22 +190,37 @@ public sealed partial class ItemList : UserControl
         var place = shown.IndexOf(_current!);
         var few = _slots.Count(slot => slot.Card is not null) <= ShortList;
 
-        var (y, order) = (start, 0);
+        var (y, order, ahead) = (start, 0, 0);
         for (var i = 0; i < _slots.Count; i++)
         {
             var slot = _slots[i];
             var bottom = slot.Matches ? y + slot.Height : y;
             var screens = Math.Max(0, Math.Max(top - bottom, y - top - screen)) / screen;
             // The first and the last are always there, so Tab enters the list at its start and Shift+Tab at its end.
-            var needed = slot.Matches && (screens <= MakeWithin || order == 0 || order == shown.Count - 1 || place >= 0 && Math.Abs(order - place) <= 1);
-            if (needed && slot.Card is null) Fill(slot, i);
-            else if (slot.Card is not null && !needed && slot != _current && slot.Frame != _reorder.Dragged && (screens > KeepWithin || !slot.Matches && !few)) slot.Rest(slot.Height);
+            var needed = slot.Matches && (screens == 0 || order == 0 || order == shown.Count - 1 || place >= 0 && Math.Abs(order - place) <= 1);
+            var near = slot.Matches && screens <= MakeWithin;
+            if (slot.Card is null)
+            {
+                if (needed || near && ahead++ < MadeAhead) Fill(slot, i);
+            }
+            else if (!needed && slot != _current && slot.Frame != _reorder.Dragged && (screens > KeepWithin || !slot.Matches && !few)) slot.Rest(slot.Height);
             // Only for the cards that are seen first, not for one that scrolls into view later.
             slot.Entrance = null;
             if (!slot.Matches) continue;
             y = bottom + gap;
             order++;
         }
+        if (ahead > MadeAhead) MakeMoreSoon();
+    }
+
+    private void MakeMoreSoon()
+    {
+        if (_moreWaiting) return;
+        _moreWaiting = DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            _moreWaiting = false;
+            MakeCards();
+        });
     }
 
     // Remembers how tall the cards are. The first real height is also the best guess for all the others.
@@ -213,6 +232,7 @@ public sealed partial class ItemList : UserControl
             slot.Height = card.ActualHeight;
             if (_measured) continue;
             _measured = true;
+            if (slot.Height == _cardHeight) continue;
             _cardHeight = slot.Height;
             foreach (var other in _slots.Where(other => other.Card is null)) other.Rest(_cardHeight);
         }
@@ -321,7 +341,9 @@ public sealed partial class ItemList : UserControl
         _reorder.Move(from, to);
         OnReordered(from, to);
         slot.Card?.FocusSurface();
-        slot.Frame.StartBringIntoView();
+        // Not StartBringIntoView: the card is still gliding, and that would scroll to where it comes from.
+        var (top, height) = (slot.Frame.ActualOffset.Y, slot.Frame.ActualHeight);
+        Scroller.ChangeView(null, Math.Min(top - CardPanel.Spacing, Math.Max(top + height + CardPanel.Spacing - Scroller.ActualHeight, Scroller.VerticalOffset)), null);
     }
 
     private void OnReordered(int from, int to)
