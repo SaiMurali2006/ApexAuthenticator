@@ -38,6 +38,7 @@ vault.Lock();
 - The name is part of the encryption. Changing it later makes every existing file unreadable.
 - `NoteItems` is a `VaultItems<Note>`. It says which fields are secret, how to copy an item and what a valid one looks like. [samples/ApexSample/Note.cs](../../samples/ApexSample/Note.cs) is a complete one.
 - A secret is always a `byte[]`, never a `string`, because a string can't be wiped.
+- `RecoveryPhrase.AllWords` is the public list of 2048 words that phrases are drawn from. An app can make passphrases with it.
 - A vault isn't thread-safe and some calls are slow on purpose. Go through `VaultRunner` in [Apex.App](../Apex.App/README.md).
 
 ## Change it
