@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(ApexCoreFramework)</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Apex.App/Apex.App.csproj" />
+    <ProjectReference Include="../Apex.Design/Apex.Design.csproj" />
+    <ProjectReference Include="../Apex.Vault/Apex.Vault.csproj" />
+    <InternalsVisibleTo Include="ApexPass.Core.Tests" />
+  </ItemGroup>
+</Project>

@@ -233,7 +233,7 @@ public sealed partial class SettingsView : UserControl
     {
         var button = new Button { Content = card.Button, Style = Shared("ApexButton"), HorizontalAlignment = HorizontalAlignment.Stretch };
         button.Click += (_, _) => _shell.Run(card.Run);
-        _cardButtons.Add(button);
+        if (card.NeedsItems) _cardButtons.Add(button);
         AppCards.Children.Add(new TextBlock { Text = card.Title, Style = (Style)Resources["SectionTitle"] });
         AppCards.Children.Add(new Border
         {

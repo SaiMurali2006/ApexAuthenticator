@@ -8,7 +8,9 @@ internal sealed class Module
     private static readonly Dictionary<string, string> Folders = typeof(Module).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().ToDictionary(note => note.Key, note => note.Value!);
 
     public static string Repository => Folders["Repository"];
-    public static string AppFolder => Folders["ApexAuth"];
+    public static readonly string[] Apps = ["ApexAuth", "ApexPass", "ApexSample"];
+
+    public static string AppFolder(string app) => Folders[app];
 
     public static IReadOnlyList<Module> All { get; } =
         [.. new[] { "src", "samples" }.SelectMany(group => Directory.GetDirectories(Path.Combine(Repository, group))).Select(folder => new Module(folder)).OrderBy(module => module.Name, StringComparer.Ordinal)];
@@ -17,8 +19,8 @@ internal sealed class Module
     {
         Folder = folder;
         Name = Path.GetFileName(folder);
-        var file = new[] { "ApexAuth", "ApexSample" }.Select(app => Path.Combine(Folders[app], Name + ".dll")).FirstOrDefault(File.Exists)
-            ?? throw new FileNotFoundException($"{Name} isn't part of ApexAuth or the sample, so the checks can't see it.");
+        var file = Apps.Select(app => Path.Combine(Folders[app], Name + ".dll")).FirstOrDefault(File.Exists)
+            ?? throw new FileNotFoundException($"{Name} isn't part of any app, so the checks can't see it.");
         Code = Compiled.Read(file)!;
     }
 
@@ -28,7 +30,7 @@ internal sealed class Module
 
     // Apps may use everything; the names of shared modules start with "Apex.".
     public bool IsShared => Name.StartsWith("Apex.", StringComparison.Ordinal);
-    public bool RunsAnywhere => !Name.EndsWith(".Windows", StringComparison.Ordinal) && Name is not ("ApexAuth" or "ApexSample");
+    public bool RunsAnywhere => !Name.EndsWith(".Windows", StringComparison.Ordinal) && !Apps.Contains(Name);
 
     public IEnumerable<string> SourceFiles(string pattern) =>
         Directory.EnumerateFiles(Folder, pattern, SearchOption.AllDirectories)
