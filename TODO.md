@@ -17,8 +17,9 @@ The owner finds the look a bit outdated, most of all the light theme, where some
 
 The owner wants a logo for each app that looks modern and secure. Today they are a plain bold "A" and "P" on a rounded square, and ApexPass still has ApexAuth's `.exe` icon. Do this together with the new look, so the colours fit.
 
+- [ ] **Every logo has two parts.** One stands for "apex", the highest point, such as a peak or the tip of a triangle. It is exactly the same in both apps, and in every later app of the family. The other part says what the app is for: codes and proving who you are for "auth", such as a shield with a tick or a countdown ring, and passwords for "pass", such as a key or a keyhole.
 - [ ] Draw three or four ideas for the pair and show them side by side at 16, 32 and 256 px, in light and dark. The owner picks one.
-- [ ] The two must look like one family, and each must say what its app is for: codes for ApexAuth, passwords for ApexPass. Ideas to try: a shield, a keyhole, a key or a lock worked into the letter, or a peak for "Apex".
+- [ ] Draw the apex part once, in `Apex.Design`, so that both apps take it from there and a change reaches both.
 - [ ] Keep it simple enough to be recognised in the tray at 16 px. It must also work in every accent colour, because the tray icon follows the accent.
 - [ ] Put the chosen ones everywhere: the shape in `ApexAuthApp.cs` and `ApexPassApp.cs`, both `Assets/AppIcon.ico`, `docs/images/logo.svg`, the pictures in the README, and "App marks" in `docs/design.md`.
 
