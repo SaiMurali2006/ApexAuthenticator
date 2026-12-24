@@ -1,0 +1,6 @@
+folder,favorite,type,name,notes,fields,reprompt,archivedDate,login_uri,login_username,login_password,login_totp
+Work,1,login,Example,A note,"PIN: 0000
+Colour: blue",0,,"https://example.com/login,https://maps.example/@48.2,16.3,15z,shop.example",ada,"fake,1",JBSWY3DPEHPK3PXP
+,,note,Door,"Line 1
+Line 2",,0,,,,,
+,,login,,,,1,,https://other.example,ada,fake-2,

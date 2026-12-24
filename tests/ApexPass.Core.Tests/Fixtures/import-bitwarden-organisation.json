@@ -1,0 +1,30 @@
+{
+  "encrypted": false,
+  "collections": [
+    { "id": "cccccccc-0000-0000-0000-000000000001", "organizationId": "dddddddd-0000-0000-0000-000000000001", "name": "Sales", "externalId": null },
+    { "id": "cccccccc-0000-0000-0000-000000000002", "organizationId": "dddddddd-0000-0000-0000-000000000001", "name": "Support", "externalId": null }
+  ],
+  "items": [
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000011",
+      "organizationId": "dddddddd-0000-0000-0000-000000000001",
+      "folderId": null,
+      "type": 1,
+      "name": "Shared",
+      "favorite": false,
+      "login": { "uris": [], "username": "team", "password": "fake-1", "totp": null, "fido2Credentials": [] },
+      "collectionIds": ["cccccccc-0000-0000-0000-000000000001", "cccccccc-0000-0000-0000-000000000002"]
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000012",
+      "organizationId": "dddddddd-0000-0000-0000-000000000001",
+      "folderId": null,
+      "type": 2,
+      "name": "House rules",
+      "notes": "Be kind",
+      "favorite": false,
+      "secureNote": { "type": 0 },
+      "collectionIds": "cccccccc-0000-0000-0000-000000000002"
+    }
+  ]
+}

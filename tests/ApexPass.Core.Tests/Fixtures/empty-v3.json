@@ -1,0 +1,19 @@
+{
+  "app": "ApexPass",
+  "version": 3,
+  "slots": {
+    "password": {
+      "kdf": "argon2id",
+      "memoryKiB": 64,
+      "passes": 1,
+      "lanes": 1,
+      "salt": "zgOoAP9RgA/Eu+z/q0Iaqw==",
+      "nonce": "nExhYX4XrXtd9Xb1+csOB0QdHf/XVvKZ",
+      "wrappedKey": "roiDhBhdNIu6Rl0EdGSvhaPPkKrOYIitsCnyo94Z0Qg+55xg/Ygkwe3c1db2GR+I"
+    }
+  },
+  "payload": {
+    "nonce": "mfxLxqvU8ZMvbWTHPJ1IjQmljOhKs61S",
+    "ciphertext": "p1dvQb+iTvcCor+lJKQ/mWkVN0jExpm9d0bhriegSp4H/hUc59uM4NhS+e9IqvUAIIdQ0R0ABlMG4PokY62ZWjGdgB+4aPR68W25eEdK5XoYLzhDziuVUH68ojoeGj0gFWgRTJUAaZmHwbtZvesKxZrLuUNDokJl9Hj+mh0L6h5H4wcYxPjIehcms44zggGM3eWeRJ7mOKfOT4xXLX2Dplz1mwwbjRokmwewwQJy/24eNYUCcuu2UuRH2hA/sjGVs61mERyl8k01f5D/Iyvxa39PL68S6vc0lGJc+amaWfY+cA2kLgFJ+g6n/BYz0g2G1oBQr8yhXQNTiLWFLGBtu+oMRZsqkFlS8RFEfOqI8QUG1OBMKdkfvwIU9Qnp0X2D2nsEhQhSe3ns40AT1XQekDjJLdJvqhzVBfkL5lwDoUu2iQQ5XcZcwrPxGOpZRSxqkbm3OAoz8f+J9o4FQK7Gjv9FrLAp4MGkNf8XNq78k/CKnZ+cBc99/yMKsYgVQ//P7NbImu9HuLMoMY8r4qXmnVZIxI8ykZFk7hZTbvijimJ3qFreDk8vnE7jcmePvz+PaAJE8OkCqyx1j9sWhaeTFzTSIfWKaXk1gf/jzmuSHcIFJqAuMvTymcePzh0yhPTylAPNgf+c6B0gkLYdW9+s0j2i7fQDP5kg1jUnfqjlNTzoMe/TkwxFizQyh+DqpFZeeQoI0v5pASfQ3TQ1zUqnRdKVddsNXXLcCjdbd9LIrCQR5OYz3n+/wDitFViGO9cue3ePTaYq1YiGZ1CmXqrTuHdrF+nY04fRUP7xF36SW87FmYSmalSkZ0OhKcUyvSxnYRZKVcExwopmrRwcbaMaHv8oiiUmA7EjU9an7x4F7oOidyBtuM4vhBqxmm0LiyN/7NDG2hI9E3ki9c6D3XCM1jA0lC49eT0ij0PFD8FI8Rx+4l2iBHlTMAdRfEnupA5MDUe/4Q60AXiYlrV9aUxX95gyjmlOteKj9ESRVrtOEE7xm9+oBukkA3ZGmGiHYNX/Ff74LnGO87hKWzQbdw3Ah96fXKeFRZlGuzMPj8rj9IJqn8pEgb5n14v7kuXF3xvVKHI3tkHCtDokjFsaspOnZISa2VuLzpS3w25vDLwd0ozJNcDtwxQAV8O8qVQij6jSYIcCa5LCcgdCBiJv95zfYnp+G4xYbEzp+/pqpZp8eqodfAPl2nc23osu6+xCjUxDeiWSox0VBVjn3Z5e8KsGgH4ZopCWBEy0lzAIDEl2qUDWnKySJ3dKSYZeBwR4fjI0t0KajP+k9wo1a59aa5FfclNjrMYhAYevQspvgCOa5eI+Y66YC9WQmL7zE7io0As1OdcDUWVkP8mKCFOF4ZmwBm8DLi6RajN0Z+1Jf1MCR1U="
+  }
+}
