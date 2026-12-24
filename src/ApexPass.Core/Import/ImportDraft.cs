@@ -10,7 +10,7 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
 {
     private readonly Entry _entry = new() { Kind = kind, CreatedUtc = nowUtc, ChangedUtc = nowUtc, PasswordChangedUtc = nowUtc };
     // What an entry has no field for. It goes below the notes.
-    private readonly SecretBuffer _details = new(ImportLimits.MaxNotesSize);
+    private readonly SecretBuffer _details = new(EntryItems.MaxNotes);
     private bool _finished;
 
     public string Title { get; set; } = "";
@@ -32,7 +32,7 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
     {
         address = Line(address);
         if (address.Length == 0 || _entry.Websites.Contains(address)) return;
-        if (_entry.Websites.Count == ImportLimits.MaxWebsites) throw new FormatException("There are too many addresses.");
+        if (_entry.Websites.Count == EntryItems.MaxWebsites) throw new FormatException("There are too many addresses.");
         _entry.Websites.Add(address);
     }
 
@@ -40,7 +40,7 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
     public void AddOldPassword(byte[] password, DateTime? replaced)
     {
         _entry.OldPasswords.Add(new OldPassword { Password = password, ReplacedUtc = Known(replaced) });
-        if (_entry.OldPasswords.Count > ImportLimits.MaxOldPasswords) throw new FormatException("There are too many old passwords.");
+        if (_entry.OldPasswords.Count > EntryItems.MaxOldPasswords) throw new FormatException("There are too many old passwords.");
     }
 
     // One "Name: value" line.
@@ -74,18 +74,20 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
 
     public Entry Finish()
     {
-        _entry.CardNumber = DigitsOnly(_entry.CardNumber, "Card number"u8, ImportLimits.MaxCardDigits);
-        _entry.SecurityCode = DigitsOnly(_entry.SecurityCode, "Security code"u8, ImportLimits.MaxSecurityCodeDigits);
+        _entry.CardNumber = DigitsOnly(_entry.CardNumber, "Card number"u8, EntryItems.MaxCardDigits);
+        _entry.SecurityCode = DigitsOnly(_entry.SecurityCode, "Security code"u8, EntryItems.MaxCodeDigits);
         AddDetailsToNotes();
         _entry.OldPasswords = [.. _entry.OldPasswords.OrderByDescending(old => old.ReplacedUtc)];
-        _entry.Title = new[] { Line(Title), _entry.Websites.Select(HostOf).FirstOrDefault(host => host.Length > 0, ""), _entry.User, "Untitled" }.First(text => text.Length > 0);
+        _entry.Title = new[] { Line(Title), _entry.Websites.Select(WebAddress.HostOf).FirstOrDefault(host => host.Length > 0, ""), _entry.User, "Untitled" }.First(text => text.Length > 0);
 
-        if (new[] { _entry.Title, _entry.Folder, _entry.User, _entry.Holder }.Any(text => text.Length > ImportLimits.MaxNameLength)
-            || _entry.Websites.Any(address => address.Length > ImportLimits.MaxWebsiteLength)
-            || _entry.OldPasswords.Select(old => old.Password).Append(_entry.Password).Any(password => password.Length > ImportLimits.MaxPasswordSize)
-            || _entry.Notes.Length > ImportLimits.MaxNotesSize)
+        // The vault refuses a whole import when a single entry breaks a rule.
+        try
         {
-            throw new FormatException("A field is too long.");
+            new EntryItems().Validate(_entry);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new FormatException("The entry breaks a rule of the vault.", ex);
         }
         _finished = true;
         return _entry;
@@ -100,7 +102,7 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
     private void AddDetailsToNotes()
     {
         if (_details.Length == 0) return;
-        using var notes = new SecretBuffer(ImportLimits.MaxNotesSize);
+        using var notes = new SecretBuffer(EntryItems.MaxNotes);
         notes.Append(_entry.Notes);
         if (notes.Length > 0) notes.Append("\n\n"u8);
         var details = _details.ToArray();
@@ -153,10 +155,4 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
 
     // For text that is shown on one line.
     private static string Line(string text) => (text.Any(char.IsControl) ? string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c)) : text).Trim();
-
-    private static string HostOf(string address)
-    {
-        if (!Uri.TryCreate(address.Contains("://") ? address : "https://" + address, UriKind.Absolute, out var uri)) return "";
-        return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
-    }
 }

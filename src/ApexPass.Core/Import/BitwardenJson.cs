@@ -293,7 +293,7 @@ internal static class BitwardenJson
         void Add(string id)
         {
             if (!folders.TryGetValue(id, out var name)) return;
-            if (names.Length + name.Length > ImportLimits.MaxNameLength) throw new FormatException("The folder's name is too long.");
+            if (names.Length + name.Length > EntryItems.MaxText) throw new FormatException("The folder's name is too long.");
             names.Append(names.Length > 0 ? ", " : "").Append(name);
         }
     }
@@ -309,7 +309,7 @@ internal static class BitwardenJson
                 if (property == wanted) texts.Add(ReadText(ref reader));
                 else reader.Skip();
             }
-            if (texts.Count > ImportLimits.MaxWebsites) throw new FormatException("The list is too long.");
+            if (texts.Count > EntryItems.MaxWebsites) throw new FormatException("The list is too long.");
         }
         return texts;
     }

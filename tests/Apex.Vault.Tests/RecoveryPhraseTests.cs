@@ -16,6 +16,14 @@ public sealed class RecoveryPhraseTests
         Assert.Equal(2048, RecoveryPhrase.WordList.Length);
     }
 
+    [Fact]
+    public void Apps_get_the_same_words_in_order_and_cannot_change_them()
+    {
+        Assert.Equal(RecoveryPhrase.WordList, RecoveryPhrase.AllWords);
+        Assert.Equal(RecoveryPhrase.AllWords.Order(StringComparer.Ordinal), RecoveryPhrase.AllWords);
+        Assert.Throws<NotSupportedException>(() => ((IList<string>)RecoveryPhrase.AllWords)[0] = "x");
+    }
+
     // Every 128-bit English case from https://github.com/trezor/python-mnemonic/blob/master/vectors.json.
     [Theory]
     [InlineData("00000000000000000000000000000000", Zeros)]

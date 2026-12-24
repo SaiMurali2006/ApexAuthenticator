@@ -1,0 +1,3 @@
+collections,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+"Sales,Support",login,Shared,,,0,https://example.com,team,fake-1,
+,note,Rules,Be kind,,0,,,,

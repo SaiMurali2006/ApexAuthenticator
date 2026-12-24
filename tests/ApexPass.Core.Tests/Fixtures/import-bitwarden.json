@@ -1,0 +1,110 @@
+{
+  "encrypted": false,
+  "folders": [
+    { "id": "aaaaaaaa-0000-0000-0000-000000000001", "name": "Work" },
+    { "id": "aaaaaaaa-0000-0000-0000-000000000002", "name": "Home/Büro" }
+  ],
+  "items": [
+    {
+      "passwordHistory": [
+        { "lastUsedDate": "2022-05-01T10:00:00.000Z", "password": "older-fake" },
+        { "lastUsedDate": "2024-05-01T10:00:00.000Z", "password": "old-fake \u00e9" }
+      ],
+      "revisionDate": "2025-02-03T04:05:06.789Z",
+      "creationDate": "2020-02-03T04:05:06.789Z",
+      "deletedDate": null,
+      "archivedDate": null,
+      "id": "bbbbbbbb-0000-0000-0000-000000000001",
+      "organizationId": null,
+      "folderId": "aaaaaaaa-0000-0000-0000-000000000001",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example",
+      "notes": "First line\nSecond line",
+      "favorite": true,
+      "fields": [
+        { "name": "Customer", "value": "4711", "type": 0, "linkedId": null },
+        { "name": "PIN", "value": "0000", "type": 1, "linkedId": null },
+        { "name": "Newsletter", "value": "false", "type": 2, "linkedId": null },
+        { "name": "Same as user", "value": null, "type": 3, "linkedId": 100 },
+        { "name": "Empty", "value": null, "type": 0, "linkedId": null }
+      ],
+      "login": {
+        "uris": [
+          { "match": null, "uri": "https://example.com/login" },
+          { "match": 1, "uri": "androidapp://com.example.app" }
+        ],
+        "username": "ada@example.com",
+        "password": "fake \"1\" \ud83c\udf89",
+        "totp": "JBSWY3DPEHPK3PXP",
+        "httpAuthenticationEnabled": false,
+        "fido2Credentials": [
+          { "credentialId": "fake", "keyType": "public-key", "keyValue": "fake-key", "rpId": "example.com", "userName": "ada", "creationDate": "2024-01-01T00:00:00.000Z" }
+        ]
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2023-01-01T00:00:00.000Z",
+      "creationDate": "2023-01-01T00:00:00.000Z",
+      "id": "bbbbbbbb-0000-0000-0000-000000000002",
+      "organizationId": null,
+      "folderId": "aaaaaaaa-0000-0000-0000-000000000002",
+      "type": 2,
+      "reprompt": 0,
+      "name": "Door",
+      "notes": "Code 0000",
+      "favorite": false,
+      "secureNote": { "type": 0 },
+      "collectionIds": null
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000003",
+      "organizationId": null,
+      "folderId": null,
+      "type": 3,
+      "reprompt": 0,
+      "name": "Bank card",
+      "notes": null,
+      "favorite": false,
+      "card": { "cardholderName": "Ada Example", "brand": "Visa", "number": "4111 1111-1111 1111", "expMonth": "4", "expYear": "2029", "code": "123" },
+      "collectionIds": null
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000004",
+      "folderId": null,
+      "type": 3,
+      "name": "Club card",
+      "notes": "Ask at the desk",
+      "favorite": false,
+      "card": { "cardholderName": null, "brand": null, "number": "CLUB-42", "expMonth": "13", "expYear": "2029", "code": "12345" }
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000005",
+      "folderId": null,
+      "type": 4,
+      "name": "Me",
+      "notes": null,
+      "favorite": false,
+      "fields": [{ "name": "Shoe size", "value": "38", "type": 0, "linkedId": null }],
+      "identity": {
+        "title": "Ms", "firstName": "Ada", "middleName": null, "lastName": "Example",
+        "address1": "1 Example Street", "address2": null, "address3": null, "city": "Vienna", "state": null, "postalCode": "1010", "country": "AT",
+        "company": null, "email": "ada@example.com", "phone": null, "ssn": "000-00-0000", "username": "ada", "passportNumber": "X0000000", "licenseNumber": null
+      }
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000006",
+      "type": 5,
+      "name": "Server",
+      "sshKey": { "privateKey": "-----BEGIN FAKE KEY-----\nAAAA\n-----END FAKE KEY-----", "publicKey": "ssh-ed25519 FAKE", "keyFingerprint": "SHA256:fake" }
+    },
+    {
+      "id": "bbbbbbbb-0000-0000-0000-000000000007",
+      "type": 6,
+      "name": "Bank",
+      "bankAccount": { "bankName": "Example Bank", "nameOnAccount": "Ada Example", "accountNumber": "000123", "pin": "0000", "iban": "AT000000000000000000" }
+    }
+  ]
+}

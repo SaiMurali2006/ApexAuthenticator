@@ -16,11 +16,7 @@ public sealed record ImportedFile(string Source, IReadOnlyList<Entry> Entries, i
 
     internal static void Wipe(Entry entry)
     {
-        CryptographicOperations.ZeroMemory(entry.Notes);
-        CryptographicOperations.ZeroMemory(entry.Password);
-        CryptographicOperations.ZeroMemory(entry.CardNumber);
-        CryptographicOperations.ZeroMemory(entry.SecurityCode);
-        foreach (var old in entry.OldPasswords) CryptographicOperations.ZeroMemory(old.Password);
+        foreach (var secret in new EntryItems().SecretsOf(entry)) CryptographicOperations.ZeroMemory(secret);
     }
 }
 
