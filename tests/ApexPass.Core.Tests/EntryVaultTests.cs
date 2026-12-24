@@ -279,6 +279,24 @@ public sealed class EntryVaultTests : IDisposable
     }
 
     [Fact]
+    public void A_favourite_changes_nothing_else()
+    {
+        var vault = NewVault(Card(), Login());
+        var (memory, live) = (Describe(vault.Items), vault.Items[0]);
+
+        vault.SetFavourite(live.Id, true);
+        Assert.True(live.Favourite);
+        Assert.Equal(Describe(vault.Items), SavedEntries());
+
+        vault.SetFavourite(live.Id, false);
+        Assert.Equal(memory, Describe(vault.Items));
+        Assert.Throws<KeyNotFoundException>(() => vault.SetFavourite(Guid.NewGuid(), true));
+
+        vault.Lock();
+        Assert.Throws<VaultLockedException>(() => vault.SetFavourite(live.Id, true));
+    }
+
+    [Fact]
     public void One_unusable_entry_leaves_no_copies_of_the_others()
     {
         var items = new CopyRecorder();
