@@ -2,6 +2,17 @@
 
 Work from top to bottom. Read [CLAUDE.md](CLAUDE.md) first. Remove an item when it is done and checked in the running app.
 
+## Next: a more modern look
+
+The owner finds the look a bit outdated, most of all the light theme, where some colours don't go well together. Do this once the shared list and the dialogs of ApexPass are in, and only in the shared modules, so that ApexAuth and ApexPass both get it.
+
+- [ ] **Light theme first.** The window is a mid grey (`#DADADA`) with see-through white cards on it, which looks dull. Text needs a contrast of 4.5:1 on that grey, so the accent, red, amber and green all had to become dark and muddy. A lighter background with clearer cards lets them be fresher.
+- [ ] **Colours that go together:** the accent, its soft background, the 12 letter tiles, and red, amber and green, checked side by side with every accent on offer.
+- [ ] **Dark theme:** the same check. Change only what looks old.
+- [ ] **Shapes and spacing:** cards, search field, buttons, dialogs, Settings and the lock screen. Keep the springs and the calm feeling.
+- [ ] Show the owner before and after pictures of both apps in light and dark, and get a yes before it is final.
+- [ ] Keep text at 4.5:1 or better, then update `docs/design.md` and its changelog.
+
 ## 1. Check by hand
 
 None of this has been tested on a real device:
