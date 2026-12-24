@@ -96,7 +96,7 @@ public sealed partial class ItemList : UserControl
     private bool Sortable => CanReorder && !FilterActive && SearchBox.Text.Length == 0;
 
     // New order and content. `create` runs whenever a card is needed, now or later, and returns a complete one.
-    // Entries that were there keep their card and place. The first ones appear one after the other, and one that is added later scrolls into view.
+    // Entries that were there keep their card and place. The first ones appear one after the other, and what is added later scrolls into view.
     public void Show(IReadOnlyList<Guid> ids, Func<Guid, ItemCard> create)
     {
         _create = create;
@@ -111,6 +111,7 @@ public sealed partial class ItemList : UserControl
 
         var first = _slots.Count == 0;
         var known = _slots.ToDictionary(slot => slot.Id);
+        var added = false;
         for (var i = 0; i < ids.Count; i++)
         {
             if (i < _slots.Count && _slots[i].Id == ids[i]) continue;
@@ -125,7 +126,8 @@ public sealed partial class ItemList : UserControl
                 slot = new Slot(ids[i]) { Entrance = first ? TimeSpan.FromMilliseconds(Motion.StaggerMs * Math.Min(i, Motion.StaggeredItems)) : TimeSpan.Zero };
                 slot.Rest(_cardHeight);
                 CardPanel.Children.Insert(i, slot.Frame);
-                if (!first) _incoming = _current = slot;
+                if (!first && !added) _incoming = _current = slot;
+                added = true;
             }
             _slots.Insert(i, slot);
         }
@@ -137,9 +139,11 @@ public sealed partial class ItemList : UserControl
     public void Renew(Guid id)
     {
         if (_slots.Find(slot => slot.Id == id) is not { Card: not null } slot) return;
+        var hadFocus = SlotOf(FocusManager.GetFocusedElement(XamlRoot) as DependencyObject) == slot;
         slot.Entrance = TimeSpan.Zero;
         _incoming = _current = slot;
         Fill(slot);
+        if (hadFocus && slot.Card is { } card) card.Loaded += (_, _) => card.FocusSurface();
     }
 
     // Asks Matches again for every entry.

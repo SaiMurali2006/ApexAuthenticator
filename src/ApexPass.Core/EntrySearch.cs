@@ -3,7 +3,7 @@ using System.Globalization;
 namespace ApexPass.Core;
 
 // What the row under the search box selects. The default shows everything.
-public sealed record EntryFilter(EntryKind? Kind = null, bool Favourites = false, string? Folder = null);
+public sealed record EntryFilter(EntryKind? Kind = null, string? Folder = null);
 
 public static class EntrySearch
 {
@@ -11,7 +11,6 @@ public static class EntrySearch
     public static bool Matches(Entry entry, string search, EntryFilter filter)
     {
         if (filter.Kind is { } kind && entry.Kind != kind) return false;
-        if (filter.Favourites && !entry.Favourite) return false;
         if (filter.Folder is { } folder && !IgnoringCase.Equals(entry.Folder, folder)) return false;
 
         string[] texts = [entry.Title, entry.User, entry.Folder, entry.Holder, .. entry.Websites];

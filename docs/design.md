@@ -167,7 +167,7 @@ Corners, from small to large: 5 for a check box, 8 for buttons and fields, 10 fo
 | `ApexCardSurface` | 12 | – | – | – | – | The invisible button that covers a card of the list |
 | `ApexLetterTile` | 10 | 36 | – | – | – | A 36 px square in front of a list item |
 | `ApexSegmentFrame` | 10 | – | 2 | – | – | The frame around joined choices, a 1 px line in `CardStroke` |
-| `ApexSegment` | 8 | – | – | – | – | One of the joined choices, SemiBold |
+| `ApexSegment` | 8 | – | 10,7 | – | – | One of the joined choices, SemiBold |
 | `ApexDialog` | 16 | – | – | – | – | `Overlay` with a 1 px line in `CardStroke` |
 
 Sizes that the system's own controls read on Windows, from `Tokens.xaml`:
@@ -188,7 +188,7 @@ Sizes that the system's own controls read on Windows, from `Tokens.xaml`:
 Smaller parts:
 
 - **On and off** is a switch at the right end of its row, without the words "On" and "Off".
-- **Joined choices** (System, Light, Dark): `ApexSegment` in an `ApexSegmentFrame`, equal parts 2 px apart. The text is SemiBold. The chosen one is `Soft` with its text in `AccentText`.
+- **Joined choices** (System, Light, Dark): `ApexSegment` in an `ApexSegmentFrame`, equal parts 2 px apart. The text is SemiBold. The chosen one is `Soft` with its text in `AccentText`. A row that narrows a list has no frame, and its parts are as wide as their words.
 - **Colour choices:** round, 32 px, with a dot of 22 px. The chosen one has a 2 px ring in `Text`.
 - **An icon inside a field,** such as the eye, has no border of its own.
 - **Countdown ring:** 26 px, a line of 3 px with round ends, `AccentText` on `Track`. The gap opens clockwise from the top. `Danger` from 5 seconds on.
@@ -208,6 +208,10 @@ One set only: the system's own. On Windows that is Segoe Fluent Icons, 16 px (`A
 | More options | `E712` | Key | `E8D7` |
 | Fingerprint | `E928` | QR code | `ED14` |
 | Success | `EC61` | Error | `EB90` |
+| Show a secret | `E7B3` | Hide it again | `ED1A` |
+| Person, user name | `E77B` | Payment card | `E8C7` |
+| Add to favourites | `E734` | Remove from favourites | `E8D9` |
+| Favourite | `E735` | Note | `E70B` |
 
 ## Layouts
 
@@ -226,11 +230,12 @@ Centred, 32 px at the sides, 12 px between the parts: the mark (72 px, with 12 p
 ### The app's list
 
 - On top, 4 px below the title bar: a search field that fills the row, then icon buttons for Add, Settings and Lock.
-- Under the search field there can be one row to narrow the list, made of joined choices. It is hidden while the list is empty.
+- Under the search field there can be one row to narrow the list, made of joined choices. Folders, of which there can be many, are a drop-down list at its right end. The row is hidden while the list is empty.
 - Below it, the cards. A card is one big button that does the most useful thing, such as copying. Padding is 14, 13, 11, 11.
 - Inside a card: a letter tile (36 px, corners of 10, a 16 px SemiBold letter), 12 px, then the name in SemiBold with the second line below it. What the app is about, such as the code, comes under that.
 - A card without that second row is compact: 60 px high, padding 14, 12, 11, 12, with everything on one line. A card can have icon buttons of its own on the right. "More options" is then to the right of them.
-- "More options" is a 32 px icon button at the top right of the card. It shows when the mouse is over the card or the keyboard is on it. A right click opens the same menu.
+- "More options" is a 32 px icon button at the top right of the card. It shows when the mouse is over the card or the keyboard is on it, and always on a compact card. A right click opens the same menu.
+- A favourite has a 12 px star in `AccentText` (`ApexBadgeIcon`) on the top right corner of its letter tile, and comes first in the list.
 - In a menu, "Delete" comes last, after a line, in `Danger`.
 - **Nothing in the list yet:** a 72 px tile in `Soft` with corners of 16 and a 30 px icon, a title that says what to do ("Add your first account"), one sentence, the main button, and a neutral one.
 - **Nothing found:** "No matches for “bank”" and a button "Clear search", or only "No matches" if nothing was typed.

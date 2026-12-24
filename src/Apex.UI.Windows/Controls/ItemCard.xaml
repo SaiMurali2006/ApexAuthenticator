@@ -41,6 +41,8 @@
         <Border x:Name="Tile" Style="{StaticResource ApexLetterTile}">
           <TextBlock x:Name="Letter" Style="{StaticResource ApexLetterText}"/>
         </Border>
+        <FontIcon x:Name="Star" x:Load="False" Glyph="&#xE735;" Style="{StaticResource ApexBadgeIcon}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-5,0"
+                  AutomationProperties.AccessibilityView="Raw"/>
 
         <StackPanel x:Name="Texts" Grid.Column="1" VerticalAlignment="Center">
           <TextBlock x:Name="TitleText" Style="{StaticResource ApexBodyText}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>

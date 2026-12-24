@@ -1,6 +1,37 @@
 <UserControl x:Class="ApexPass.Views.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Apex.UI"
              IsTabStop="False">
-  <Grid x:Name="Root"/>
+  <UserControl.Resources>
+    <MenuFlyout x:Key="AddMenu" Placement="BottomEdgeAlignedRight">
+      <MenuFlyoutItem Text="Login" Click="OnAddLogin"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE77B;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+      <MenuFlyoutItem Text="Card" Click="OnAddCard"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8C7;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+      <MenuFlyoutItem Text="Note" Click="OnAddNote"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE70B;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+      <MenuFlyoutSeparator/>
+      <MenuFlyoutItem Text="Import passwords" Click="OnImport"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8B5;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+      <MenuFlyoutItem Text="Generate password" Click="OnGenerate"><MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8D7;"/></MenuFlyoutItem.Icon></MenuFlyoutItem>
+    </MenuFlyout>
+  </UserControl.Resources>
+  <ui:ItemList x:Name="List" ItemsName="passwords" AddName="Add item" AddMenu="{StaticResource AddMenu}" CanReorder="False">
+    <ui:ItemList.FilterRow>
+      <Grid x:Name="Filters" ColumnSpacing="8">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto" MaxWidth="144"/></Grid.ColumnDefinitions>
+        <!-- Scrolls only with very large text. -->
+        <ScrollViewer x:Name="KindScroller" HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="KindChoices" Orientation="Horizontal" Spacing="2" AutomationProperties.Name="Show"/>
+        </ScrollViewer>
+        <ComboBox x:Name="FolderBox" HorizontalAlignment="Stretch" SelectionChanged="OnFolderChosen" AutomationProperties.Name="Folder">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String"><TextBlock Text="{x:Bind}" TextTrimming="CharacterEllipsis"/></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+    </ui:ItemList.FilterRow>
+    <ui:ItemList.EmptyContent>
+      <ui:EmptyState Glyph="&#xE72E;" Title="Add your first password" Hint="You can also add cards and notes with the + button. To bring back a backup, open Settings."
+                     Text="Bring your passwords over from your browser or Bitwarden, or add them one by one."
+                     PrimaryText="Import passwords" SecondaryText="Add login" PrimaryClick="OnImport" SecondaryClick="OnAddLogin"/>
+    </ui:ItemList.EmptyContent>
+  </ui:ItemList>
 </UserControl>

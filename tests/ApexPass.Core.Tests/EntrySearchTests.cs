@@ -54,12 +54,11 @@ public sealed class EntrySearchTests : IDisposable
         Assert.Equal("One Two Three Four", Found("", new()));
         Assert.Equal("One Two", Found("", new(EntryKind.Login)));
         Assert.Equal("Three", Found("", new(EntryKind.Card)));
-        Assert.Equal("One", Found("", new(Favourites: true)));
         Assert.Equal("One Two", Found("", new(Folder: "WORK")));
         Assert.Equal("Three", Found("", new(Folder: "")));
         Assert.Equal("Four", Found("", new(EntryKind.Note, Folder: "Home")));
         Assert.Equal("Two", Found("tw", new(EntryKind.Login, Folder: "Work")));
-        Assert.Equal("", Found("two", new(Favourites: true)));
+        Assert.Equal("", Found("two", new(EntryKind.Note)));
     }
 
     [Fact]

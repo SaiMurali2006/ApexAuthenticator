@@ -46,7 +46,7 @@ public sealed class SecretText : Grid
     // Without a name of its own, a text block hands its text to every program that reads what is on screen.
     private TextBlock Line(string text, string state)
     {
-        var line = new TextBlock { Text = text, Style = (Style)Application.Current.Resources["ApexCodeText"], TextWrapping = TextWrapping.Wrap };
+        var line = new TextBlock { Text = text, Style = (Style)Application.Current.Resources["ApexSecretText"] };
         AutomationProperties.SetName(line, $"{_label}, {state}");
         return line;
     }

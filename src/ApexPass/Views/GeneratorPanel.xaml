@@ -23,20 +23,22 @@
     <Border Style="{StaticResource ApexCard}" Padding="16,8,8,8" MinHeight="96">
       <Grid ColumnSpacing="4">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBlock x:Name="ResultText" Style="{StaticResource ApexCodeText}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.Name="New password"/>
+        <TextBlock x:Name="ResultText" Style="{StaticResource ApexSecretText}" VerticalAlignment="Center" AutomationProperties.Name="New password"/>
         <Button x:Name="NewButton" Grid.Column="1" Style="{StaticResource ApexIconButton}" VerticalAlignment="Center" Click="OnNew"
                 AutomationProperties.Name="New one" ToolTipService.ToolTip="New one">
-          <FontIcon x:Name="NewIcon" Glyph="&#xE72C;" FontSize="{Binding FontSize, ElementName=NewButton}"/>
+          <FontIcon x:Name="NewIcon" Glyph="&#xE72C;" Style="{StaticResource ApexIcon}"/>
         </Button>
       </Grid>
     </Border>
     <shell:StrengthMeter x:Name="Meter"/>
     <Button x:Name="UseButton" Content="Use this password" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnUse"/>
-    <Grid ColumnSpacing="8">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <RadioButton x:Name="CharactersChoice" Content="Characters" GroupName="Kind" MinWidth="0" IsChecked="True"/>
-      <RadioButton x:Name="WordsChoice" Grid.Column="1" Content="Words" GroupName="Kind" MinWidth="0"/>
-    </Grid>
+    <Border Style="{StaticResource ApexSegmentFrame}">
+      <Grid ColumnSpacing="2" AutomationProperties.Name="Kind of password">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <RadioButton x:Name="CharactersChoice" Content="Characters" GroupName="Kind" IsChecked="True" Style="{StaticResource ApexSegment}"/>
+        <RadioButton x:Name="WordsChoice" Grid.Column="1" Content="Words" GroupName="Kind" Style="{StaticResource ApexSegment}"/>
+      </Grid>
+    </Border>
     <StackPanel x:Name="CharacterOptions" Spacing="4">
       <Grid Style="{StaticResource Row}">
         <TextBlock Text="Length" Style="{StaticResource Label}"/>

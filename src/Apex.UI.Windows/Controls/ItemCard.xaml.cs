@@ -12,7 +12,7 @@ using Windows.Foundation;
 namespace Apex.UI;
 
 // One entry of a list: letter tile, two lines of text, an optional second row and something on the right.
-// Click or Enter invokes it; a right click and the "More options" button open its menu.
+// Click or Enter invokes it; a right click and the "More options" button open its menu. A compact card has room to always show that button.
 public sealed partial class ItemCard : UserControl
 {
     private const double SidePadding = 11, MenuSize = 32, MenuMargin = 9, ButtonGap = 4;
@@ -65,6 +65,19 @@ public sealed partial class ItemCard : UserControl
             ApplyName();
         }
     } = "";
+
+    // A star on the letter tile.
+    public bool Favourite
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value && Star is null) FindName(nameof(Star));
+            if (Star is not null) Star.Visibility = ViewHelpers.Visible(value);
+            ApplyName();
+        }
+    }
 
     // The second row. Without one the card is compact.
     public UIElement? Detail
@@ -188,10 +201,11 @@ public sealed partial class ItemCard : UserControl
         // The title only has to stop before the menu button, however much is below it.
         Grid.SetColumnSpan(Texts, tall ? 2 : 1);
         Texts.Margin = new Thickness(0, 0, tall ? RingSize + Layout.ColumnSpacing : 0, 0);
+        UpdateStates();
     }
 
     private void ApplyName() =>
-        AutomationProperties.SetName(Surface, string.Join(", ", new[] { TitleText.Text, SubtitleText.Text, Announcement }.Where(part => part.Length > 0)));
+        AutomationProperties.SetName(Surface, string.Join(", ", new[] { TitleText.Text, SubtitleText.Text, Favourite ? "favourite" : "", Announcement }.Where(part => part.Length > 0)));
 
     private void PaintTile()
     {
@@ -244,7 +258,7 @@ public sealed partial class ItemCard : UserControl
     private void UpdateStates()
     {
         VisualStateManager.GoToState(this, _hovered || _menuOpen ? "Hover" : "Rest", true);
-        VisualStateManager.GoToState(this, _hovered || _menuOpen || _focused?.FocusState == FocusState.Keyboard ? "MoreShown" : "MoreHidden", true);
+        VisualStateManager.GoToState(this, _hovered || _menuOpen || _focused?.FocusState == FocusState.Keyboard || Detail is null ? "MoreShown" : "MoreHidden", true);
     }
 
     private void OnClick(object sender, RoutedEventArgs e) => Invoke();

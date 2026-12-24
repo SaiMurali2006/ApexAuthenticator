@@ -94,6 +94,12 @@
     <Setter Property="FontSize" Value="16"/>
   </Style>
 
+  <!-- A small sign on the corner of a letter tile. -->
+  <Style x:Key="ApexBadgeIcon" TargetType="FontIcon">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{ThemeResource ApexAccentTextBrush}"/>
+  </Style>
+
   <Style x:Key="ApexLetterTile" TargetType="Border">
     <Setter Property="Width" Value="36"/>
     <Setter Property="Height" Value="36"/>
@@ -179,10 +185,11 @@
     <Setter Property="Foreground" Value="{ThemeResource ApexTextBrush}"/>
     <Setter Property="UseSystemFocusVisuals" Value="True"/>
     <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="10,7"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="RadioButton">
-          <Grid x:Name="Back" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" Padding="4,7">
+          <Grid x:Name="Back" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
             <VisualStateManager.VisualStateGroups>
               <VisualStateGroup x:Name="CommonStates">
                 <VisualState x:Name="Normal"/>
@@ -201,8 +208,8 @@
                 <VisualState x:Name="Indeterminate"/>
               </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
-            <Border x:Name="Hover" Background="{ThemeResource ApexCardHoverBrush}" CornerRadius="{TemplateBinding CornerRadius}" Margin="-4,-7" Opacity="0"/>
-            <ContentPresenter x:Name="Text" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
+            <Border x:Name="Hover" Background="{ThemeResource ApexCardHoverBrush}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0"/>
+            <ContentPresenter x:Name="Text" Margin="{TemplateBinding Padding}" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Grid>
         </ControlTemplate>
