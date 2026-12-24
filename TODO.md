@@ -13,6 +13,15 @@ The owner finds the look a bit outdated, most of all the light theme, where some
 - [ ] Show the owner before and after pictures of both apps in light and dark, and get a yes before it is final.
 - [ ] Keep text at 4.5:1 or better, then update `docs/design.md` and its changelog.
 
+## Next: new logos for ApexAuth and ApexPass
+
+The owner wants a logo for each app that looks modern and secure. Today they are a plain bold "A" and "P" on a rounded square, and ApexPass still has ApexAuth's `.exe` icon. Do this together with the new look, so the colours fit.
+
+- [ ] Draw three or four ideas for the pair and show them side by side at 16, 32 and 256 px, in light and dark. The owner picks one.
+- [ ] The two must look like one family, and each must say what its app is for: codes for ApexAuth, passwords for ApexPass. Ideas to try: a shield, a keyhole, a key or a lock worked into the letter, or a peak for "Apex".
+- [ ] Keep it simple enough to be recognised in the tray at 16 px. It must also work in every accent colour, because the tray icon follows the accent.
+- [ ] Put the chosen ones everywhere: the shape in `ApexAuthApp.cs` and `ApexPassApp.cs`, both `Assets/AppIcon.ico`, `docs/images/logo.svg`, the pictures in the README, and "App marks" in `docs/design.md`.
+
 ## 1. Check by hand
 
 None of this has been tested on a real device:
@@ -41,7 +50,6 @@ Ask the owner before starting any of these.
 - **Less memory with many accounts:** each card costs 0.5 to 0.8 MB, so 40 accounts need about 27 MB. Making cards only when they scroll into view would save most of it, but screen readers must still be able to walk through the whole list.
 - **Much less memory in the tray:** close the window's process after a lock and keep a tiny one with the tray icon. Opening the app would then take as long as starting it, about half a second. Not tried yet.
 - **Edit a setup key:** today you have to delete the account and add it again.
-- **Matching logo:** the `.exe` icon has a dark A, the app and README have a white one.
 - **Licence:** the repo is public but has none.
 - **More hardening:** replace the data key when Windows Hello is turned off or the recovery phrase is replaced or removed, warn when an older copy of the vault was put back, and clear a pasted setup link from the clipboard.
 
