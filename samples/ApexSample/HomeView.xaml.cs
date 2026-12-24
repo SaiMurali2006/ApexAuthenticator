@@ -1,91 +1,102 @@
 using System.Text;
-using Apex.Design;
 using Apex.Shell;
 using Apex.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace ApexSample;
 
 public sealed partial class HomeView : UserControl, IHomeView
 {
     private readonly SampleHost _host;
+    private Dictionary<Guid, Note> _notes = [];
+    private StyleGuide? _guide;
 
     public HomeView(SampleHost host)
     {
         InitializeComponent();
         _host = host;
-        Mark.Mark = host.Mark;
-        Loaded += (_, _) =>
-        {
-            PaintAvatar();
-            TitleBox.Focus(FocusState.Programmatic);
-        };
-        ActualThemeChanged += (_, _) => PaintAvatar();
+        List.Matches = (id, search) => (WithText.IsChecked != true || _notes[id].Text.Length > 0) && _notes[id].Title.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase);
+        List.SettingsRequested += host.ShowSettings;
+        List.LockRequested += host.LockVault;
+        Loaded += (_, _) => List.FocusStart();
     }
 
     public void SetActive(bool visible)
     {
-        // The vault may have locked: nothing it held may stay in the view.
-        Notes.Children.Clear();
-        if (!visible) return;
-        Ring.Run(TimeSpan.FromSeconds(30), 0.7);
-        ShowNotes();
+        if (visible) ShowNotes();
     }
 
-    public bool GoBack() => false;
-
-    private void ShowNotes()
+    public bool GoBack()
     {
-        Notes.Children.Clear();
-        foreach (var note in _host.Vault.Items)
-        {
-            var delete = new Button { Content = "Delete", Style = Shared("ApexDangerButton") };
-            delete.Click += (_, _) => _host.Run(async () =>
-            {
-                if (!await _host.ConfirmAsync("Delete this note?", $"{note.Title} will be gone for good.", "Delete", true)) return;
-                if (await _host.TrySaveAsync(vault => vault.Remove(note.Id))) ShowNotes();
-            });
-            var card = new Border
-            {
-                Style = Shared("ApexCard"),
-                Child = new StackPanel
-                {
-                    Spacing = 8,
-                    Children =
-                    {
-                        new TextBlock { Text = note.Title, Style = Shared("ApexHeadingText"), TextWrapping = TextWrapping.Wrap },
-                        new TextBlock { Text = Encoding.UTF8.GetString(note.Text), Style = Shared("ApexBodyText"), TextWrapping = TextWrapping.Wrap },
-                        delete
-                    }
-                }
-            };
-            Notes.Children.Add(card);
-            Springs.Enter(card, delay: TimeSpan.FromMilliseconds(35 * Notes.Children.Count));
-        }
+        if (_guide is null) return List.ClearSearch();
+        Root.Children.Remove(_guide);
+        _guide = null;
+        List.Visibility = Visibility.Visible;
+        List.FocusStart();
+        return true;
     }
 
-    private void OnAdd(object sender, RoutedEventArgs e) => _host.Run(async () =>
+    public void ShowGuide()
     {
-        if (string.IsNullOrWhiteSpace(TitleBox.Text)) { _host.Toast("Give the note a title first.", ToastKind.Error); return; }
-        var note = new Note { Title = TitleBox.Text.Trim(), Text = Encoding.UTF8.GetBytes(TextBox.Text) };
-        if (!await _host.TrySaveAsync(vault => vault.AddRange([note]))) return;
-        TitleBox.Text = TextBox.Text = "";
-        ShowNotes();
+        if (_guide is not null) return;
+        _guide = new StyleGuide(_host, () => GoBack());
+        List.Visibility = Visibility.Collapsed;
+        Root.Children.Add(_guide);
+        Springs.Enter(_guide);
+    }
+
+    private void ShowNotes(Guid? edited = null)
+    {
+        _notes = _host.Vault.Items.ToDictionary(note => note.Id);
+        List.Show([.. _host.Vault.Items.Select(note => note.Id)], CreateCard);
+        if (edited is { } id) List.Renew(id);
+    }
+
+    private ItemCard CreateCard(Guid id)
+    {
+        var note = _notes[id];
+        var card = new ItemCard(id);
+        card.SetText(note.Title, Encoding.UTF8.GetString(note.Text));
+        card.Invoked += _ => Edit(note);
+        card.MenuItems = () =>
+        [
+            new("Edit", "\uE70F", () => Edit(note)),
+            new("Delete", "\uE74D", () => Delete(note), Destructive: true, StartsGroup: true),
+        ];
+        return card;
+    }
+
+    private void OnAdd() => _host.Run(async () =>
+    {
+        var note = new Note();
+        if (await _host.ShowDialogAsync(new NoteDialog(note)) == ContentDialogResult.Primary && await _host.TrySaveAsync(vault => vault.AddRange([note]))) ShowNotes();
     });
 
-    private void OnSettings(object sender, RoutedEventArgs e) => _host.ShowSettings();
-    private void OnLock(object sender, RoutedEventArgs e) => _host.LockVault();
-    private void OnInfo(object sender, RoutedEventArgs e) => _host.Toast("ToastKind.Info");
-    private void OnSuccess(object sender, RoutedEventArgs e) => _host.Toast("ToastKind.Success", ToastKind.Success);
-    private void OnError(object sender, RoutedEventArgs e) => _host.Toast("ToastKind.Error", ToastKind.Error);
+    private void OnAdd(object sender, RoutedEventArgs e) => OnAdd();
 
-    private void PaintAvatar()
+    private void Edit(Note note) => _host.Run(async () =>
     {
-        var (fill, text) = AvatarColors.For("Apex", ActualTheme != ElementTheme.Light);
-        (Avatar.Background, Letter.Foreground) = (new SolidColorBrush(fill.ToColor()), new SolidColorBrush(text.ToColor()));
+        var changed = new Note { Id = note.Id, Title = note.Title, Text = note.Text };
+        if (await _host.ShowDialogAsync(new NoteDialog(changed)) == ContentDialogResult.Primary && await _host.TrySaveAsync(vault => vault.Update(changed))) ShowNotes(note.Id);
+    });
+
+    private void Delete(Note note) => _host.Run(async () =>
+    {
+        if (!await _host.ConfirmAsync("Delete this note?", $"{note.Title} will be gone for good.", "Delete", true)) return;
+        if (await _host.TrySaveAsync(vault => vault.Remove(note.Id))) ShowNotes();
+    });
+
+    private void OnMoved(Guid id, int index) => _host.Run(async () =>
+    {
+        if (!await _host.TrySaveAsync(vault => vault.Move(id, index))) ShowNotes();
+    });
+
+    private void OnFilter(object sender, RoutedEventArgs e)
+    {
+        List.FilterActive = WithText.IsChecked == true;
+        List.Refilter();
     }
 
-    private static Style Shared(string key) => (Style)Application.Current.Resources[key];
+    private void OnGuide(object sender, RoutedEventArgs e) => ShowGuide();
 }

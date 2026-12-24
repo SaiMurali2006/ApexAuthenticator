@@ -15,7 +15,14 @@ public sealed class SampleHost() : AppShell<Note>(Identity, new DotMark(), new V
     protected override IHomeView CreateHome() => new HomeView(this);
 
     protected override IReadOnlyList<SettingsCard> SettingsCards =>
-        [new("Your own card", "An app can add cards like this one to Settings.", "Say hello", () => { Toast("Hello from the sample.", ToastKind.Success); return Task.CompletedTask; })];
+        [new("Style guide", "Every style and control on one page. An app can add cards like this one to Settings.", "Open", ShowGuideAsync, NeedsItems: false)];
+
+    private Task ShowGuideAsync()
+    {
+        ShowHome();
+        (Window.View as HomeView)?.ShowGuide();
+        return Task.CompletedTask;
+    }
 
     private sealed class DotMark : AppMark
     {
