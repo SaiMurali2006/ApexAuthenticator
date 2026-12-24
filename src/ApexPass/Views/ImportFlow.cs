@@ -53,8 +53,9 @@ internal sealed class ImportFlow(AppHost host, Action imported)
         if (file.Unreadable > 0)
             message += file.Unreadable == 1 ? "\n\n1 row can't be read. It will be left out." : $"\n\n{file.Unreadable} rows can't be read. They will be left out.";
         if (file.CodesLeftOut > 0)
-            message += (file.CodesLeftOut == 1 ? "\n\n1 item also has a 2-step code. It stays out." : $"\n\n{file.CodesLeftOut} items also have a 2-step code. The codes stay out.")
-                     + " Add them to ApexAuth, so that your passwords and codes aren't in one place.";
+            message += file.CodesLeftOut == 1
+                ? "\n\n1 item also has a 2-step code, which stays out. Keep it in ApexAuth, apart from the password."
+                : $"\n\n{file.CodesLeftOut} items also have 2-step codes, which stay out. Keep them in ApexAuth, apart from the passwords.";
         return host.ConfirmAsync(count == 1 ? "Import 1 item?" : $"Import {count} items?", message, "Import", false);
     }
 }

@@ -8,8 +8,14 @@ The Windows app: the list of logins, cards and notes, and the dialogs around it.
 
 | File | What it does |
 | --- | --- |
-| `AppHost.cs` | Plugs the views below into the shell |
+| `AppHost.cs` | Plugs the views below into the shell, adds cards to Settings, and copies secrets |
 | `Views/HomeView.xaml.cs` | The list, search and filters |
+| `Views/EntryDetailsDialog.xaml.cs` | One entry, to read and to copy |
+| `Views/EntryDialog.xaml.cs` | Adds or edits a login, card or note |
+| `Views/GeneratorPanel.xaml.cs` | Makes passwords, in the editor and in `GeneratorDialog` |
+| `Views/HealthDialog.xaml.cs` | The check-up: weak, reused and old passwords |
+| `Views/ImportFlow.cs` | Reads a file from a browser or Bitwarden, asks, and adds it |
+| `Controls/` | The dots of a hidden secret, the eye and the copy button beside it, and boxes that copy past the clipboard history |
 
 ## What it builds on
 
@@ -24,10 +30,17 @@ The Windows app: the list of logins, cards and notes, and the dialogs around it.
 | ApexPass.Core | Identity, the vault of entries, and every rule |
 | WinUI | Screens |
 
+## What it promises
+
+- A hidden secret is not on screen in any form, and a secret is never in an automation name, shown or hidden.
+- Every copy goes through `AppHost.TryCopy`, so it skips the clipboard history and is gone after 30 seconds.
+- Dialogs empty their boxes when they close, and wipe the secrets that didn't go into the vault.
+
 ## What it may touch
 
 | What | For |
 | --- | --- |
+| Files | Reads the file that the user picks to import. It never changes or deletes it. |
 | Direct calls into Windows | One call that Microsoft's SDK adds to every app, to load WinUI |
 | Environment variables | Two that the same SDK code sets for its own process |
 

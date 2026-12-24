@@ -1,6 +1,6 @@
-using Apex.Design;
 using Apex.UI;
 using Apex.Vault;
+using ApexPass.Controls;
 using ApexPass.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -10,9 +10,6 @@ namespace ApexPass.Views;
 // Makes passwords and shows how strong they are. The button that uses one is there only when someone listens to Used.
 public sealed partial class GeneratorPanel : UserControl
 {
-    // Keeps the line breaks out of random characters: they would come after every symbol and leave short lines.
-    private const char WordJoiner = '\u2060';
-    private static readonly Spring Spin = new(0.7, 75);
     private static readonly (string Name, string Text)[] Separators = [("Hyphen", "-"), ("Dot", "."), ("Underscore", "_"), ("Space", " ")];
 
     public GeneratorPanel()
@@ -32,11 +29,7 @@ public sealed partial class GeneratorPanel : UserControl
         SeparatorBox.SelectionChanged += (_, _) => Renew();
         WordsChoice.Checked += (_, _) => Renew();
         CharactersChoice.Checked += (_, _) => Renew();
-        Loaded += (_, _) =>
-        {
-            UseButton.Visibility = ViewHelpers.Visible(Used is not null);
-            UseColumn.Width = Used is null ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
-        };
+        Loaded += (_, _) => UseButton.Visibility = ViewHelpers.Visible(Used is not null);
         Renew();
     }
 
@@ -62,7 +55,7 @@ public sealed partial class GeneratorPanel : UserControl
     {
         var options = Options;
         Result = PasswordGenerator.Create(options);
-        ResultText.Text = options.Words ? Result : string.Join(WordJoiner, Result.AsEnumerable());
+        ResultText.Text = options.Words ? Result : PrivateText.FillLines(Result);
         Meter.Update(Judge(PasswordGenerator.Bits(options)));
         LengthText.Text = $"{options.Length}";
         WordCountText.Text = $"{options.WordCount}";
@@ -82,13 +75,8 @@ public sealed partial class GeneratorPanel : UserControl
     private void OnNew(object sender, RoutedEventArgs e)
     {
         Renew();
+        Springs.Pulse(NewIcon);
         Springs.Pulse(ResultText);
-        if (!Springs.Enabled) return;
-        var icon = Springs.VisualOf(NewIcon);
-        var spin = icon.Compositor.CreateSpringScalarAnimation();
-        (spin.InitialValue, spin.FinalValue) = (-360, 0);
-        (spin.DampingRatio, spin.Period) = ((float)Spin.Damping, TimeSpan.FromMilliseconds(Spin.PeriodMs));
-        icon.StartAnimation("RotationAngleInDegrees", spin);
     }
 
     private void OnUse(object sender, RoutedEventArgs e) => Used?.Invoke(Result);

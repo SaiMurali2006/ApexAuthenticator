@@ -11,9 +11,6 @@ namespace ApexPass.Views;
 // Everything in one entry, to read and to copy. Secrets become text only when the user shows or copies them.
 public sealed partial class EntryDetailsDialog : ContentDialog
 {
-    // Always the same number, so it doesn't tell how long the secret is.
-    private const string Hidden = "••••••••••";
-
     private readonly AppHost _host;
 
     public EntryDetailsDialog(AppHost host, Entry entry)
@@ -75,18 +72,10 @@ public sealed partial class EntryDetailsDialog : ContentDialog
     private void AddSecret(Panel panel, string label, string subject, byte[] secret, bool groups = false)
     {
         if (secret.Length == 0) return;
-        var text = new TextBlock { Text = Hidden, Style = (Style)Resources["Secret"] };
+        var text = new SecretText(label, () => groups ? string.Join(' ', TextOf(secret).Chunk(4).Select(group => new string(group))) : PrivateText.FillLines(TextOf(secret)));
         var reveal = new RevealButton { Subject = subject };
-        reveal.Toggled += () =>
-        {
-            text.Text = !reveal.IsRevealed ? Hidden : groups ? string.Join(' ', TextOf(secret).Chunk(4).Select(group => new string(group))) : TextOf(secret);
-            Describe();
-        };
-        Describe();
+        reveal.Toggled += text.Show;
         AddRow(panel, label, text, reveal, new CopyButton(subject, () => _host.TryCopy(TextOf(secret))));
-
-        // Without a name of its own, a text block hands its text to every program that reads the screen's structure.
-        void Describe() => AutomationProperties.SetName(text, $"{label}, {(reveal.IsRevealed ? "shown" : "hidden")}");
     }
 
     private static void AddRow(Panel panel, string label, UIElement value, params Button[] buttons)

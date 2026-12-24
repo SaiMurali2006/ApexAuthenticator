@@ -7,19 +7,20 @@ namespace ApexPass.Controls;
 // The eye beside a hidden value.
 public sealed class RevealButton : Button
 {
-    private readonly FontIcon _eye = new() { FontSize = 16 };
+    private readonly FontIcon _eye = new();
     private string _subject = "";
     private bool _isRevealed;
 
     public RevealButton()
     {
         Style = (Style)Application.Current.Resources["ApexIconButton"];
+        _eye.FontSize = FontSize;
         Content = _eye;
         Click += (_, _) => IsRevealed = !IsRevealed;
         Show();
     }
 
-    public event Action? Toggled;
+    public event Action<bool>? Toggled;
 
     // What it shows, for its label: "password".
     public string Subject
@@ -40,7 +41,7 @@ public sealed class RevealButton : Button
             if (value == _isRevealed) return;
             _isRevealed = value;
             Show();
-            Toggled?.Invoke();
+            Toggled?.Invoke(value);
         }
     }
 

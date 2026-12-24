@@ -40,7 +40,7 @@ public sealed partial class EntryDialog : ContentDialog
         }
 
         foreach (var box in new[] { NotesBox, CardNumberBox, SecurityCodeBox }) box.KeepPrivate(host);
-        PasswordReveal.Toggled += () => PasswordInput.PasswordRevealMode = PasswordReveal.IsRevealed ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
+        PasswordReveal.Toggled += revealed => PasswordInput.PasswordRevealMode = revealed ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
         Generator.Used += UseGenerated;
         if (existing is not null) Fill(EntryForm.Edit(existing));
     }
@@ -171,14 +171,22 @@ public sealed partial class EntryDialog : ContentDialog
         }
     }
 
-    // Null when it worked, otherwise what to tell the user. The toast with the cause may be hidden behind this dialog.
+    // Null when it worked, otherwise what to tell the user. Caught in here, because the toast for a failed save would be hidden behind this dialog.
     private async Task<string?> SaveAsync(Entry entry)
     {
-        const string failed = "This wasn't saved. Check that the disk isn't full, then try again.";
-        if (_existing is not null) return await _host.TrySaveAsync(vault => vault.Update(entry)) ? null : failed;
-
-        var result = default(ImportResult);
-        if (!await _host.TrySaveAsync(vault => result = vault.AddRange([entry]))) return failed;
-        return result.Added > 0 ? null : $"This {KindName} is already in your list.";
+        string? error = null;
+        var ran = await _host.TrySaveAsync(vault =>
+        {
+            try
+            {
+                if (_existing is not null) vault.Update(entry);
+                else if (vault.AddRange([entry]).Added == 0) error = $"This {KindName} is already in your list.";
+            }
+            catch (Exception ex) when (ex is not VaultLockedException)
+            {
+                error = UserText.NotSaved(ex);
+            }
+        });
+        return ran ? error : UserText.Describe(new VaultLockedException());
     }
 }

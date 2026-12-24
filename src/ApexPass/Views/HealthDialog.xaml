@@ -9,9 +9,7 @@
       <ProgressBar IsIndeterminate="True"/>
     </StackPanel>
     <StackPanel x:Name="AllClear" Spacing="12" Visibility="Collapsed">
-      <Border Width="72" Height="72" CornerRadius="16" Background="{ThemeResource ApexAccentSoftBrush}" HorizontalAlignment="Center">
-        <FontIcon Glyph="&#xE73E;" FontSize="30" Foreground="{ThemeResource ApexAccentTextBrush}"/>
-      </Border>
+      <FontIcon Glyph="&#xEC61;" Foreground="{ThemeResource ApexSuccessBrush}" AutomationProperties.AccessibilityView="Raw"/>
       <TextBlock Text="Nothing to fix" Style="{StaticResource ApexHeadingText}" TextAlignment="Center"/>
       <TextBlock x:Name="AllClearText" Style="{StaticResource ApexBodyText}" TextAlignment="Center"/>
     </StackPanel>
