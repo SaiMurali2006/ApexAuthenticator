@@ -16,6 +16,8 @@ public sealed partial class RecoveryPhrase : IDisposable
     private const int WordMask = (1 << WordBits) - 1;
 
     internal static readonly string[] WordList = ReadWordList();
+    // All 2048 words in alphabetical order, for passphrases.
+    public static IReadOnlyList<string> AllWords { get; } = Array.AsReadOnly(WordList);
     private static readonly Dictionary<string, int>.AlternateLookup<ReadOnlySpan<char>> Positions = WordList
         .Select((word, position) => (word, position))
         .ToDictionary(x => x.word, x => x.position, StringComparer.OrdinalIgnoreCase)
