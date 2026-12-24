@@ -10,7 +10,7 @@ namespace ApexPass.Controls;
 public sealed class SecretText : Grid
 {
     // Always the same number, so it doesn't tell how long the secret is.
-    private const string Dots = "••••••••••";
+    private const string Dots = "••••••••";
 
     private readonly string _label;
     private readonly Func<string> _read;
