@@ -80,8 +80,7 @@
             <StackPanel x:Name="Swatches" Orientation="Horizontal" Spacing="8" AutomationProperties.Name="Accent colour"/>
             <TextBox x:Name="HexBox" Header="Custom colour" PlaceholderText="#7C73FF" MaxLength="7" Style="{StaticResource ApexTextBox}"
                      IsSpellCheckEnabled="False" LostFocus="OnHexLostFocus" KeyDown="OnHexKeyDown"/>
-            <TextBlock x:Name="HexError" Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexDangerBrush}" TextWrapping="Wrap"
-                       Visibility="Collapsed" Margin="0,-4,0,0" AutomationProperties.LiveSetting="Assertive"/>
+            <TextBlock x:Name="HexError" Style="{StaticResource ApexErrorText}" Margin="0,-4,0,0"/>
           </StackPanel>
         </Border>
 

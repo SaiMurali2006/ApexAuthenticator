@@ -5,6 +5,6 @@
   <StackPanel Spacing="12">
     <TextBox x:Name="TitleBox" Header="Title" Style="{StaticResource ApexTextBox}"/>
     <TextBox x:Name="TextBox" Header="Text (optional)" Style="{StaticResource ApexTextBox}"/>
-    <TextBlock x:Name="Error" Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexDangerBrush}" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
   </StackPanel>
 </ContentDialog>

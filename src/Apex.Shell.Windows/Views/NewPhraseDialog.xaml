@@ -31,7 +31,6 @@
       <TextBlock Text="Type these words from your paper." Style="{StaticResource ApexBodyText}" TextWrapping="Wrap"/>
       <StackPanel x:Name="Checks" Spacing="12"/>
     </StackPanel>
-    <TextBlock x:Name="Error" Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexDangerBrush}" TextWrapping="Wrap"
-               Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
   </StackPanel>
 </ContentDialog>

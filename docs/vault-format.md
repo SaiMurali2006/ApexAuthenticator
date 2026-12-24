@@ -70,13 +70,33 @@ Decrypted, the payload is JSON padded with spaces to a multiple of 1024 bytes, s
 }
 ```
 
-The name of the list belongs to the app: `accounts` in ApexAuth, `items` unless an app says otherwise.
+The name of the list belongs to the app: `accounts` in ApexAuth, `entries` in ApexPass, `items` unless an app says otherwise.
 
 `recoveryKey` must match the slot in the file. If it doesn't, the file counts as damaged. Without this check, someone who can change the file, but not open it, could write in their own public key and wait for the next password change to lock the new data key for them.
 
 ### An ApexAuth account
 
 `id`, `issuer`, `name`, `secret` (Base64), `type` (`totp` or `hotp`), `algorithm` (`sha1`, `sha256` or `sha512`), `digits` (6 to 8), `period` (1 to 300), `counter`, `createdUtc`.
+
+### An ApexPass entry
+
+Every field is always there, also the ones that belong to another kind. Times are UTC in ISO 8601. Secrets are UTF-8 in Base64, so the app can wipe them from memory.
+
+| Field | Content | At most |
+| --- | --- | --- |
+| `id` | A UUID | |
+| `kind` | `login`, `card` or `note` | |
+| `title`, `folder`, `user`, `holder` | Text | 1,000 characters each |
+| `favourite` | `true` or `false` | |
+| `notes` | Secret | 100,000 bytes |
+| `password` | Secret | 10,000 bytes |
+| `websites` | List of texts | 100, each 5,000 characters |
+| `oldPasswords` | List of `password` (secret) and `replacedUtc`, newest first | 100. The app keeps 5 when a password changes. |
+| `passwordChangedUtc` | When the password was last changed | |
+| `cardNumber` | Secret, digits | 19 digits |
+| `securityCode` | Secret, digits | 4 digits |
+| `expiry` | `MM/YY` or empty | |
+| `createdUtc`, `changedUtc` | Times | |
 
 ## Backups
 
@@ -97,5 +117,5 @@ A backup is a vault file with a data key of its own. It has a password slot and,
 ## Changing the format
 
 1. Add a new version number. Never change what an existing one means.
-2. Keep opening every older version, and add a stored file for the new one to `tests/ApexAuth.Core.Tests/GoldenVault.cs`.
+2. Keep opening every older version, and add a stored file for the new one to `tests/ApexAuth.Core.Tests/GoldenVault.cs` and `tests/ApexPass.Core.Tests/Fixtures`.
 3. Never regenerate a stored file. If one stops opening, real vaults have stopped opening.

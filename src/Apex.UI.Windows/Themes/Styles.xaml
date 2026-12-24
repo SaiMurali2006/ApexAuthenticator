@@ -142,6 +142,13 @@
     <Setter Property="Foreground" Value="{ThemeResource ApexMutedTextBrush}"/>
   </Style>
 
+  <!-- Hidden until ViewHelpers.SetMessage gives it a text. -->
+  <Style x:Key="ApexErrorText" TargetType="TextBlock" BasedOn="{StaticResource ApexCaptionText}">
+    <Setter Property="Foreground" Value="{ThemeResource ApexDangerBrush}"/>
+    <Setter Property="Visibility" Value="Collapsed"/>
+    <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
+  </Style>
+
   <Style x:Key="ApexCodeText" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
     <Setter Property="FontSize" Value="28"/>

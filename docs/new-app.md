@@ -1,6 +1,6 @@
 # Make a new app of the family
 
-Start from `samples/ApexSample`. It is a whole app in about 250 lines: lock screen, Settings, backups, recovery phrase, Windows Hello, tray icon and auto-lock come from the shell.
+Start from `samples/ApexSample`. It is a whole app in about 250 lines, plus a page that shows every style: lock screen, Settings, backups, recovery phrase, Windows Hello, tray icon and auto-lock come from the shell.
 
 Two real apps are made this way. Look at them when a step is unclear:
 

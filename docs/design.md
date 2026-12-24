@@ -133,7 +133,8 @@ In OKLCH, the tile has L 0.37 and C 0.08 in dark, L 0.89 and C 0.06 in light. Th
 | `ApexTitleText` | 26 | 34 | Bold | Segoe UI Variable Display, Segoe UI | `Text` | The title of a page |
 | `ApexHeadingText` | 17 | 24 | SemiBold | Segoe UI Variable Display, Segoe UI | `Text` | A section |
 | `ApexBodyText` | 14 | 20 | Normal | – | `Text` | Everything else. SemiBold for the name of an item or a setting. |
-| `ApexCaptionText` | 12 | 16 | Normal | – | `MutedText` | Second lines, explanations. In `Danger` for an error. |
+| `ApexCaptionText` | 12 | 16 | Normal | – | `MutedText` | Second lines, explanations |
+| `ApexErrorText` | 12 | 16 | Normal | – | `Danger` | What went wrong and what to do next. Hidden until there is something to say. |
 | `ApexCodeText` | 28 | 34 | SemiBold | Cascadia Mono, Consolas | `AccentText` | Codes, in two groups with a gap of 9 px |
 | `ApexSecretText` | 16 | 24 | Normal | Cascadia Mono, Consolas | `Text` | Passwords and generated results. Breaks anywhere, because they have no spaces. |
 | `ApexLetterText` | 16 | – | SemiBold | – | – | The letter on a tile |

@@ -14,7 +14,6 @@
       <TextBlock x:Name="AllClearText" Style="{StaticResource ApexBodyText}" TextAlignment="Center"/>
     </StackPanel>
     <StackPanel x:Name="Sections" Spacing="20" Visibility="Collapsed"/>
-    <TextBlock x:Name="Error" Style="{StaticResource ApexBodyText}" Foreground="{ThemeResource ApexDangerBrush}" Visibility="Collapsed"
-               AutomationProperties.LiveSetting="Assertive"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
   </StackPanel>
 </ContentDialog>

@@ -8,16 +8,13 @@
              Style="{StaticResource ApexDialog}" DefaultButton="Primary" CloseButtonText="Cancel"
              Opened="OnOpened" Closed="OnClosed" PrimaryButtonClick="OnSubmit">
   <ContentDialog.Resources>
-    <Style x:Key="ErrorText" TargetType="TextBlock" BasedOn="{StaticResource ApexCaptionText}">
-      <Setter Property="Foreground" Value="{ThemeResource ApexDangerBrush}"/>
-      <Setter Property="Visibility" Value="Collapsed"/>
+    <Style x:Key="FieldError" TargetType="TextBlock" BasedOn="{StaticResource ApexErrorText}">
       <Setter Property="Margin" Value="0,-8,0,0"/>
-      <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
     </Style>
   </ContentDialog.Resources>
   <StackPanel x:Name="Fields" Spacing="12">
     <TextBox x:Name="TitleBox" Header="Title" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
-    <TextBlock x:Name="TitleError" Style="{StaticResource ErrorText}"/>
+    <TextBlock x:Name="TitleError" Style="{StaticResource FieldError}"/>
 
     <StackPanel x:Name="LoginFields" Spacing="12" Visibility="Collapsed">
       <TextBox x:Name="UserBox" Header="User name" PlaceholderText="name@example.com" Style="{StaticResource ApexTextBox}"
@@ -33,20 +30,20 @@
       </ui:SpringExpander>
       <TextBox x:Name="WebsitesBox" Header="Websites" PlaceholderText="One address on each line" Style="{StaticResource ApexTextBox}"
                AcceptsReturn="True" TextWrapping="Wrap" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
-      <TextBlock x:Name="WebsiteError" Style="{StaticResource ErrorText}"/>
+      <TextBlock x:Name="WebsiteError" Style="{StaticResource FieldError}"/>
     </StackPanel>
 
     <StackPanel x:Name="CardFields" Spacing="12" Visibility="Collapsed">
       <TextBox x:Name="HolderBox" Header="Name on the card" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
       <TextBox x:Name="CardNumberBox" Header="Card number" Style="{StaticResource ApexTextBox}" InputScope="Number"/>
-      <TextBlock x:Name="CardError" Style="{StaticResource ErrorText}"/>
+      <TextBlock x:Name="CardError" Style="{StaticResource FieldError}"/>
       <Grid ColumnSpacing="12">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
         <TextBox x:Name="ExpiryBox" Header="Valid until" PlaceholderText="MM/YY" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
         <TextBox x:Name="SecurityCodeBox" Grid.Column="1" Header="Security code" Style="{StaticResource ApexTextBox}" InputScope="Number"/>
       </Grid>
-      <TextBlock x:Name="ExpiryError" Style="{StaticResource ErrorText}"/>
-      <TextBlock x:Name="SecurityCodeError" Style="{StaticResource ErrorText}"/>
+      <TextBlock x:Name="ExpiryError" Style="{StaticResource FieldError}"/>
+      <TextBlock x:Name="SecurityCodeError" Style="{StaticResource FieldError}"/>
     </StackPanel>
 
     <TextBox x:Name="NotesBox" Header="Notes" Style="{StaticResource ApexTextBox}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="240"/>
@@ -57,6 +54,6 @@
         <CheckBox x:Name="FavouriteBox" Content="Favourite"/>
       </StackPanel>
     </ui:SpringExpander>
-    <TextBlock x:Name="SaveError" Style="{StaticResource ErrorText}" Margin="0"/>
+    <TextBlock x:Name="SaveError" Style="{StaticResource ApexErrorText}"/>
   </StackPanel>
 </ContentDialog>
