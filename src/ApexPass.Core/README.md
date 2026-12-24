@@ -15,7 +15,7 @@ What makes ApexPass ApexPass, on any system: its name and mark, what an entry is
 | `Entry.cs` | A login, a card or a note: the format inside the vault |
 | `EntryVault.cs`, `EntryItems.cs` | Entries in an `Apex.Vault` |
 | `EntryForm.cs` | Checks what someone typed |
-| `EntrySearch.cs` | Which entries match a search and a filter |
+| `EntrySearch.cs` | Which entries match a search and a filter, and their order |
 | `PasswordGenerator.cs` | New passwords and passphrases |
 | `PasswordHealth.cs` | Weak, reused and old passwords |
 | `EntryImport.cs` | Files from browsers and Bitwarden |

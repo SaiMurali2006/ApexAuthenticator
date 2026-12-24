@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace ApexPass.Core;
@@ -34,11 +35,35 @@ public sealed class Entry
     public DateTime ChangedUtc { get; set; } = DateTime.UtcNow;
 
     // The second line in the list. Never a secret: a card shows at most its last four digits.
-    [JsonIgnore] public string Subtitle => throw new NotImplementedException();
+    [JsonIgnore] public string Subtitle => Kind switch
+    {
+        EntryKind.Login => User.Length > 0 || Websites.Count == 0 ? User : WebAddress.HostOf(Websites[0]),
+        EntryKind.Card => CardNumber.Length >= 8 && EntryItems.IsDigits(CardNumber) ? "•••• " + Encoding.ASCII.GetString(CardNumber.AsSpan()[^4..]) : Holder,
+        _ => Folder
+    };
 }
 
 public sealed class OldPassword
 {
     public byte[] Password { get; set; } = [];
     public DateTime ReplacedUtc { get; set; }
+}
+
+// A website as someone typed it: a whole address, or only a host such as example.com.
+internal static class WebAddress
+{
+    public static bool IsValid(string website) => Parse(website) is not null;
+
+    // Without a user name or password that is part of the address. Empty when there is no host.
+    public static string HostOf(string website) => Parse(website)?.Host ?? "";
+
+    private static Uri? Parse(string website)
+    {
+        if (website.Any(character => char.IsWhiteSpace(character) || char.IsControl(character))) return null;
+        // An address can also hold a second one, as in example.com/login?next=https://example.org.
+        var end = website.IndexOf("://", StringComparison.Ordinal);
+        var hasScheme = end > 0 && Uri.CheckSchemeName(website[..end]);
+        return Uri.TryCreate(hasScheme ? website : "https://" + website, UriKind.Absolute, out var address) && (address.Host.Length > 0 || address.AbsolutePath.Trim('/').Length > 0)
+            ? address : null;
+    }
 }

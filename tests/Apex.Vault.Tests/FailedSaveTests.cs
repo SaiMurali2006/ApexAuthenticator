@@ -79,6 +79,20 @@ public sealed class FailedSaveTests : VaultTestBase
     }
 
     [Fact]
+    public void What_a_failed_save_restores_is_still_wiped_after_a_later_edit()
+    {
+        var vault = NewVault(Item("A", 1));
+        var live = vault.Items[0];
+        live.Title = "Changed";
+        using (BlockReplace()) Assert.ThrowsAny<SystemException>(() => vault.Update(live));
+        var restored = live.Secret;
+
+        vault.Update(new() { Id = live.Id, Title = "Changed", Secret = [1, 2, 3] });
+        vault.Lock();
+        Assert.All(restored, value => Assert.Equal(0, value));
+    }
+
+    [Fact]
     public void A_failed_create_leaves_nothing_behind()
     {
         var vault = NewService();
