@@ -11,8 +11,6 @@ namespace Apex.Shell;
 
 public sealed partial class StrengthMeter : UserControl
 {
-    private static readonly Spring Filling = new(0.6, 50), Emptying = new(1, 25);
-
     private readonly Border[] _fills;
     private StrengthLevel _level;
 
@@ -45,7 +43,7 @@ public sealed partial class StrengthMeter : UserControl
     private static void Fill(Visual visual, bool filled, int order)
     {
         var target = new Vector3(filled ? 1 : 0, 1, 1);
-        if (Springs.Enabled) Springs.SpringScale(visual, target, filled ? Filling : Emptying, null, TimeSpan.FromMilliseconds(filled ? 40 * order : 0));
+        if (Springs.Enabled) Springs.SpringScale(visual, target, filled ? Motion.Fill : Motion.Empty, null, TimeSpan.FromMilliseconds(filled ? Motion.FillStaggerMs * order : 0));
         else visual.Scale = target;
     }
 

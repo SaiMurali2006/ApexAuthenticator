@@ -41,7 +41,7 @@ public sealed partial class ToastHost : UserControl
 
         _current = pill;
         Host.Children.Add(pill);
-        Springs.Enter(pill, 26, 0.86f);
+        Springs.Enter(pill, Motion.ToastRiseBy, Motion.ToastGrowFrom);
         Announce(text, message, kind);
 
         _timer.Interval = TimeSpan.FromSeconds(Math.Max(kind == ToastKind.Error ? 4 : 1.8, message.Length * SecondsPerCharacter));
@@ -53,7 +53,7 @@ public sealed partial class ToastHost : UserControl
         _timer.Stop();
         if (_current is not { } leaving) return;
         _current = null;
-        await Springs.ExitAsync(leaving, 10);
+        await Springs.ExitAsync(leaving, Motion.ToastDropBy);
         Host.Children.Remove(leaving);
     }
 

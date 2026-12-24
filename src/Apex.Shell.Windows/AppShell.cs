@@ -151,7 +151,7 @@ public abstract class AppShell : AppSession
         _home = null;
         _tray.CanLock = false;
         AutoLock.Stop();
-        Window.Show(new LockView(this), 14);
+        Window.Show(new LockView(this));
     }
 
     public override void ShowHome()
@@ -160,13 +160,13 @@ public abstract class AppShell : AppSession
         _tray.CanLock = true;
         AutoLock.Start();
         _home ??= CreateHome();
-        Window.Show((UIElement)_home, 14);
+        Window.Show((UIElement)_home);
         SyncActivity();
     }
 
     public void ShowSettings()
     {
-        Window.Show(new SettingsView(this), 24);
+        Window.Show(new SettingsView(this), Motion.PageRiseBy);
         SyncActivity();
     }
 

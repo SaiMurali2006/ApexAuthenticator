@@ -37,14 +37,14 @@ public sealed partial class ShellWindow : Window
     public FrameworkElement ContentRoot => Root;
     public UIElement? View => ViewHost.Child;
 
-    public void Show(UIElement view, float fromY)
+    public void Show(UIElement view, double fromY = Motion.RiseBy)
     {
         if (ViewHost.Child == view) return;
         ViewHost.Child = view;
         Springs.Enter(view, fromY);
     }
 
-    public void PlayEntrance() => Springs.Enter(Root, 28, 0.96f);
+    public void PlayEntrance() => Springs.Enter(Root, Motion.WindowRiseBy, Motion.WindowGrowFrom);
 
     public void ShowToast(string message, ToastKind kind) => Toasts.Show(message, kind);
 }
