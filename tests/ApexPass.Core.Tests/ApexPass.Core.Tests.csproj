@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../src/ApexPass.Core/ApexPass.Core.csproj" />
+    <Content Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Blocked.cs" />
   </ItemGroup>
 </Project>

@@ -486,6 +486,8 @@ public sealed class Vault<T> : IVault where T : class
         var saved = _format.OpenPayload(session.File, session.DataKey);
         var match = saved.Single(item => _items.IdOf(item) == _items.IdOf(live));
         _items.Assign(live, match);
+        // The session must know the restored secrets, or locking could miss them after a later edit.
+        session.Adopt(session.DataKey, session.File, session.Items);
         Zero(saved.Where(item => !ReferenceEquals(item, match)));
     }
 
