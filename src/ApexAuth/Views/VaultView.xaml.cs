@@ -4,12 +4,8 @@ using Apex.Shell;
 using Apex.UI;
 using ApexAuth.Controls;
 using ApexAuth.Core;
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
-using Windows.System;
 using DispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue;
 using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
@@ -23,24 +19,21 @@ public sealed partial class VaultView : UserControl, IHomeView
 
     private readonly AppHost _host;
     private readonly AddFlow _addFlow;
-    private readonly CardReorder _reorder;
     private readonly DispatcherQueueTimer _boundary;
+    private Dictionary<Guid, Account> _accounts = [];
     private bool _active;
-    private bool _shownBefore;
 
     public VaultView(AppHost host)
     {
         InitializeComponent();
         _host = host;
         _addFlow = new AddFlow(host, () => Sync());
-        _reorder = new CardReorder(CardPanel, Scroller, () => SearchBox.Text.Length == 0, OnReordered);
         _boundary = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _boundary.IsRepeating = false;
-        Loaded += (_, _) =>
-        {
-            if (EmptyState.Visibility == Visibility.Visible) EmptyScanButton.Focus(FocusState.Programmatic);
-            else SearchBox.Focus(FocusState.Programmatic);
-        };
+        List.Matches = (id, search) => AccountSearch.Matches(_accounts[id], search);
+        List.SettingsRequested += host.ShowSettings;
+        List.LockRequested += host.LockVault;
+        Loaded += (_, _) => List.FocusStart();
     }
 
     // Codes tick only while the view is on screen.
@@ -60,67 +53,31 @@ public sealed partial class VaultView : UserControl, IHomeView
         if (visible) Sync();
     }
 
-    // False when there was nothing to clear.
-    public bool GoBack()
-    {
-        if (SearchBox.Text.Length == 0) return false;
-        SearchBox.Text = "";
-        return true;
-    }
+    public bool GoBack() => List.ClearSearch();
 
-    private IEnumerable<AccountCard> Cards => CardPanel.Children.Select(CardIn);
-
-    private static AccountCard CardIn(UIElement slot) => (AccountCard)((Border)slot).Child;
-
-    // Matches the panel to the vault. Cards are reused unless their account object changed or is named in `edited`.
+    // Matches the list to the vault. Cards are reused, except the one of an account that was `edited`.
     private void Sync(Guid? edited = null)
     {
-        var accounts = _host.Vault.Items;
-        if (edited is not null || !_shownBefore || !Cards.Select(card => card.Account).SequenceEqual(accounts)) Rebuild(accounts, edited);
-        _shownBefore = true;
+        _accounts = _host.Vault.Items.ToDictionary(account => account.Id);
+        List.Show([.. _host.Vault.Items.Select(account => account.Id)], CreateCard);
+        if (edited is { } id) List.Renew(id);
         RefreshCodes();
     }
 
-    private void Rebuild(IReadOnlyList<Account> accounts, Guid? edited)
+    private ItemCard CreateCard(Guid id)
     {
-        var slots = CardPanel.Children.Cast<Border>().ToDictionary(slot => CardIn(slot).Account);
-        CardPanel.Children.Clear();
-        for (var i = 0; i < accounts.Count; i++)
-        {
-            var account = accounts[i];
-            if (account.Id == edited || !slots.TryGetValue(account, out var slot))
-            {
-                slot = new Border { Child = CreateCard(account) };
-                var added = _shownBefore;
-                var delay = added ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Motion.StaggerMs * Math.Min(i, Motion.StaggeredItems));
-                slot.Loaded += AnimateIn;
-                void AnimateIn(object sender, RoutedEventArgs e)
-                {
-                    ((Border)sender).Loaded -= AnimateIn;
-                    Springs.Enter(((Border)sender).Child, delay: delay);
-                    if (added) ((Border)sender).StartBringIntoView();
-                }
-            }
-            CardPanel.Children.Add(slot);
-        }
-        Number();
-        Filter();
-    }
-
-    private AccountCard CreateCard(Account account)
-    {
-        var card = new AccountCard(account);
-        card.CopyRequested += Copy;
-        card.NextCodeRequested += c => _host.Run(() => NextCodeAsync(c));
-        card.EditRequested += c => _host.Run(() => EditAsync(c.Account));
-        card.ShowQrRequested += c => _host.Run(() => ShowQrAsync(c.Account));
-        card.DeleteRequested += c => _host.Run(() => DeleteAsync(c.Account));
+        var account = _accounts[id];
+        var card = new ItemCard(id);
+        _ = new AccountCode(card, account, () => _host.Run(() => NextCodeAsync(id)));
+        card.Invoked += Copy;
+        card.MenuItems = () =>
+        [
+            new("Copy code", "\uE8C8", () => Copy(card)),
+            new("Edit", "\uE70F", () => _host.Run(() => EditAsync(account))),
+            new("Show QR code", "\uED14", () => _host.Run(() => ShowQrAsync(account))),
+            new("Delete", "\uE74D", () => _host.Run(() => DeleteAsync(account)), Destructive: true, StartsGroup: true),
+        ];
         return card;
-    }
-
-    private void Number()
-    {
-        for (var i = 0; i < CardPanel.Children.Count; i++) CardIn(CardPanel.Children[i]).SetPosition(i + 1, CardPanel.Children.Count);
     }
 
     private void OnBoundary(DispatcherQueueTimer sender, object args) => RefreshCodes();
@@ -130,112 +87,28 @@ public sealed partial class VaultView : UserControl, IHomeView
         _boundary.Stop();
         if (!_active) return;
         var now = DateTimeOffset.UtcNow;
-        foreach (var card in Cards) card.Refresh(now);
-        if (OtpGenerator.UntilNextCode(Cards.Select(card => card.Account), now) is not { } next) return;
+        foreach (var card in List.Cards) ((AccountCode)card.Detail!).Refresh(now);
+        // Of all accounts, because a card that is made later relies on the timer too.
+        if (OtpGenerator.UntilNextCode(_accounts.Values, now) is not { } next) return;
         _boundary.Interval = next + BoundarySlack;
         _boundary.Start();
     }
 
-    // Search
-
-    private void Filter()
+    private void OnMoved(Guid id, int index) => _host.Run(async () =>
     {
-        var matches = 0;
-        foreach (var slot in CardPanel.Children)
-        {
-            var match = AccountSearch.Matches(CardIn(slot).Account, SearchBox.Text);
-            slot.Visibility = ViewHelpers.Visible(match);
-            if (match) matches++;
-        }
-        var empty = CardPanel.Children.Count == 0;
-        EmptyState.Visibility = ViewHelpers.Visible(empty);
-        NoMatches.Visibility = ViewHelpers.Visible(!empty && matches == 0);
-        NoMatchesText.Text = $"No matches for “{SearchBox.Text.Trim()}”";
-        SearchBox.IsEnabled = !empty;
-    }
-
-    private void OnSearchChanged(object sender, TextChangedEventArgs e) => Filter();
-
-    private void OnClearSearch(object sender, RoutedEventArgs e)
-    {
-        GoBack();
-        SearchBox.Focus(FocusState.Programmatic);
-    }
-
-    private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key == VirtualKey.Enter && SearchBox.Text.Trim().Length > 0)
-        {
-            e.Handled = true;
-            if (FirstVisibleCard() is { } card) Copy(card);
-        }
-        else if (e.Key == VirtualKey.Down && FirstVisibleCard() is { } card)
-        {
-            e.Handled = FocusCard(card);
-        }
-    }
-
-    private AccountCard? FirstVisibleCard() =>
-        CardPanel.Children.Where(slot => slot.Visibility == Visibility.Visible).Select(CardIn).FirstOrDefault();
-
-    private static bool FocusCard(AccountCard card) =>
-        card.Focus(FocusState.Keyboard) || (FocusManager.FindFirstFocusableElement(card) as Control)?.Focus(FocusState.Keyboard) == true;
-
-    private void OnFindInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-    {
-        args.Handled = true;
-        SearchBox.Focus(FocusState.Keyboard);
-        SearchBox.SelectAll();
-    }
-
-    // Typing anywhere in the view starts a search.
-    private void OnCharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs e)
-    {
-        if (e.OriginalSource is TextBox || !SearchBox.IsEnabled || !char.IsLetterOrDigit(e.Character)) return;
-        e.Handled = true;
-        SearchBox.Text += e.Character;
-        SearchBox.Focus(FocusState.Keyboard);
-        SearchBox.Select(SearchBox.Text.Length, 0);
-    }
-
-    // Order
-
-    private void OnMoveInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-    {
-        args.Handled = true;
-        if (SearchBox.Text.Length > 0) return;
-        var focused = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject;
-        while (focused is not null and not AccountCard) focused = VisualTreeHelper.GetParent(focused);
-        if (focused is not AccountCard card) return;
-        var from = Cards.ToList().IndexOf(card);
-        var to = from + (sender.Key == VirtualKey.Up ? -1 : 1);
-        if (to < 0 || to >= CardPanel.Children.Count) return;
-        _reorder.Move(from, to);
-        FocusCard(card);
-        OnReordered(from, to);
-    }
-
-    private void OnReordered(int from, int to)
-    {
-        Number();
-        var id = CardIn(CardPanel.Children[to]).Account.Id;
-        _host.Run(async () =>
-        {
-            if (!await _host.TrySaveAsync(vault => vault.Move(id, to))) Sync();
-        });
-    }
+        if (!await _host.TrySaveAsync(vault => vault.Move(id, index))) Sync();
+    });
 
     // Card actions
 
-    private void Copy(AccountCard card)
+    private void Copy(ItemCard card)
     {
-        if (_host.Clipboard.Copy(OtpGenerator.Generate(card.Account, DateTimeOffset.UtcNow))) card.ShowCopied();
+        if (_host.Clipboard.Copy(OtpGenerator.Generate(_accounts[card.Id], DateTimeOffset.UtcNow))) card.ShowCopied();
         else _host.Toast("The code wasn't copied because another app is using the clipboard. Try again.", ToastKind.Error);
     }
 
-    private async Task NextCodeAsync(AccountCard card)
+    private async Task NextCodeAsync(Guid id)
     {
-        var id = card.Account.Id;
         if (await _host.TrySaveAsync(vault => vault.NextHotpCode(id))) Sync();
     }
 
@@ -266,11 +139,7 @@ public sealed partial class VaultView : UserControl, IHomeView
         if (confirmed && await _host.TrySaveAsync(vault => vault.Remove(account.Id))) Sync();
     }
 
-    // Toolbar
-
-    private void OnSettingsClick(object sender, RoutedEventArgs e) => _host.ShowSettings();
-
-    private void OnLockClick(object sender, RoutedEventArgs e) => _host.LockVault();
+    // Adding
 
     private void OnScanScreen(object sender, RoutedEventArgs e) => _host.Run(() => _addFlow.RunAsync(AddSource.Screen));
 

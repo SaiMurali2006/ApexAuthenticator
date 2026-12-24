@@ -1,12 +1,12 @@
 using System.Numerics;
-using Apex.UI;
+using Apex.Design;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
-namespace ApexAuth.Views;
+namespace Apex.UI;
 
 // Drag to reorder the slots of a vertical StackPanel. The pointer is taken over only after it has moved, so a plain click still reaches the card.
 // ListView's own reordering can't be used: a card is a button, and buttons swallow the press ListView needs to start a drag.
@@ -15,7 +15,7 @@ internal sealed class CardReorder
     private const double DragThreshold = 6;
     private const double ScrollEdge = 40;
     private const double ScrollStep = 6;
-    private static readonly TimeSpan SettleTime = TimeSpan.FromMilliseconds(220);
+    private static readonly TimeSpan SettleTime = TimeSpan.FromMilliseconds(Motion.MakeRoomMs);
 
     private readonly StackPanel _panel;
     private readonly ScrollViewer _scroller;
@@ -36,6 +36,9 @@ internal sealed class CardReorder
         panel.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler(OnCaptureLost), true);
         panel.Unloaded += (_, _) => Finish(false);
     }
+
+    // The slot under the pointer while it is being dragged.
+    public UIElement? Dragged => _dragged;
 
     // Moves a slot and lets every slot glide from where it was drawn to its new place.
     public void Move(int from, int to)
