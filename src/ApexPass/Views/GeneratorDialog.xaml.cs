@@ -21,8 +21,9 @@ public sealed partial class GeneratorDialog : ContentDialog
         args.Cancel = true;
         var copied = _host.TryCopy(Generator.Result);
         PrimaryButtonText = copied ? "Copied" : "Not copied";
-        if (copied)
-            FrameworkElementAutomationPeer.CreatePeerForElement(this)?.RaiseNotificationEvent(
+        // The dialog itself can't announce anything.
+        if (copied && GetTemplateChild("PrimaryButton") is Button button)
+            FrameworkElementAutomationPeer.CreatePeerForElement(button).RaiseNotificationEvent(
                 AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent, "Copied", "ApexCopied");
 
         var stamp = ++_stamp;

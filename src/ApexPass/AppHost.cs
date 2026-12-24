@@ -22,8 +22,8 @@ public sealed class AppHost() : AppShell<Entry>(ApexPassApp.Identity, ApexPassAp
     public async Task<bool> OpenEntryAsync(Entry entry)
     {
         var details = new EntryDetailsDialog(this, entry);
-        await ShowDialogAsync(details);
-        return details.EditRequested && await ShowDialogAsync(new EntryDialog(this, entry)) == ContentDialogResult.Primary;
+        // Not only EditRequested: the result is None when the app locked meanwhile.
+        return await ShowDialogAsync(details) == ContentDialogResult.Primary && await ShowDialogAsync(new EntryDialog(this, entry)) == ContentDialogResult.Primary;
     }
 
     // The clipboard clears itself after 30 seconds. False when it didn't work, after telling the user.

@@ -60,7 +60,7 @@ public sealed partial class HealthDialog : ContentDialog
             };
             AllClear.Visibility = Visibility.Visible;
             Springs.Enter(AllClear);
-            FrameworkElementAutomationPeer.CreatePeerForElement(this).RaiseNotificationEvent(
+            FrameworkElementAutomationPeer.CreatePeerForElement(AllClearText).RaiseNotificationEvent(
                 AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent, AllClearText.Text, "ApexHealth");
             return;
         }
