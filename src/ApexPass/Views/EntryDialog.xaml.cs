@@ -29,8 +29,7 @@ public sealed partial class EntryDialog : ContentDialog
         InitializeComponent();
         (_host, _kind, _existing) = (host, kind, existing);
         _folders = EntrySearch.Folders(host.Vault.Items);
-        var name = kind switch { EntryKind.Login => "login", EntryKind.Card => "card", _ => "note" };
-        Title = existing is null ? $"New {name}" : $"Edit {name}";
+        Title = existing is null ? $"New {KindName}" : $"Edit {KindName}";
         PrimaryButtonText = existing is null ? "Add" : "Save";
         LoginFields.Visibility = ViewHelpers.Visible(kind == EntryKind.Login);
         CardFields.Visibility = ViewHelpers.Visible(kind == EntryKind.Card);
@@ -48,6 +47,8 @@ public sealed partial class EntryDialog : ContentDialog
 
     // Set once the entry is in the vault.
     public Guid? SavedId { get; private set; }
+
+    private string KindName => _kind switch { EntryKind.Login => "login", EntryKind.Card => "card", _ => "note" };
 
     private void Fill(EntryDraft draft)
     {
@@ -110,11 +111,11 @@ public sealed partial class EntryDialog : ContentDialog
     private async void OnSubmit(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         var deferral = args.GetDeferral();
-        Entry? entry = null;
+        EntryForm? form = null;
         try
         {
-            entry = Read();
-            if (entry is null) { args.Cancel = true; return; }
+            form = Read();
+            if (form.Entry is not { } entry) { args.Cancel = true; return; }
             IsPrimaryButtonEnabled = false;
             var error = await SaveAsync(entry);
             args.Cancel = error is not null;
@@ -128,15 +129,13 @@ public sealed partial class EntryDialog : ContentDialog
         }
         finally
         {
-            // The vault keeps its own copy. Clear knows which fields are secret.
-            if (entry is not null) new ImportedFile("", [entry], 0, 0).Clear();
+            form?.Clear();
             IsPrimaryButtonEnabled = true;
             deferral.Complete();
         }
     }
 
-    // Null when a field needs fixing.
-    private Entry? Read()
+    private EntryForm Read()
     {
         var form = EntryForm.Read(new EntryDraft
         {
@@ -148,7 +147,7 @@ public sealed partial class EntryDialog : ContentDialog
             Notes = NotesBox.Text.ReplaceLineEndings("\n"),
             User = UserBox.Text,
             Password = PasswordInput.Password,
-            Websites = WebsitesBox.Text.ReplaceLineEndings("\n"),
+            Websites = WebsitesBox.Text,
             Holder = HolderBox.Text,
             CardNumber = CardNumberBox.Text,
             Expiry = ExpiryBox.Text,
@@ -157,12 +156,13 @@ public sealed partial class EntryDialog : ContentDialog
 
         SaveError.SetMessage(null);
         TextBox? first = null;
+        // From the bottom up, so that the topmost message is the one that scrolls into view and gets the cursor.
         Show(ExpiryError, form.ExpiryError, ExpiryBox);
         Show(CardError, form.CardError, CardNumberBox);
         Show(WebsiteError, form.WebsiteError, WebsitesBox);
         Show(TitleError, form.TitleError, TitleBox);
         first?.Focus(FocusState.Programmatic);
-        return form.Entry;
+        return form;
 
         void Show(TextBlock message, string? error, TextBox box)
         {
@@ -171,7 +171,7 @@ public sealed partial class EntryDialog : ContentDialog
         }
     }
 
-    // Null when it worked, otherwise what to tell the user.
+    // Null when it worked, otherwise what to tell the user. The toast with the cause may be hidden behind this dialog.
     private async Task<string?> SaveAsync(Entry entry)
     {
         const string failed = "This wasn't saved. Check that the disk isn't full, then try again.";
@@ -179,6 +179,6 @@ public sealed partial class EntryDialog : ContentDialog
 
         var result = default(ImportResult);
         if (!await _host.TrySaveAsync(vault => result = vault.AddRange([entry]))) return failed;
-        return result.Added > 0 ? null : UserText.Describe(result, _host.App.Item);
+        return result.Added > 0 ? null : $"This {KindName} is already in your list.";
     }
 }

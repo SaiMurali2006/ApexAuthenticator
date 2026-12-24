@@ -26,7 +26,7 @@ public sealed partial class EntryDetailsDialog : ContentDialog
         AddSecret(Fields, "Password", "password", entry.Password);
         foreach (var website in entry.Websites) AddText("Website", website);
         AddText("Name on the card", entry.Holder);
-        AddSecret(Fields, "Card number", "card number", entry.CardNumber);
+        AddSecret(Fields, "Card number", "card number", entry.CardNumber, groups: true);
         AddText("Valid until", entry.Expiry);
         AddSecret(Fields, "Security code", "security code", entry.SecurityCode);
         AddNotes(entry.Notes);
@@ -72,14 +72,14 @@ public sealed partial class EntryDetailsDialog : ContentDialog
         AddRow(Fields, "Notes", text, new CopyButton("notes", () => _host.TryCopy(TextOf(notes))));
     }
 
-    private void AddSecret(Panel panel, string label, string subject, byte[] secret)
+    private void AddSecret(Panel panel, string label, string subject, byte[] secret, bool groups = false)
     {
         if (secret.Length == 0) return;
         var text = new TextBlock { Text = Hidden, Style = (Style)Resources["Secret"] };
         var reveal = new RevealButton { Subject = subject };
         reveal.Toggled += () =>
         {
-            text.Text = reveal.IsRevealed ? TextOf(secret) : Hidden;
+            text.Text = !reveal.IsRevealed ? Hidden : groups ? string.Join(' ', TextOf(secret).Chunk(4).Select(group => new string(group))) : TextOf(secret);
             Describe();
         };
         Describe();
