@@ -89,6 +89,25 @@
     </Setter>
   </Style>
 
+  <!-- Icons and letter tiles -->
+  <Style x:Key="ApexIcon" TargetType="FontIcon">
+    <Setter Property="FontSize" Value="16"/>
+  </Style>
+
+  <Style x:Key="ApexLetterTile" TargetType="Border">
+    <Setter Property="Width" Value="36"/>
+    <Setter Property="Height" Value="36"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+
+  <Style x:Key="ApexLetterText" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+
   <!-- Text -->
   <Style x:Key="ApexBodyText" TargetType="TextBlock">
     <Setter Property="FontSize" Value="14"/>
@@ -126,6 +145,13 @@
     <Setter Property="Foreground" Value="{ThemeResource ApexAccentTextBrush}"/>
   </Style>
 
+  <!-- Passwords and generated results. Breaks anywhere, because they have no spaces. -->
+  <Style x:Key="ApexSecretText" TargetType="TextBlock" BasedOn="{StaticResource ApexBodyText}">
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas"/>
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="LineHeight" Value="24"/>
+  </Style>
+
   <!-- Inputs -->
   <Style x:Key="ApexTextBox" TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
     <Setter Property="MinHeight" Value="40"/>
@@ -137,6 +163,51 @@
     <Setter Property="MinHeight" Value="40"/>
     <Setter Property="Padding" Value="12,9,8,10"/>
     <Setter Property="CornerRadius" Value="8"/>
+  </Style>
+
+  <!-- Joined choices, of which one is chosen: equal parts in a frame. The space between the parts is 2, like the padding of the frame. -->
+  <Style x:Key="ApexSegmentFrame" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{ThemeResource ApexCardStrokeBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="10"/>
+    <Setter Property="Padding" Value="2"/>
+  </Style>
+
+  <Style x:Key="ApexSegment" TargetType="RadioButton">
+    <Setter Property="MinWidth" Value="0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="Foreground" Value="{ThemeResource ApexTextBrush}"/>
+    <Setter Property="UseSystemFocusVisuals" Value="True"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid x:Name="Back" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" Padding="4,7">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal"/>
+                <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/></VisualState.Setters></VisualState>
+                <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/></VisualState.Setters></VisualState>
+                <VisualState x:Name="Disabled"/>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualState x:Name="Checked">
+                  <VisualState.Setters>
+                    <Setter Target="Back.Background" Value="{ThemeResource ApexAccentSoftBrush}"/>
+                    <Setter Target="Text.Foreground" Value="{ThemeResource ApexAccentTextBrush}"/>
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Unchecked"/>
+                <VisualState x:Name="Indeterminate"/>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="Hover" Background="{ThemeResource ApexCardHoverBrush}" CornerRadius="{TemplateBinding CornerRadius}" Margin="-4,-7" Opacity="0"/>
+            <ContentPresenter x:Name="Text" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
 
   <!-- For settings rows: no labels, and flush with the row edge. -->
@@ -154,7 +225,7 @@
 
   <!-- Surfaces -->
 
-  <!-- The invisible full-size button of an account card; the card draws its own surface and states. -->
+  <!-- The invisible full-size button of an ItemCard; the card draws its own surface and states. -->
   <Style x:Key="ApexCardSurface" TargetType="Button">
     <Setter Property="HorizontalAlignment" Value="Stretch"/>
     <Setter Property="VerticalAlignment" Value="Stretch"/>

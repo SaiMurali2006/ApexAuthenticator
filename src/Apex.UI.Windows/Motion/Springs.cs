@@ -23,7 +23,7 @@ public static class Springs
     public static bool Enabled => Settings.AnimationsEnabled;
 
     // Fade + rise + spring to rest. delay staggers lists.
-    public static void Enter(UIElement element, float fromY = 14, float fromScale = 1f, TimeSpan delay = default)
+    public static void Enter(UIElement element, double fromY = Motion.RiseBy, double fromScale = 1, TimeSpan delay = default)
     {
         var state = StateOf(element);
         if (!Enabled)
@@ -46,7 +46,7 @@ public static class Springs
         Play(state.Visual, fromY, fromScale, delay);
     }
 
-    public static Task ExitAsync(UIElement element, float toY = 8)
+    public static Task ExitAsync(UIElement element, double toY = Motion.DropBy)
     {
         var state = StateOf(element);
         var visual = state.Visual;
@@ -68,7 +68,7 @@ public static class Springs
         visual.StartAnimation("Opacity", fade);
 
         var drift = compositor.CreateScalarKeyFrameAnimation();
-        drift.InsertKeyFrame(1, toY, ease);
+        drift.InsertKeyFrame(1, (float)toY, ease);
         drift.Duration = ExitTime;
         visual.StartAnimation("Translation.Y", drift);
 
@@ -80,15 +80,15 @@ public static class Springs
     }
 
     // Attach once: squish on press, bouncy release.
-    public static void AttachPress(UIElement element, float pressedScale = 0.94f) =>
+    public static void AttachPress(UIElement element, double pressedScale) =>
         AttachPress(element, element, pressedScale);
 
     // Input on `trigger` moves `target`, for a control whose siblings should move with it.
-    public static void AttachPress(UIElement trigger, UIElement target, float pressedScale)
+    public static void AttachPress(UIElement trigger, UIElement target, double pressedScale)
     {
         var state = StateOf(trigger);
         var attached = state.Press is not null;
-        state.Press = new(target, pressedScale);
+        state.Press = new(target, (float)pressedScale);
         if (attached) return;
 
         // Buttons mark pointer and key events handled, so listen to handled ones too.
@@ -141,29 +141,41 @@ public static class Springs
         visual.StartAnimation("Scale", spring);
     }
 
-    public static void SpringY(Visual visual, float to, Spring motion, float? from = null, TimeSpan delay = default)
+    public static void SpringY(Visual visual, double to, Spring motion, double? from = null, TimeSpan delay = default)
     {
         var spring = visual.Compositor.CreateSpringScalarAnimation();
         if (from is { } start)
         {
-            spring.InitialValue = start;
+            spring.InitialValue = (float)start;
             spring.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
         }
-        spring.FinalValue = to;
+        spring.FinalValue = (float)to;
         (spring.DampingRatio, spring.Period) = Of(motion);
         spring.DelayTime = delay;
         visual.StartAnimation("Translation.Y", spring);
     }
 
-    public static void Fade(Visual visual, float to, double milliseconds, float? from = null, TimeSpan delay = default)
+    // One turn clockwise, ending where it began.
+    public static void Turn(UIElement element, Spring motion)
+    {
+        if (!Enabled) return;
+        var visual = StateOf(element).Visual;
+        var spring = visual.Compositor.CreateSpringScalarAnimation();
+        spring.InitialValue = -360;
+        spring.FinalValue = 0;
+        (spring.DampingRatio, spring.Period) = Of(motion);
+        visual.StartAnimation("RotationAngleInDegrees", spring);
+    }
+
+    public static void Fade(Visual visual, double to, double milliseconds, double? from = null, TimeSpan delay = default)
     {
         var fade = visual.Compositor.CreateScalarKeyFrameAnimation();
         if (from is { } start)
         {
-            fade.InsertKeyFrame(0, start);
+            fade.InsertKeyFrame(0, (float)start);
             fade.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
         }
-        fade.InsertKeyFrame(1, to, visual.Compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.7f), new Vector2(0.3f, 1)));
+        fade.InsertKeyFrame(1, (float)to, visual.Compositor.CreateCubicBezierEasingFunction(new Vector2(0.2f, 0.7f), new Vector2(0.3f, 1)));
         fade.Duration = TimeSpan.FromMilliseconds(milliseconds);
         fade.DelayTime = delay;
         visual.StartAnimation("Opacity", fade);
@@ -171,11 +183,11 @@ public static class Springs
 
     private static (float Damping, TimeSpan Period) Of(Spring motion) => ((float)motion.Damping, TimeSpan.FromMilliseconds(motion.PeriodMs));
 
-    private static void Play(Visual visual, float fromY, float fromScale, TimeSpan delay)
+    private static void Play(Visual visual, double fromY, double fromScale, TimeSpan delay)
     {
         Fade(visual, 1, Motion.FadeInMs, 0, delay);
         SpringY(visual, 0, Motion.Rise, fromY, delay);
-        if (fromScale != 1f) SpringScale(visual, Vector3.One, Motion.Grow, new Vector3(fromScale, fromScale, 1), delay);
+        if (fromScale != 1) SpringScale(visual, Vector3.One, Motion.Grow, new Vector3((float)fromScale, (float)fromScale, 1), delay);
     }
 
     public static void Rest(Visual visual)
@@ -254,7 +266,7 @@ public static class Springs
         public PressState? Press { get; set; }
     }
 
-    private sealed record PendingEnter(float FromY, float FromScale, TimeSpan Delay);
+    private sealed record PendingEnter(double FromY, double FromScale, TimeSpan Delay);
 
     private sealed class PressState(UIElement target, float scale)
     {

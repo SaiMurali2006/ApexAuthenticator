@@ -1,4 +1,5 @@
 using Apex.App;
+using Apex.Design;
 using Apex.UI;
 using Apex.Vault;
 using Microsoft.UI.Xaml;
@@ -50,7 +51,7 @@ public sealed partial class NewPhraseDialog : ContentDialog
         Grid.SetRow(row, index % Rows);
         Grid.SetColumn(row, index / Rows);
         WordGrid.Children.Add(row);
-        Springs.Enter(row, 10, delay: TimeSpan.FromMilliseconds(60 + 20 * index));
+        Springs.Enter(row, Motion.WordRiseBy, delay: TimeSpan.FromMilliseconds(Motion.WordDelayMs + Motion.WordStaggerMs * index));
     }
 
     private void ShowStep(bool checking)

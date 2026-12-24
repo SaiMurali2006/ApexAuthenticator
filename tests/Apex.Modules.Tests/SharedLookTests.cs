@@ -25,22 +25,8 @@ public sealed class SharedLookTests
         [("samples/ApexSample/SampleHost.cs", Colour)] = 1,
         [("src/ApexAuth/Controls/QrImage.cs", Colour)] = 1,
         // These belong in the shared modules.
-        [("src/Apex.Shell.Windows/Views/LockView.xaml", TextSize)] = 1,
-        [("src/Apex.Shell.Windows/Views/SettingsView.xaml", TextSize)] = 1,
-        [("src/Apex.Shell.Windows/Views/SettingsView.xaml", Corner)] = 3,
+        [("src/Apex.Shell.Windows/Views/SettingsView.xaml", Corner)] = 1,
         [("src/Apex.Shell.Windows/Views/StrengthMeter.xaml", Corner)] = 8,
-        [("src/Apex.Shell.Windows/Views/StrengthMeter.xaml.cs", Movement)] = 2,
-        [("src/ApexAuth/Controls/AccountCard.xaml", TextSize)] = 3,
-        [("src/ApexAuth/Controls/AccountCard.xaml", Corner)] = 1,
-        [("src/ApexAuth/Controls/AccountCard.xaml", Movement)] = 1,
-        [("src/ApexAuth/Controls/AccountCard.xaml.cs", TextSize)] = 1,
-        [("src/ApexAuth/Controls/AccountCard.xaml.cs", Movement)] = 6,
-        [("src/ApexAuth/Controls/QrImage.cs", Corner)] = 1,
-        [("src/ApexAuth/Views/CardReorder.cs", Movement)] = 1,
-        [("src/ApexAuth/Views/VaultView.xaml", TextSize)] = 4,
-        [("src/ApexAuth/Views/VaultView.xaml", Corner)] = 1,
-        [("samples/ApexSample/HomeView.xaml", TextSize)] = 3,
-        [("samples/ApexSample/HomeView.xaml", Corner)] = 2,
     };
 
     [Fact]

@@ -1,0 +1,64 @@
+<UserControl x:Class="ApexSample.StyleGuide"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Apex.UI"
+             IsTabStop="False">
+  <Grid RowSpacing="4">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+    <StackPanel Orientation="Horizontal" Spacing="8" Padding="12,4,16,0">
+      <Button x:Name="BackButton" Style="{StaticResource ApexIconButton}" Click="OnBack" AutomationProperties.Name="Back" ToolTipService.ToolTip="Back">
+        <FontIcon Glyph="&#xE72B;" Style="{StaticResource ApexIcon}"/>
+      </Button>
+      <TextBlock Text="Style guide" Style="{StaticResource ApexTitleText}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
+    </StackPanel>
+
+    <!-- One of everything the look module offers. ItemList and EmptyState are the page behind this one. -->
+    <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Padding="16,4,16,24" Spacing="12">
+        <StackPanel x:Name="Cards" Spacing="8"/>
+        <Border Style="{StaticResource ApexCard}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="ApexTitleText" Style="{StaticResource ApexTitleText}"/>
+            <TextBlock Text="ApexHeadingText" Style="{StaticResource ApexHeadingText}"/>
+            <TextBlock Text="ApexBodyText" Style="{StaticResource ApexBodyText}"/>
+            <TextBlock Text="ApexCaptionText" Style="{StaticResource ApexCaptionText}"/>
+            <TextBlock Text="123 456" Style="{StaticResource ApexCodeText}"/>
+            <TextBlock Text="ApexSecretText-breaks-a-long-password-anywhere-0O1lI" Style="{StaticResource ApexSecretText}"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ApexCard}">
+          <StackPanel Spacing="8">
+            <Button Content="ApexPrimaryButton" Style="{StaticResource ApexPrimaryButton}" HorizontalAlignment="Stretch" Click="OnInfo"/>
+            <Button Content="ApexButton" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnSuccess"/>
+            <Button Content="ApexDangerButton" Style="{StaticResource ApexDangerButton}" HorizontalAlignment="Stretch" Click="OnError"/>
+            <HyperlinkButton Content="ApexLinkButton" Style="{StaticResource ApexLinkButton}" HorizontalAlignment="Center"/>
+            <Border Style="{StaticResource ApexSegmentFrame}">
+              <Grid ColumnSpacing="2">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <RadioButton Content="ApexSegment" GroupName="Guide" Style="{StaticResource ApexSegment}" IsChecked="True"/>
+                <RadioButton Grid.Column="1" Content="Another" GroupName="Guide" Style="{StaticResource ApexSegment}"/>
+              </Grid>
+            </Border>
+            <ToggleSwitch Header="ApexToggleSwitch" Style="{StaticResource ApexToggleSwitch}" IsOn="True"/>
+            <TextBox Header="ApexTextBox" Style="{StaticResource ApexTextBox}"/>
+            <PasswordBox Header="ApexPasswordBox" Style="{StaticResource ApexPasswordBox}"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ApexCard}">
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <ui:Logo x:Name="Mark" Width="36" Height="36"/>
+            <Border Style="{StaticResource ApexCard}" Background="{ThemeResource ApexAccentSoftBrush}" Padding="12,8">
+              <TextBlock Text="Accent" Style="{StaticResource ApexBodyText}" Foreground="{ThemeResource ApexAccentTextBrush}" FontWeight="SemiBold"/>
+            </Border>
+          </StackPanel>
+        </Border>
+        <ui:SpringExpander Header="SpringExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+          <TextBlock Text="Opens on a spring and takes the layout along." Style="{StaticResource ApexBodyText}"/>
+        </ui:SpringExpander>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

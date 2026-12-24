@@ -22,7 +22,7 @@
       <Button x:Name="StartAgainButton" Content="Start with an empty vault" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnStartAgainClick" Visibility="Collapsed"/>
       <Button x:Name="HelloButton" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnHelloClick" AutomationProperties.Name="Use Windows Hello">
         <StackPanel Orientation="Horizontal" Spacing="10">
-          <FontIcon Glyph="&#xE928;" FontSize="16"/>
+          <FontIcon Glyph="&#xE928;" Style="{StaticResource ApexIcon}"/>
           <TextBlock Text="Use Windows Hello"/>
         </StackPanel>
       </Button>

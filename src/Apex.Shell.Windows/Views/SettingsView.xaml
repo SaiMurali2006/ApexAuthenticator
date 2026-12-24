@@ -16,43 +16,6 @@
       <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
     </Style>
 
-    <Style x:Key="Segment" TargetType="RadioButton">
-      <Setter Property="MinWidth" Value="0"/>
-      <Setter Property="HorizontalAlignment" Value="Stretch"/>
-      <Setter Property="Foreground" Value="{ThemeResource ApexTextBrush}"/>
-      <Setter Property="UseSystemFocusVisuals" Value="True"/>
-      <Setter Property="CornerRadius" Value="8"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="RadioButton">
-            <Grid x:Name="Back" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" Padding="4,7">
-              <VisualStateManager.VisualStateGroups>
-                <VisualStateGroup x:Name="CommonStates">
-                  <VisualState x:Name="Normal"/>
-                  <VisualState x:Name="PointerOver"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/></VisualState.Setters></VisualState>
-                  <VisualState x:Name="Pressed"><VisualState.Setters><Setter Target="Hover.Opacity" Value="1"/></VisualState.Setters></VisualState>
-                  <VisualState x:Name="Disabled"/>
-                </VisualStateGroup>
-                <VisualStateGroup x:Name="CheckStates">
-                  <VisualState x:Name="Checked">
-                    <VisualState.Setters>
-                      <Setter Target="Back.Background" Value="{ThemeResource ApexAccentSoftBrush}"/>
-                      <Setter Target="Text.Foreground" Value="{ThemeResource ApexAccentTextBrush}"/>
-                    </VisualState.Setters>
-                  </VisualState>
-                  <VisualState x:Name="Unchecked"/>
-                  <VisualState x:Name="Indeterminate"/>
-                </VisualStateGroup>
-              </VisualStateManager.VisualStateGroups>
-              <Border x:Name="Hover" Background="{ThemeResource ApexCardHoverBrush}" CornerRadius="{TemplateBinding CornerRadius}" Margin="-4,-7" Opacity="0"/>
-              <ContentPresenter x:Name="Text" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
-                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Grid>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
     <!-- Background carries the swatch colour. -->
     <Style x:Key="Swatch" TargetType="RadioButton">
       <Setter Property="MinWidth" Value="0"/>
@@ -94,7 +57,7 @@
     </Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal" Spacing="8" Padding="12,4,16,0">
       <Button x:Name="BackButton" Style="{StaticResource ApexIconButton}" Click="OnBackClick" AutomationProperties.Name="Back" ToolTipService.ToolTip="Back">
-        <FontIcon Glyph="&#xE72B;" FontSize="16"/>
+        <FontIcon Glyph="&#xE72B;" Style="{StaticResource ApexIcon}"/>
       </Button>
       <TextBlock Text="Settings" Style="{StaticResource ApexTitleText}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
     </StackPanel>
@@ -105,12 +68,12 @@
         <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}"/>
         <Border Style="{StaticResource ApexCard}">
           <StackPanel Spacing="12">
-            <Border BorderBrush="{ThemeResource ApexCardStrokeBrush}" BorderThickness="1" CornerRadius="10" Padding="2">
+            <Border Style="{StaticResource ApexSegmentFrame}">
               <Grid x:Name="ThemeChoices" ColumnSpacing="2" AutomationProperties.Name="Theme">
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                <RadioButton Content="System" GroupName="Theme" Style="{StaticResource Segment}" Checked="OnThemeChecked"/>
-                <RadioButton Content="Light" Grid.Column="1" GroupName="Theme" Style="{StaticResource Segment}" Checked="OnThemeChecked"/>
-                <RadioButton Content="Dark" Grid.Column="2" GroupName="Theme" Style="{StaticResource Segment}" Checked="OnThemeChecked"/>
+                <RadioButton Content="System" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
+                <RadioButton Content="Light" Grid.Column="1" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
+                <RadioButton Content="Dark" Grid.Column="2" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
               </Grid>
             </Border>
             <TextBlock Text="Accent colour" Style="{StaticResource Label}"/>
