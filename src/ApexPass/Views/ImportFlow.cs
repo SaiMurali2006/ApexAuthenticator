@@ -52,6 +52,7 @@ internal sealed class ImportFlow(AppHost host, Action imported)
 
     private static ImportedFile Read(string path)
     {
+        EntryImport.CheckSize(new FileInfo(path).Length);
         var bytes = File.ReadAllBytes(path);
         try { return EntryImport.Read(bytes); }
         finally { CryptographicOperations.ZeroMemory(bytes); }

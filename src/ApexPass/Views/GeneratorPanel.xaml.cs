@@ -63,14 +63,16 @@ public sealed partial class GeneratorPanel : UserControl
         WordOptions.Visibility = ViewHelpers.Visible(options.Words);
     }
 
-    // The same limits as PasswordStrength, so a level means the same everywhere.
-    private static StrengthResult Judge(double bits) => bits switch
+    private static StrengthResult Judge(double bits)
     {
-        < 35 => new(StrengthLevel.Weak, bits, "Make it longer."),
-        < 45 => new(StrengthLevel.Fair, bits, "Make it longer."),
-        < 65 => new(StrengthLevel.Good, bits, "Make it longer for important accounts."),
-        _ => new(StrengthLevel.Strong, bits, "This password is hard to guess.")
-    };
+        var level = PasswordStrength.LevelFor(bits);
+        return new(level, bits, level switch
+        {
+            StrengthLevel.Strong => "This password is hard to guess.",
+            StrengthLevel.Good => "Make it longer for important accounts.",
+            _ => "Make it longer."
+        });
+    }
 
     private void OnNew(object sender, RoutedEventArgs e)
     {

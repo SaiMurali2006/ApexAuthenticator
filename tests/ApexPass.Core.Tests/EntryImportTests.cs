@@ -776,4 +776,11 @@ public sealed class EntryImportTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public void A_file_that_is_too_big_is_refused_before_it_is_read()
+    {
+        EntryImport.CheckSize(ImportLimits.MaxFileSize);
+        Assert.Contains("too big", Assert.Throws<IOException>(() => EntryImport.CheckSize(ImportLimits.MaxFileSize + 1L)).Message);
+    }
 }

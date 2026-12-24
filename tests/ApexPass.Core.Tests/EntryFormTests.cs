@@ -17,7 +17,7 @@ public sealed class EntryFormTests
     private static Entry Accept(EntryDraft draft, Entry? existing = null)
     {
         var form = Read(draft, existing);
-        Assert.True(form is { TitleError: null, WebsiteError: null, CardError: null, ExpiryError: null });
+        Assert.True(form is { TitleError: null, WebsiteError: null, CardError: null, SecurityCodeError: null, ExpiryError: null });
         new EntryItems().Validate(form.Entry!);
         return form.Entry!;
     }
@@ -121,7 +121,7 @@ public sealed class EntryFormTests
     public void A_security_code_has_three_or_four_digits(string typed, bool valid)
     {
         var form = Read(NewCard with { SecurityCode = typed });
-        Assert.Equal(valid ? null : "Check the security code. It has 3 or 4 digits.", form.CardError);
+        Assert.Equal(valid ? null : "Check the security code. It has 3 or 4 digits.", form.SecurityCodeError);
         Assert.Equal(valid ? typed.Trim() : null, form.Entry is null ? null : Encoding.UTF8.GetString(form.Entry.SecurityCode));
     }
 

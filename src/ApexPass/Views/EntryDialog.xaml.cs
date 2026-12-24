@@ -158,6 +158,7 @@ public sealed partial class EntryDialog : ContentDialog
         TextBox? first = null;
         // From the bottom up, so that the topmost message is the one that scrolls into view and gets the cursor.
         Show(ExpiryError, form.ExpiryError, ExpiryBox);
+        Show(SecurityCodeError, form.SecurityCodeError, SecurityCodeBox);
         Show(CardError, form.CardError, CardNumberBox);
         Show(WebsiteError, form.WebsiteError, WebsitesBox);
         Show(TitleError, form.TitleError, TitleBox);

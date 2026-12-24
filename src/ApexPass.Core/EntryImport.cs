@@ -26,9 +26,15 @@ public static class EntryImport
     // Throws IOException with a message for the user when the file is something else. The caller wipes `file`, which holds every password.
     public static ImportedFile Read(byte[] file) => Read(file, DateTime.UtcNow);
 
+    // For a look at the size before the whole file is in memory. Throws like Read.
+    public static void CheckSize(long bytes)
+    {
+        if (bytes > ImportLimits.MaxFileSize) throw ImportProblem.TooBig();
+    }
+
     internal static ImportedFile Read(byte[] file, DateTime nowUtc)
     {
-        if (file.Length > ImportLimits.MaxFileSize) throw ImportProblem.TooBig();
+        CheckSize(file.Length);
 
         byte[] converted = [];
         try

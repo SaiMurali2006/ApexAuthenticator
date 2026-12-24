@@ -46,6 +46,7 @@
         <TextBox x:Name="SecurityCodeBox" Grid.Column="1" Header="Security code" Style="{StaticResource ApexTextBox}" InputScope="Number"/>
       </Grid>
       <TextBlock x:Name="ExpiryError" Style="{StaticResource ErrorText}"/>
+      <TextBlock x:Name="SecurityCodeError" Style="{StaticResource ErrorText}"/>
     </StackPanel>
 
     <TextBox x:Name="NotesBox" Header="Notes" Style="{StaticResource ApexTextBox}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="240"/>

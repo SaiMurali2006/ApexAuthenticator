@@ -31,8 +31,9 @@ public sealed class EntryForm
     // Also about a password, user name, folder or notes that are too long.
     public string? TitleError { get; private init; }
     public string? WebsiteError { get; private init; }
-    // About the number, the security code or the holder.
+    // About the number or the holder.
     public string? CardError { get; private init; }
+    public string? SecurityCodeError { get; private init; }
     public string? ExpiryError { get; private init; }
     public Entry? Entry { get; private init; }
 
@@ -52,9 +53,10 @@ public sealed class EntryForm
             TitleError = title.Length == 0 ? "Give it a title." : FindLengthProblem(draft, title),
             WebsiteError = FindWebsiteProblem(websites, existing),
             CardError = isCard ? FindCardProblem(draft, existing) : null,
+            SecurityCodeError = isCard && !IsSecurityCode(draft.SecurityCode) ? $"Check the security code. It has {MinCodeDigits} or {EntryItems.MaxCodeDigits} digits." : null,
             ExpiryError = isCard && !TryReadExpiry(draft.Expiry, out expiry) ? "Check the expiry date. Enter it like 04/29." : null
         };
-        if (form is not { TitleError: null, WebsiteError: null, CardError: null, ExpiryError: null }) return form;
+        if (form is not { TitleError: null, WebsiteError: null, CardError: null, SecurityCodeError: null, ExpiryError: null }) return form;
 
         byte[] password = isLogin ? Encoding.UTF8.GetBytes(draft.Password) : [];
         var samePassword = existing is not null && existing.Password.AsSpan().SequenceEqual(password);
@@ -143,11 +145,11 @@ public sealed class EntryForm
         return !HasOnlyDigits(draft.CardNumber) || (!sameNumber && digits is not 0 and (< MinCardDigits or > EntryItems.MaxCardDigits))
                 ? $"Check the card number. It has {MinCardDigits} to {EntryItems.MaxCardDigits} digits."
             : !sameNumber && !PassesLuhn(draft.CardNumber) ? "Check the card number. One of the digits isn't right."
-            : !HasOnlyDigits(draft.SecurityCode) || draft.SecurityCode.Count(char.IsAsciiDigit) is not 0 and (< MinCodeDigits or > EntryItems.MaxCodeDigits)
-                ? $"Check the security code. It has {MinCodeDigits} or {EntryItems.MaxCodeDigits} digits."
             : draft.Holder.Trim().Length > EntryItems.MaxText ? "The name on the card is too long. Shorten it."
             : null;
     }
+
+    private static bool IsSecurityCode(string text) => HasOnlyDigits(text) && text.Count(char.IsAsciiDigit) is 0 or (>= MinCodeDigits and <= EntryItems.MaxCodeDigits);
 
     // Spaces and dashes don't count.
     private static bool HasOnlyDigits(string text) =>
