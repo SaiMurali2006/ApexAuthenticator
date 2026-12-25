@@ -14,6 +14,7 @@
       <TextBlock x:Name="AllClearText" Style="{StaticResource ApexBodyText}" TextAlignment="Center"/>
     </StackPanel>
     <StackPanel x:Name="Sections" Spacing="20" Visibility="Collapsed"/>
+    <TextBlock x:Name="AgeNote" Style="{StaticResource ApexCaptionText}" Visibility="Collapsed"/>
     <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
   </StackPanel>
 </ContentDialog>

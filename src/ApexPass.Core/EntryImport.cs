@@ -5,10 +5,29 @@ using System.Text.Unicode;
 
 namespace ApexPass.Core;
 
-// What a file from another password manager holds. The caller adds the entries to the vault and then wipes them with Clear.
-// CodesLeftOut counts entries that also had a 2-step code. ApexPass doesn't keep those: they belong in ApexAuth.
-public sealed record ImportedFile(string Source, IReadOnlyList<Entry> Entries, int Unreadable, int CodesLeftOut)
+// In the order in which the user reads about them.
+public enum LeftOutKind
 {
+    // A whole entry.
+    Unreadable,
+    // A 2-step code. ApexPass doesn't keep those: they belong in ApexAuth.
+    Code,
+    Passkey,
+    // Bitwarden asks for the master password again before it shows such an entry.
+    Reprompt,
+    // Something that this version doesn't know.
+    Details
+}
+
+// Names has the title of each entry, or its place in the file when that can't be told.
+public sealed record LeftOut(LeftOutKind Kind, IReadOnlyList<string> Names);
+
+// What a file from another password manager holds. The caller adds the entries to the vault and then wipes them with Clear.
+public sealed record ImportedFile(string Source, IReadOnlyList<Entry> Entries, IReadOnlyList<LeftOut> LeftOut)
+{
+    // Another export of the same app would bring more.
+    public bool IsPartial { get; init; }
+
     public void Clear()
     {
         foreach (var entry in Entries) Wipe(entry);

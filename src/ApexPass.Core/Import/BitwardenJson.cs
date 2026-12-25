@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -6,12 +7,13 @@ namespace ApexPass.Core;
 
 // Unencrypted JSON exports of Bitwarden, for one person or an organisation.
 // Read token by token, because a JsonDocument or a model would leave copies of the passwords behind.
+// Ignored without telling: Bitwarden's own ids and keys, how a website has to match, whether an item was archived, and fields that only point at another one.
 internal static class BitwardenJson
 {
     // Item types from 4 on (identities, SSH keys, bank accounts, documents) become notes that list everything they hold.
     private const int Login = 1, Card = 3;
 
-    private const int LinkedField = 3;
+    private const int HiddenField = 1, LinkedField = 3;
 
     // Throws IOException with a message for the user. `json` starts with a brace.
     public static ImportedFile Read(ReadOnlySpan<byte> json, DateTime nowUtc)
@@ -23,12 +25,13 @@ internal static class BitwardenJson
         // FindItems went through all of it, so what is wrong from here on is wrong with one item.
         var reader = new Utf8JsonReader(items);
         reader.Read();
-        while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+        for (var number = 1; reader.Read() && reader.TokenType != JsonTokenType.EndArray; number++)
         {
             var start = (int)reader.TokenStartIndex;
             reader.Skip();
-            var entry = ReadItem(items[start..(int)reader.BytesConsumed], folders, nowUtc, out var hadCode);
-            list.Add(entry, hadCode);
+            var item = items[start..(int)reader.BytesConsumed];
+            if (ReadItem(item, folders, nowUtc, out var leftOut) is { } entry) list.Add(entry, leftOut);
+            else list.AddUnreadable(NameOf(item) ?? string.Create(CultureInfo.InvariantCulture, $"item {number}"));
         }
         return list.Finish();
     }
@@ -94,16 +97,18 @@ internal static class BitwardenJson
     }
 
     // Null when the item can't be used.
-    private static Entry? ReadItem(ReadOnlySpan<byte> json, Dictionary<string, string> folders, DateTime nowUtc, out bool hadCode)
+    private static Entry? ReadItem(ReadOnlySpan<byte> json, Dictionary<string, string> folders, DateTime nowUtc, out IReadOnlySet<LeftOutKind> leftOut)
     {
-        hadCode = false;
+        leftOut = new HashSet<LeftOutKind>();
         try
         {
             if (json[0] != '{' || FindType(json) is not (> 0 and var type)) return null;
 
             using var draft = new ImportDraft(type switch { Login => EntryKind.Login, Card => EntryKind.Card, _ => EntryKind.Note }, nowUtc);
             DateTime? created = null, replaced = null;
+            var hiddenFields = new List<byte[]>();
             var reader = new Utf8JsonReader(json);
+            var history = reader;
             reader.Read();
             while (NextProperty(ref reader, out var property))
             {
@@ -115,18 +120,24 @@ internal static class BitwardenJson
                     case "folderId" or "collectionIds": ReadFolder(ref reader, folders, draft); break;
                     case "creationDate": draft.Created = created = ReadTime(reader); break;
                     case "revisionDate": draft.Changed = ReadTime(reader); break;
-                    case "fields": ReadFields(ref reader, draft); break;
-                    case "passwordHistory" when type == Login: replaced = ReadOldPasswords(ref reader, draft); break;
-                    case "login" when type == Login: ReadLogin(ref reader, draft, out hadCode); break;
+                    case "fields": ReadFields(ref reader, draft, hiddenFields); break;
+                    case "login" when type == Login: ReadLogin(ref reader, draft); break;
                     case "card" when type == Card: ReadCard(ref reader, draft); break;
+                    // Waits for the names of the hidden fields, which can come later.
+                    case "passwordHistory": history = reader; reader.Skip(); break;
+                    case "reprompt": if (SkipValue(ref reader)) draft.LeaveOut(LeftOutKind.Reprompt); break;
+                    case "id" or "organizationId" or "type" or "key" or "secureNote" or "deletedDate" or "archivedDate": reader.Skip(); break;
                     default:
                         if (type > Card && reader.TokenType == JsonTokenType.StartObject) ReadDetails(ref reader, draft);
-                        else reader.Skip();
+                        else if (type > Card) ReadDetail(ref reader, property, draft);
+                        else if (SkipValue(ref reader)) draft.LeaveOut(LeftOutKind.Details);
                         break;
                 }
             }
+            if (history.TokenType != JsonTokenType.None) replaced = ReadHistory(ref history, draft, type == Login, hiddenFields);
             // Bitwarden keeps the last password with the time it was replaced. Without one, the password is as old as the item.
             draft.PasswordChanged = replaced ?? created;
+            leftOut = draft.LeftOut;
             return draft.Finish();
         }
         // The reader's word for text that isn't valid or a value of another kind, and ours for one that breaks a rule.
@@ -134,6 +145,26 @@ internal static class BitwardenJson
         {
             return null;
         }
+    }
+
+    // What to call an item that can't be used. Null without a title that can be read.
+    private static string? NameOf(ReadOnlySpan<byte> json)
+    {
+        if (json[0] != '{') return null;
+        try
+        {
+            var reader = new Utf8JsonReader(json);
+            reader.Read();
+            while (NextProperty(ref reader, out var property))
+            {
+                if (property == "name") return ImportDraft.Line(ReadText(ref reader)) is var name && ImportDraft.IsVisible(name) ? name : null;
+                reader.Skip();
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException)
+        {
+        }
+        return null;
     }
 
     // The type decides how the rest is read, and it could come last.
@@ -150,9 +181,8 @@ internal static class BitwardenJson
         return type;
     }
 
-    private static void ReadLogin(ref Utf8JsonReader reader, ImportDraft draft, out bool hadCode)
+    private static void ReadLogin(ref Utf8JsonReader reader, ImportDraft draft)
     {
-        hadCode = false;
         if (reader.TokenType == JsonTokenType.Null) return;
         Expect(reader, JsonTokenType.StartObject);
         while (NextProperty(ref reader, out var property))
@@ -161,15 +191,19 @@ internal static class BitwardenJson
             {
                 case "username": draft.User = ReadText(ref reader); break;
                 case "password": draft.Password = ReadBytes(ref reader); break;
-                case "totp": hadCode = reader.TokenType == JsonTokenType.String && !reader.ValueTextEquals(""u8); break;
+                case "totp": if (SkipValue(ref reader)) draft.LeaveOutCode(); break;
                 case "uris":
                     foreach (var address in ReadEach(ref reader, "uri")) draft.AddWebsite(address);
                     break;
-                // A passkey can't leave Bitwarden this way, so the notes at least say that there is one.
+                // The notes also say for which website.
                 case "fido2Credentials":
+                    var passkeys = reader;
+                    if (SkipValue(ref passkeys)) draft.LeaveOut(LeftOutKind.Passkey);
                     foreach (var website in ReadEach(ref reader, "rpId")) draft.AddDetail("Passkey not imported"u8, Encoding.UTF8.GetBytes(website));
                     break;
-                default: reader.Skip(); break;
+                // Settings for filling in, and a date that the history also has.
+                case "httpAuthenticationEnabled" or "autofillOnPageLoad" or "passwordRevisionDate": reader.Skip(); break;
+                default: if (SkipValue(ref reader)) draft.LeaveOut(LeftOutKind.Details); break;
             }
         }
     }
@@ -184,34 +218,35 @@ internal static class BitwardenJson
             switch (property)
             {
                 case "cardholderName": draft.Holder = ReadText(ref reader); break;
-                case "brand" when reader.TokenType != JsonTokenType.Null: draft.AddDetail("Brand"u8, ReadBytes(ref reader)); break;
                 case "number": draft.CardNumber = ReadBytes(ref reader); break;
                 case "code": draft.SecurityCode = ReadBytes(ref reader); break;
                 case "expMonth": month = ReadText(ref reader); break;
                 case "expYear": year = ReadText(ref reader); break;
-                default: reader.Skip(); break;
+                // Such as the brand.
+                default: ReadDetail(ref reader, property, draft); break;
             }
         }
         draft.SetExpiry(month, year);
     }
 
-    private static void ReadFields(ref Utf8JsonReader reader, ImportDraft draft)
+    private static void ReadFields(ref Utf8JsonReader reader, ImportDraft draft, List<byte[]> hiddenFields)
     {
         while (NextObject(ref reader))
         {
             byte[] name = [], value = [];
-            var isLinked = false;
+            var type = 0;
             try
             {
                 while (NextProperty(ref reader, out var property))
                 {
                     if (property == "name") name = ImportDraft.Replace(name, ReadBytes(ref reader));
                     else if (property == "value") value = ImportDraft.Replace(value, ReadBytes(ref reader));
-                    else if (property == "type") isLinked = reader.GetInt32() == LinkedField;
+                    else if (property == "type") type = reader.GetInt32();
                     else reader.Skip();
                 }
                 // A linked field only points at the user name or password.
-                if (!isLinked) draft.AddDetail(name, value);
+                if (type != LinkedField) draft.AddDetail(name, value);
+                if (type == HiddenField && name.Length > 0) hiddenFields.Add(name.ToArray());
             }
             finally
             {
@@ -221,50 +256,61 @@ internal static class BitwardenJson
         }
     }
 
-    // Returns when the newest of them was replaced.
-    private static DateTime? ReadOldPasswords(ref Utf8JsonReader reader, ImportDraft draft)
+    // Among the old passwords, Bitwarden also keeps what hidden fields held before, as "Name: value". Other items than logins have nothing else.
+    // Those go to the notes. Returns when the newest of the passwords was replaced.
+    private static DateTime? ReadHistory(ref Utf8JsonReader reader, ImportDraft draft, bool isLogin, List<byte[]> hiddenFields)
     {
         DateTime? newest = null;
         while (NextObject(ref reader))
         {
-            byte[] password = [];
+            byte[] old = [];
             DateTime? replaced = null;
+            var isPassword = false;
             try
             {
                 while (NextProperty(ref reader, out var property))
                 {
-                    if (property == "password") password = ImportDraft.Replace(password, ReadBytes(ref reader));
+                    if (property == "password") old = ImportDraft.Replace(old, ReadBytes(ref reader));
                     else if (property == "lastUsedDate") replaced = ReadTime(reader);
                     else reader.Skip();
                 }
+                if (old.Length == 0) continue;
+                isPassword = isLogin && !hiddenFields.Exists(name => old.AsSpan().StartsWith(name) && old.AsSpan(name.Length).StartsWith(": "u8));
+                if (!isPassword) draft.AddDetail("Old value"u8, old);
             }
-            catch
+            finally
             {
-                CryptographicOperations.ZeroMemory(password);
-                throw;
+                if (!isPassword) CryptographicOperations.ZeroMemory(old);
             }
-            if (password.Length == 0) continue;
-            draft.AddOldPassword(password, replaced);
+            if (!isPassword) continue;
+            draft.AddOldPassword(old, replaced);
             if (newest is null || replaced > newest) newest = replaced;
         }
         return newest;
     }
 
-    // One line for each property, such as "First name: Ada". Works for every kind of item, also for ones Bitwarden adds later.
+    // Works for every kind of item, also for ones Bitwarden adds later.
     private static void ReadDetails(ref Utf8JsonReader reader, ImportDraft draft)
     {
-        while (NextProperty(ref reader, out var property))
+        while (NextProperty(ref reader, out var property)) ReadDetail(ref reader, property, draft);
+    }
+
+    // One line in the notes, such as "First name: Ada".
+    private static void ReadDetail(ref Utf8JsonReader reader, string property, ImportDraft draft)
+    {
+        if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
         {
-            Expect(reader, JsonTokenType.String, JsonTokenType.Number, JsonTokenType.True, JsonTokenType.False, JsonTokenType.Null);
-            var value = reader.TokenType is JsonTokenType.String or JsonTokenType.Null ? ReadBytes(ref reader) : reader.ValueSpan.ToArray();
-            try
-            {
-                if (value.Length > 0) draft.AddDetail(Encoding.UTF8.GetBytes(LabelOf(property)), value);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(value);
-            }
+            if (SkipValue(ref reader)) draft.LeaveOut(LeftOutKind.Details);
+            return;
+        }
+        var value = reader.TokenType is JsonTokenType.String or JsonTokenType.Null ? ReadBytes(ref reader) : reader.ValueSpan.ToArray();
+        try
+        {
+            if (value.Length > 0) draft.AddDetail(Encoding.UTF8.GetBytes(LabelOf(property)), value);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(value);
         }
     }
 
@@ -312,6 +358,23 @@ internal static class BitwardenJson
             if (texts.Count > EntryItems.MaxWebsites) throw new FormatException("The list is too long.");
         }
         return texts;
+    }
+
+    // False when there was nothing in it: null, false, 0, or an empty text, list or object.
+    private static bool SkipValue(ref Utf8JsonReader reader)
+    {
+        switch (reader.TokenType)
+        {
+            case JsonTokenType.Null or JsonTokenType.False: return false;
+            case JsonTokenType.Number: return !reader.ValueSpan.SequenceEqual("0"u8);
+            case JsonTokenType.String: return reader.ValueSpan.Length > 0;
+            case JsonTokenType.StartObject or JsonTokenType.StartArray:
+                var inside = reader;
+                inside.Read();
+                reader.Skip();
+                return inside.TokenType is not (JsonTokenType.EndObject or JsonTokenType.EndArray);
+            default: return true;
+        }
     }
 
     // Goes from the start of a list, or from the end of an object in it, into the next object. False at the end, and when there is no list.

@@ -21,14 +21,14 @@ internal sealed class ImportFlow(AppHost host, Action imported)
         try
         {
             if (host.Vault.State != VaultState.Unlocked) return;
-            if (file is null or { Entries.Count: 0 })
+            problem ??= ImportText.FindProblem(file!, name);
+            if (problem is not null)
             {
-                await TellAsync("Nothing to import", problem ?? (file!.Unreadable == 0
-                    ? $"There are no passwords in {name}."
-                    : $"Nothing in {name} can be read. Export your passwords again and choose the new file."));
+                await TellAsync("Nothing to import", problem);
                 return;
             }
-            if (!await ConfirmAsync(file) || !await host.TrySaveAsync(vault => result = vault.AddRange(file.Entries))) return;
+            if (!await host.ConfirmAsync(ImportText.Question(file!), ImportText.Before(file!), "Import", false)
+                || !await host.TrySaveAsync(vault => result = vault.AddRange(file!.Entries))) return;
         }
         finally
         {
@@ -37,8 +37,7 @@ internal sealed class ImportFlow(AppHost host, Action imported)
         }
 
         imported();
-        await TellAsync("Import finished",
-            $"{UserText.Describe(result, host.App.Item)}\n\nThe file {name} still holds all its passwords without protection. Delete it, and empty the recycle bin.");
+        await TellAsync("Import finished", ImportText.After(file!, result, name));
     }
 
     // Not a toast: these messages are too long for one.
@@ -56,18 +55,5 @@ internal sealed class ImportFlow(AppHost host, Action imported)
         var bytes = File.ReadAllBytes(path);
         try { return EntryImport.Read(bytes); }
         finally { CryptographicOperations.ZeroMemory(bytes); }
-    }
-
-    private Task<bool> ConfirmAsync(ImportedFile file)
-    {
-        var count = file.Entries.Count;
-        var message = $"The file is from {file.Source}.";
-        if (file.Unreadable > 0)
-            message += file.Unreadable == 1 ? "\n\n1 more can't be read. It will be left out." : $"\n\n{file.Unreadable} more can't be read. They will be left out.";
-        if (file.CodesLeftOut > 0)
-            message += file.CodesLeftOut == 1
-                ? "\n\n1 item also has a 2-step code, which stays out. Keep it in ApexAuth, apart from the password."
-                : $"\n\n{file.CodesLeftOut} items also have 2-step codes, which stay out. Keep them in ApexAuth, apart from the passwords.";
-        return host.ConfirmAsync(count == 1 ? "Import 1 item?" : $"Import {count} items?", message, "Import", false);
     }
 }

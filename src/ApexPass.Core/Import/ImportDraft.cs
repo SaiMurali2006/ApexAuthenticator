@@ -8,9 +8,12 @@ namespace ApexPass.Core;
 // FormatException means that the entry can't be used.
 internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
 {
-    private readonly Entry _entry = new() { Kind = kind, CreatedUtc = nowUtc, ChangedUtc = nowUtc, PasswordChangedUtc = nowUtc };
+    private const int Joiner = 0x200D, NonJoiner = 0x200C;
+
+    private readonly Entry _entry = new() { Kind = kind, CreatedUtc = nowUtc, ChangedUtc = nowUtc, PasswordChangedUtc = default };
     // What an entry has no field for. It goes below the notes.
     private readonly SecretBuffer _details = new(EntryItems.MaxNotes);
+    private readonly HashSet<LeftOutKind> _leftOut = [];
     private bool _finished;
 
     public string Title { get; set; } = "";
@@ -18,9 +21,12 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
     public bool Favourite { set => _entry.Favourite = value; }
     public string User { set => _entry.User = Line(value); }
     public string Holder { set => _entry.Holder = Line(value); }
-    public DateTime? Created { set => _entry.CreatedUtc = Known(value); }
-    public DateTime? Changed { set => _entry.ChangedUtc = Known(value); }
-    public DateTime? PasswordChanged { set => _entry.PasswordChangedUtc = Known(value); }
+    public DateTime? Created { set => _entry.CreatedUtc = Known(value) ?? nowUtc; }
+    public DateTime? Changed { set => _entry.ChangedUtc = Known(value) ?? nowUtc; }
+    // Stays unknown without a date, see Entry.
+    public DateTime? PasswordChanged { set => _entry.PasswordChangedUtc = Known(value) ?? default; }
+
+    public IReadOnlySet<LeftOutKind> LeftOut => _leftOut;
 
     // These take over the array. A file can name the same field twice, so an earlier value is wiped.
     public byte[] Notes { set => _entry.Notes = Replace(_entry.Notes, value); }
@@ -39,8 +45,16 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
     // Takes over the array.
     public void AddOldPassword(byte[] password, DateTime? replaced)
     {
-        _entry.OldPasswords.Add(new OldPassword { Password = password, ReplacedUtc = Known(replaced) });
+        _entry.OldPasswords.Add(new OldPassword { Password = password, ReplacedUtc = Known(replaced) ?? nowUtc });
         if (_entry.OldPasswords.Count > EntryItems.MaxOldPasswords) throw new FormatException("There are too many old passwords.");
+    }
+
+    public void LeaveOut(LeftOutKind kind) => _leftOut.Add(kind);
+
+    // The notes say that there was one, but never what it was.
+    public void LeaveOutCode()
+    {
+        if (_leftOut.Add(LeftOutKind.Code)) AddLines("2-step code not imported"u8);
     }
 
     // One "Name: value" line.
@@ -78,7 +92,7 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
         _entry.SecurityCode = DigitsOnly(_entry.SecurityCode, "Security code"u8, EntryItems.MaxCodeDigits);
         AddDetailsToNotes();
         _entry.OldPasswords = [.. _entry.OldPasswords.OrderByDescending(old => old.ReplacedUtc)];
-        _entry.Title = new[] { Line(Title), _entry.Websites.Select(WebAddress.HostOf).FirstOrDefault(host => host.Length > 0, ""), _entry.User, "Untitled" }.First(text => text.Length > 0);
+        _entry.Title = new[] { Line(Title), _entry.Websites.Select(WebAddress.HostOf).FirstOrDefault(host => host.Length > 0, ""), _entry.User, "Untitled" }.First(IsVisible);
 
         // The vault refuses a whole import when a single entry breaks a rule.
         try
@@ -145,7 +159,7 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
     }
 
     // Dates before 1970 or in the future are mistakes.
-    private DateTime Known(DateTime? date) => date > DateTime.UnixEpoch && date <= nowUtc ? date.Value : nowUtc;
+    private DateTime? Known(DateTime? date) => date > DateTime.UnixEpoch && date <= nowUtc ? date : null;
 
     internal static byte[] Replace(byte[] old, byte[] next)
     {
@@ -153,6 +167,20 @@ internal sealed class ImportDraft(EntryKind kind, DateTime nowUtc) : IDisposable
         return next;
     }
 
-    // For text that is shown on one line.
-    private static string Line(string text) => (text.Any(char.IsControl) ? string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c)) : text).Trim();
+    // For text that is shown on one line. Format characters can't be seen, and one of them even turns the text around.
+    // Only the two joiners stay: some languages and many emoji need them.
+    internal static string Line(string text)
+    {
+        var line = new StringBuilder(text.Length);
+        foreach (var rune in text.EnumerateRunes())
+        {
+            var category = Rune.GetUnicodeCategory(rune);
+            if (category is UnicodeCategory.Control or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator) line.Append(' ');
+            else if (category != UnicodeCategory.Format || rune.Value is Joiner or NonJoiner) line.Append(rune);
+        }
+        return line.ToString().Trim();
+    }
+
+    // False for spaces, joiners and accents without a letter.
+    internal static bool IsVisible(string text) => text.EnumerateRunes().Any(rune => Rune.IsLetterOrDigit(rune) || Rune.IsPunctuation(rune) || Rune.IsSymbol(rune));
 }
