@@ -92,6 +92,29 @@ public sealed class PasswordHealthTests
     }
 
     [Fact]
+    public void An_unknown_age_stays_unknown_in_the_vault()
+    {
+        var folder = Directory.CreateTempSubdirectory("apexpass-test-").FullName;
+        try
+        {
+            File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "empty-v3.json"), Path.Combine(folder, "data.vault"));
+            using (var vault = EntryVault.In(folder))
+            {
+                vault.Unlock("fake password for tests");
+                vault.AddRange(EntryImport.Read(Encoding.UTF8.GetBytes($"name,url,username,password\nShop,https://a.example,ada,{Strong}")).Entries);
+            }
+            using var reopened = EntryVault.In(folder);
+            reopened.Unlock("fake password for tests");
+            var report = PasswordHealth.Check([.. reopened.Items], Now);
+            Assert.Equal((1, 0, 1), (report.UnknownAge, report.Old.Count, report.Checked));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Every_list_is_ordered_by_title_whatever_order_the_entries_come_in()
     {
         var entries = new[] { "beta", "Alpha", "gamma", "Delta", "Alpha", "alpha" }.Select((title, i) => Login(title, "123456", DateTime.UnixEpoch, $"user{i % 3}")).ToList();
