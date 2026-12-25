@@ -4,7 +4,29 @@ using Apex.Vault;
 namespace ApexPass.Core;
 
 // Entries whose passwords need attention. Worked out on the device; nothing is looked up anywhere.
-public sealed record HealthReport(IReadOnlyList<Entry> Weak, IReadOnlyList<IReadOnlyList<Entry>> Reused, IReadOnlyList<Entry> Old, int Checked);
+// UnknownAge counts passwords that are neither old nor recent, because they came from a file without dates.
+public sealed record HealthReport(IReadOnlyList<Entry> Weak, IReadOnlyList<IReadOnlyList<Entry>> Reused, IReadOnlyList<Entry> Old, int UnknownAge, int Checked)
+{
+    public bool NothingToFix => Weak.Count + Reused.Count + Old.Count == 0;
+
+    // What to say when there is nothing to fix.
+    public string AllClear => (Checked, UnknownAge) switch
+    {
+        (0, _) => "There are no passwords in your list yet.",
+        (1, 0) => "Your password is strong and recent.",
+        (1, _) => "Your password is strong.",
+        (_, 0) => $"All {Checked} passwords are strong, different and recent.",
+        _ => $"All {Checked} passwords are strong and different."
+    };
+
+    // Null when every age is known.
+    public string? AgeNote => UnknownAge switch
+    {
+        0 => null,
+        1 => "The age of 1 password is unknown, because the file it came from has no dates.",
+        _ => $"The age of {UnknownAge} passwords is unknown, because the file they came from has no dates."
+    };
+}
 
 public static class PasswordHealth
 {
@@ -28,7 +50,8 @@ public static class PasswordHealth
         return new HealthReport(
             logins.FindAll(weak.Contains),
             samePassword.Where(group => group.Count > 1).OrderByDescending(group => group.Count).ToList(),
-            logins.FindAll(entry => entry.PasswordChangedUtc < oldBefore),
+            logins.FindAll(entry => entry.PasswordChangedUtc != default && entry.PasswordChangedUtc < oldBefore),
+            logins.Count(entry => entry.PasswordChangedUtc == default),
             logins.Count);
     }
 

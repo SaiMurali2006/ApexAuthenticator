@@ -17,8 +17,8 @@ What makes ApexPass ApexPass, on any system: its name and mark, what an entry is
 | `EntryForm.cs` | Checks what someone typed |
 | `EntrySearch.cs` | Which entries match a search and a filter, and their order |
 | `PasswordGenerator.cs` | New passwords and passphrases |
-| `PasswordHealth.cs` | Weak, reused and old passwords |
-| `EntryImport.cs`, `Import/` | Files from browsers and Bitwarden |
+| `PasswordHealth.cs` | Weak, reused and old passwords, and how many have an unknown age |
+| `EntryImport.cs`, `Import/` | Files from browsers and Bitwarden, what had to stay out, and what to say about it (`ImportText.cs`) |
 
 ## What it builds on
 

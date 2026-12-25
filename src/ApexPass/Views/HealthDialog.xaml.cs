@@ -50,14 +50,9 @@ public sealed partial class HealthDialog : ContentDialog
     private void Show(HealthReport report)
     {
         Checking.Visibility = Visibility.Collapsed;
-        if (report.Weak.Count + report.Reused.Count + report.Old.Count == 0)
+        if (report.NothingToFix)
         {
-            AllClearText.Text = report.Checked switch
-            {
-                0 => "There are no passwords in your list yet.",
-                1 => "Your password is strong and recent.",
-                _ => $"All {report.Checked} passwords are strong, different and recent."
-            };
+            AllClearText.Text = $"{report.AllClear} {report.AgeNote}".TrimEnd();
             AllClear.Visibility = Visibility.Visible;
             Springs.Enter(AllClear);
             FrameworkElementAutomationPeer.CreatePeerForElement(AllClearText).RaiseNotificationEvent(
@@ -69,6 +64,9 @@ public sealed partial class HealthDialog : ContentDialog
         AddSection("Reused", "If one site loses it, the others are open too.", report.Reused, GroupOf);
         AddSection("Old", "Not changed for a long time.", report.Old, entry => RowFor(entry, $"Last changed on {entry.PasswordChangedUtc.ToLocalTime():d}"));
         Sections.Visibility = Visibility.Visible;
+        // Not SetMessage, which would scroll past the lists.
+        AgeNote.Text = report.AgeNote ?? "";
+        AgeNote.Visibility = ViewHelpers.Visible(report.AgeNote is not null);
     }
 
     private void AddSection<T>(string title, string explanation, IReadOnlyList<T> found, Func<T, UIElement> create)

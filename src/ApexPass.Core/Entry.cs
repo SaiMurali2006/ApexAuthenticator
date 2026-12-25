@@ -22,6 +22,7 @@ public sealed class Entry
     public List<string> Websites { get; set; } = [];
     // Newest first.
     public List<OldPassword> OldPasswords { get; set; } = [];
+    // default (year 1) when nobody knows, as after an import from a file without dates. Never show that one.
     public DateTime PasswordChangedUtc { get; set; } = DateTime.UtcNow;
 
     // Cards

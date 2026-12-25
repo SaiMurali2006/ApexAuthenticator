@@ -77,7 +77,8 @@ public sealed class EntryImportTests
         Assert.Equal(["ada@example.com", "ada", "ada", "admin"], file.Entries.Select(entry => entry.User));
         Assert.Equal("First line\nSecond line, with a comma", Text(file.Entries[2].Notes));
         Assert.Equal(["android://ZmFrZS1oYXNo==@com.example.app/"], file.Entries[1].Websites);
-        Assert.All(file.Entries, entry => Assert.Equal((EntryKind.Login, Now, Now, Now), (entry.Kind, entry.CreatedUtc, entry.ChangedUtc, entry.PasswordChangedUtc)));
+        // The file has no dates, so nobody knows how old the passwords are.
+        Assert.All(file.Entries, entry => Assert.Equal((EntryKind.Login, Now, Now, default), (entry.Kind, entry.CreatedUtc, entry.ChangedUtc, entry.PasswordChangedUtc)));
 
         Assert.Equal("fake-1", Text(Single(Fixture("import-chrome-old.csv")).Password));
     }
@@ -103,7 +104,7 @@ public sealed class EntryImportTests
         Assert.Equal(("Bitwarden", 3, 0, 1), (file.Source, file.Entries.Count, file.Unreadable, file.CodesLeftOut));
         var (login, note, other) = (file.Entries[0], file.Entries[1], file.Entries[2]);
         Assert.Equal((EntryKind.Login, "Example", "Work", true, "ada", "fake,1"), (login.Kind, login.Title, login.Folder, login.Favourite, login.User, Text(login.Password)));
-        Assert.Equal("A note\n\nPIN: 0000\nColour: blue", Text(login.Notes));
+        Assert.Equal("A note\n\nPIN: 0000\nColour: blue\n2-step code not imported", Text(login.Notes));
         Assert.Equal(["https://example.com/login", "https://maps.example/@48.2,16.3,15z", "shop.example"], login.Websites);
         Assert.Equal((EntryKind.Note, "Door", "", false, "Line 1\nLine 2"), (note.Kind, note.Title, note.Folder, note.Favourite, Text(note.Notes)));
         Assert.Equal("other.example", other.Title);
@@ -120,7 +121,7 @@ public sealed class EntryImportTests
         var login = file.Entries[0];
         Assert.Equal((EntryKind.Login, "Example", "Work", true, "ada@example.com", "fake \"1\" 🎉"), (login.Kind, login.Title, login.Folder, login.Favourite, login.User, Text(login.Password)));
         Assert.Equal(["https://example.com/login", "androidapp://com.example.app"], login.Websites);
-        Assert.Equal("First line\nSecond line\n\nCustomer: 4711\nPIN: 0000\nNewsletter: false\nEmpty:\nPasskey not imported: example.com", Text(login.Notes));
+        Assert.Equal("First line\nSecond line\n\nCustomer: 4711\nPIN: 0000\nNewsletter: false\nEmpty:\n2-step code not imported\nPasskey not imported: example.com", Text(login.Notes));
         // Newest first, though the file has them the other way round.
         Assert.Equal([("old-fake é", 2024), ("older-fake", 2022)], login.OldPasswords.Select(old => (Text(old.Password), old.ReplacedUtc.Year)));
         Assert.Equal(new DateTime(2024, 5, 1, 10, 0, 0, DateTimeKind.Utc), login.PasswordChangedUtc);
@@ -334,7 +335,7 @@ public sealed class EntryImportTests
     [InlineData("a.example,b.example/x", "a.example|b.example/x")]
     [InlineData("https://a.example/?ids=1,2,3", "https://a.example/?ids=1,2,3")]
     [InlineData("https://a.example/?q=x,y z,1.5", "https://a.example/?q=x,y z,1.5")]
-    [InlineData("https://a.example,,https://a.example", "https://a.example,|https://a.example")]
+    [InlineData("https://a.example,,https://b.example,", "https://a.example|https://b.example")]
     [InlineData("", "")]
     public void A_comma_inside_an_address_does_not_split_it(string uris, string expected) =>
         Assert.Equal(expected, string.Join('|', Single($"{BitwardenHeader},,login,x,,,0,\"{uris}\",ada,fake-1,").Websites));
@@ -353,17 +354,20 @@ public sealed class EntryImportTests
 
     [Theory]
     [InlineData("1600000000000", 2020)]
-    [InlineData("", 2026)]
-    [InlineData("0", 2026)]
-    [InlineData("-1", 2026)]
-    [InlineData("soon", 2026)]
-    [InlineData("1600000000000x", 2026)]
-    [InlineData("9223372036854775807", 2026)]
-    [InlineData("99999999999999999999999", 2026)]
+    [InlineData("", 1)]
+    [InlineData("0", 1)]
+    [InlineData("-1", 1)]
+    [InlineData("soon", 1)]
+    [InlineData("1600000000000x", 1)]
+    [InlineData("9223372036854775807", 1)]
+    [InlineData("99999999999999999999999", 1)]
     // In the future.
-    [InlineData("4000000000000", 2026)]
-    public void A_date_that_makes_no_sense_becomes_today(string time, int year) =>
-        Assert.Equal(year, Single($"url,username,password,httpRealm,formActionOrigin,guid,timeCreated,timeLastUsed,timePasswordChanged\nhttps://example.com,ada,fake-1,,,,{time},{time},{time}").PasswordChangedUtc.Year);
+    [InlineData("4000000000000", 1)]
+    public void A_date_that_makes_no_sense_is_unknown(string time, int year)
+    {
+        var entry = Single($"url,username,password,httpRealm,formActionOrigin,guid,timeCreated,timeLastUsed,timePasswordChanged\nhttps://example.com,ada,fake-1,,,,{time},{time},{time}");
+        Assert.Equal((year, year == 1 ? Now : entry.PasswordChangedUtc), (entry.PasswordChangedUtc.Year, entry.CreatedUtc));
+    }
 
     // JSON
 
@@ -381,7 +385,6 @@ public sealed class EntryImportTests
     [InlineData("""{"type":1,"fields":{}},{"type":1,"fields":[[]]},{"type":1,"fields":[{"value":5}]},{"type":1,"fields":[{"type":"x"}]}""", 4)]
     [InlineData("""{"type":1,"passwordHistory":[{"password":"fake"},{"password":5}]}""", 1)]
     [InlineData("""{"type":1,"login":{"password":"\u0000"}},{"type":1,"name":"\ud800"},{"type":3,"card":{"number":"\udc00"}}""", 3)]
-    [InlineData("""{"type":4,"identity":{"nested":{"a":1}}}""", 1)]
     public void An_item_that_makes_no_sense_is_counted_and_the_others_are_read(string items, int unreadable)
     {
         const string Good = """{"type":1,"name":"Example","login":{"password":"fake-1"}}""";
@@ -442,8 +445,8 @@ public sealed class EntryImportTests
         Assert.Equal(2022, Single(Item("""
             "passwordHistory":[{"lastUsedDate":"2021-06-01T00:00:00Z","password":"a"},{"lastUsedDate":"2022-06-01T02:00:00+02:00","password":"b"},{"lastUsedDate":"2023-01-01T00:00:00Z","password":""}],
             """ + Created)).PasswordChangedUtc.Year);
-        Assert.Equal(2026, Single(Item("\"type\":1,\"creationDate\":\"yesterday\"")).PasswordChangedUtc.Year);
-        Assert.Equal(2026, Single(Item("\"type\":1,\"creationDate\":\"2999-01-01T00:00:00Z\"")).PasswordChangedUtc.Year);
+        Assert.Equal(1, Single(Item("\"type\":1,\"creationDate\":\"yesterday\"")).PasswordChangedUtc.Year);
+        Assert.Equal(1, Single(Item("\"type\":1,\"creationDate\":\"2999-01-01T00:00:00Z\"")).PasswordChangedUtc.Year);
     }
 
     [Theory]
@@ -477,6 +480,194 @@ public sealed class EntryImportTests
         var card = Single(Item($$""" "type":3,"card":{"expMonth":"{{month}}","expYear":"{{year}}"} """));
         Assert.Equal((expiry, notes), (card.Expiry, Text(card.Notes)));
     }
+
+    [Theory]
+    [InlineData("https://a.example,192.168.0.1", "https://a.example|192.168.0.1")]
+    [InlineData("https://a.example/login,192.168.0.1/admin", "https://a.example/login|192.168.0.1/admin")]
+    [InlineData("https://a.example/login,localhost", "https://a.example/login|localhost")]
+    [InlineData("https://a.example/login,localhost:8080/x", "https://a.example/login|localhost:8080/x")]
+    [InlineData("https://a.example/login,nas:8080", "https://a.example/login|nas:8080")]
+    [InlineData("https://a.example,nas/admin", "https://a.example|nas/admin")]
+    [InlineData("nas:8080,router", "nas:8080|router")]
+    // These could just as well be one address.
+    [InlineData("https://a.example/Vienna,Austria/map", "https://a.example/Vienna,Austria/map")]
+    [InlineData("https://a.example/?ids=1.2,3.4&t=1,12:30", "https://a.example/?ids=1.2,3.4&t=1,12:30")]
+    // A pattern.
+    [InlineData("^https://a{1,3}", "^https://a{1,3}")]
+    public void Addresses_without_a_scheme_are_told_apart_where_that_is_possible(string uris, string expected) =>
+        Assert.Equal(expected, string.Join('|', Single($"{BitwardenHeader},,login,x,,,0,\"{uris}\",ada,fake-1,").Websites));
+
+    [Fact]
+    public void Websites_that_differ_in_upper_and_lower_case_are_kept() =>
+        Assert.Equal(["https://a.example/AbC", "https://a.example/aBc"], Single(Item("""
+            "type":1,"login":{"uris":[{"uri":"https://a.example/AbC"},{"uri":"https://a.example/aBc"},{"uri":"https://a.example/AbC"}]}
+            """)).Websites);
+
+    // Text on one line
+
+    [Theory]
+    [InlineData(" a\tb\r\nc ", "a b  c")]
+    [InlineData("a\u2028b\u2029c", "a b c")]
+    // Turned around, "gpj.exe" would look like "exe.jpg".
+    [InlineData("\u202Egpj.exe", "gpj.exe")]
+    [InlineData("a\u200Bb\u00ADc\uFEFFd\u2066e", "abcde")]
+    [InlineData("\u200F ada \u200E", "ada")]
+    // Joiners stay: Persian and many emoji need them.
+    [InlineData("می\u200Cخواهم 👩\u200D💻", "می\u200Cخواهم 👩\u200D💻")]
+    public void Names_are_one_line_without_anything_hidden(string text, string expected)
+    {
+        var login = Single($"{BitwardenHeader}\"{text}\",,login,\"{text}\",,,0,\"{text}\",\"{text}\",fake-1,");
+        Assert.Equal((expected, expected, expected), (login.Title, login.Folder, login.User));
+        Assert.Equal(expected, login.Websites[0]);
+        Assert.Equal(expected, Single(Item($$""" "type":3,"name":"x","card":{"cardholderName":{{System.Text.Json.JsonSerializer.Serialize(text)}}} """)).Holder);
+        // What isn't shown on one line stays exactly as it is.
+        Assert.Equal(text, Text(Single($"{ChromeHeader}a,https://a.example,ada,\"{text}\",").Password));
+        Assert.Equal(text, Text(Single($"{ChromeHeader}a,https://a.example,ada,x,\"{text}\"").Notes));
+    }
+
+    [Theory]
+    [InlineData("\u200B")]
+    [InlineData("\u200D\u200C")]
+    [InlineData("\u202E \u2028")]
+    [InlineData("\u0301")]
+    public void A_title_that_nobody_can_see_counts_as_empty(string title)
+    {
+        Assert.Equal("a.example", Single($"{ChromeHeader}{title},https://a.example,ada,fake-1,").Title);
+        Assert.Equal("Untitled", Single($"{ChromeHeader}{title},,{title},fake-1,").Title);
+    }
+
+    // What is left out
+
+    [Fact]
+    public void A_code_leaves_a_line_in_the_notes_but_never_its_secret()
+    {
+        const string Secret = "JBSWY3DPEHPK3PXP";
+        foreach (var text in new[]
+        {
+            Item($$""" "type":1,"name":"Shop","notes":"Mine","login":{"password":"fake-1","totp":"{{Secret}}"} """),
+            $"{BitwardenHeader},,login,Shop,Mine,,0,,,fake-1,{Secret}"
+        })
+        {
+            var file = Read(text);
+            Assert.Equal("Mine\n\n2-step code not imported", Text(file.Entries[0].Notes));
+            Assert.Equal(["Shop"], file.Named(LeftOutKind.Code));
+            Assert.DoesNotContain(Secret, Describe(file.Entries));
+        }
+    }
+
+    [Theory]
+    [InlineData("\"type\":1,\"login\":{\"fido2Credentials\":[{\"rpId\":\"a.example\"},{\"rpId\":\"b.example\"}]}", LeftOutKind.Passkey, "Passkey not imported: a.example\nPasskey not imported: b.example")]
+    [InlineData("\"type\":1,\"login\":{\"fido2Credentials\":[{}]}", LeftOutKind.Passkey, "")]
+    [InlineData("\"type\":1,\"reprompt\":1", LeftOutKind.Reprompt, "")]
+    [InlineData("\"type\":3,\"reprompt\":1", LeftOutKind.Reprompt, "")]
+    [InlineData("\"type\":1,\"attachments\":[{\"fileName\":\"fake.pdf\"}]", LeftOutKind.Details, "")]
+    [InlineData("\"type\":2,\"later\":\"x\"", LeftOutKind.Details, "")]
+    [InlineData("\"type\":1,\"login\":{\"later\":{\"a\":1}}", LeftOutKind.Details, "")]
+    [InlineData("\"type\":3,\"card\":{\"later\":[1]}", LeftOutKind.Details, "")]
+    [InlineData("\"type\":4,\"identity\":{\"firstName\":\"Ada\",\"nested\":{\"a\":1}}", LeftOutKind.Details, "First name: Ada")]
+    [InlineData("\"type\":9,\"later\":[{\"a\":1}]", LeftOutKind.Details, "")]
+    public void What_an_item_has_no_place_for_is_named(string item, LeftOutKind kind, string notes)
+    {
+        var file = Read(Item(item + ",\"name\":\"Shop\""));
+        Assert.Equal(notes, Text(file.Entries[0].Notes));
+        var leftOut = Assert.Single(file.LeftOut);
+        Assert.Equal(kind, leftOut.Kind);
+        Assert.Equal(["Shop"], leftOut.Names);
+    }
+
+    [Theory]
+    [InlineData("\"type\":1,\"reprompt\":0,\"later\":null,\"other\":[],\"more\":{},\"last\":\"\",\"no\":false,\"none\":0,\"login\":{\"totp\":\"\",\"fido2Credentials\":[],\"later\":null}")]
+    [InlineData("\"type\":1,\"id\":\"x\",\"organizationId\":\"x\",\"key\":\"x\",\"deletedDate\":\"2026-01-01T00:00:00Z\",\"archivedDate\":\"2026-01-01T00:00:00Z\"")]
+    [InlineData("\"type\":1,\"login\":{\"httpAuthenticationEnabled\":true,\"autofillOnPageLoad\":true,\"passwordRevisionDate\":\"2026-01-01T00:00:00Z\",\"uris\":[{\"uri\":\"https://a.example\",\"match\":5}]}")]
+    [InlineData("\"type\":2,\"secureNote\":{\"type\":0}")]
+    public void Nothing_is_said_about_what_is_empty_or_trivial(string item) => Assert.Empty(Read(Item(item)).LeftOut);
+
+    // A driver's licence and a passport, which came after the first six types, and one that isn't there yet.
+    [Theory]
+    [InlineData("\"type\":7,\"driversLicense\":{\"firstName\":\"Ada\",\"licenseNumber\":\"X0\"}", "First name: Ada\nLicense number: X0")]
+    [InlineData("\"type\":8,\"passport\":{\"surname\":\"Example\",\"issueDate\":\"2026-01-01\"}", "Surname: Example\nIssue date: 2026-01-01")]
+    [InlineData("\"type\":99,\"later\":{\"count\":12,\"active\":true,\"open\":false,\"empty\":null,\"blank\":\"\"},\"secret\":\"x\"", "Count: 12\nActive: true\nOpen: false\nSecret: x")]
+    public void Newer_kinds_of_items_become_notes_with_everything_in_them(string item, string notes)
+    {
+        var file = Read(Item(item + ",\"name\":\"x\""));
+        Assert.Equal((EntryKind.Note, notes), (file.Entries[0].Kind, Text(file.Entries[0].Notes)));
+        Assert.Empty(file.LeftOut);
+    }
+
+    [Fact]
+    public void Unknown_details_of_a_card_go_to_the_notes() =>
+        Assert.Equal("Brand: Visa\nPIN: 0000", Text(Single(Item("""
+            "type":3,"card":{"brand":"Visa","number":"4111111111111111","pin":"0000","code":null}
+            """)).Notes));
+
+    // Bitwarden keeps old values of hidden fields next to the old passwords.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_old_value_of_a_hidden_field_is_no_old_password(bool fieldsFirst)
+    {
+        const string History = """
+            "passwordHistory":[{"lastUsedDate":"2026-06-01T00:00:00Z","password":"PIN: 1234"},{"lastUsedDate":"2021-06-01T00:00:00Z","password":"old-fake"},{"lastUsedDate":"2026-07-01T00:00:00Z","password":"PINK: x"}]
+            """;
+        const string Fields = """ "fields":[{"name":"PIN","value":"9999","type":1},{"name":"PINK","value":"y","type":0}] """;
+        var login = Single(Item($"\"type\":1,\"creationDate\":\"2018-01-01T00:00:00Z\",{(fieldsFirst ? Fields + "," + History : History + "," + Fields)}"));
+        // The second one looks like it, but its field isn't hidden.
+        Assert.Equal(["PINK: x", "old-fake"], login.OldPasswords.Select(old => Text(old.Password)));
+        Assert.Equal("PIN: 9999\nPINK: y\nOld value: PIN: 1234", Text(login.Notes));
+        Assert.Equal(new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc), login.PasswordChangedUtc);
+
+        login = Single(Item($$"""
+            "type":1,"creationDate":"2018-01-01T00:00:00Z","passwordHistory":[{"lastUsedDate":"2026-06-01T00:00:00Z","password":"PIN: 1234"}],{{Fields}}
+            """));
+        Assert.Equal((2018, 0), (login.PasswordChangedUtc.Year, login.OldPasswords.Count));
+    }
+
+    [Theory]
+    [InlineData("\"type\":2,\"notes\":\"Mine\"", "Mine\n\nOld value: PIN: 1234")]
+    [InlineData("\"type\":3", "Old value: PIN: 1234")]
+    [InlineData("\"type\":4,\"identity\":{\"firstName\":\"Ada\"}", "First name: Ada\nOld value: PIN: 1234")]
+    public void The_history_of_cards_notes_and_identities_goes_to_the_notes(string item, string notes)
+    {
+        var entry = Single(Item(item + ",\"passwordHistory\":[{\"lastUsedDate\":\"2026-06-01T00:00:00Z\",\"password\":\"PIN: 1234\"}]"));
+        Assert.Equal(notes, Text(entry.Notes));
+        Assert.Empty(entry.OldPasswords);
+    }
+
+    [Fact]
+    public void Unknown_columns_are_counted_when_there_is_something_in_them()
+    {
+        var file = Read("type,name,notes,login_uri,login_username,login_password,reprompt,archivedDate,later\n"
+            + "login,Shop,,,ada,fake-1,1,2026-01-01,\nlogin,Mail,,,ada,fake-2,0,,x\nnote,Door,,,,,,,x");
+        Assert.Equal(["Shop"], file.Named(LeftOutKind.Reprompt));
+        Assert.Equal(["Mail", "Door"], file.Named(LeftOutKind.Details));
+        Assert.Equal(2, file.LeftOut.Count);
+
+        file = Read("url,username,password,httpRealm,formActionOrigin,guid,timeCreated,timeLastUsed,timePasswordChanged,later\nhttps://a.example,ada,fake-1,Router,https://b.example,{1},1,1,1,x");
+        Assert.Equal("Sign-in window: Router", Text(file.Entries[0].Notes));
+        Assert.Equal(["a.example"], Assert.Single(file.LeftOut).Names);
+    }
+
+    [Fact]
+    public void An_unreadable_row_is_named_by_its_title_or_its_place()
+    {
+        var file = Read($"{BitwardenHeader},,login,Fine,,,0,,ada,fake-1,\n\n,,card,Visa,,,0,,,,\n,,login,Cut off,,,0,,ada\n,,card,\u200B,,,0,,,,\n,,login,a\0,,,0,,ada,fake-1,");
+        Assert.Equal(["Visa", "Cut off", "row 6", "row 7"], file.Named(LeftOutKind.Unreadable));
+
+        // The comma has no quotes, so half a password stands where the title should be.
+        file = Read("username,password,name,url\nada,fa,ke,Shop,https://a.example");
+        Assert.Equal(["row 2"], file.Named(LeftOutKind.Unreadable));
+    }
+
+    [Fact]
+    public void An_unreadable_item_is_named_by_its_title_or_its_place()
+    {
+        var file = Read("""{"encrypted":false,"items":[{"type":2},{"type":1,"login":5,"name":"Shop"},5,{"type":0,"name":"\ud800"},{"type":0,"name":""},{"type":0,"name":5}]}""");
+        Assert.Equal(["Shop", "item 3", "item 4", "item 5", "item 6"], file.Named(LeftOutKind.Unreadable));
+    }
+
+    [Fact]
+    public void Only_a_table_from_Bitwarden_has_a_better_version() =>
+        Assert.Equal(["import-bitwarden.csv", "import-bitwarden-organisation.csv"], FixtureNames.Where(name => Read(Fixture(name)).IsPartial));
 
     // Limits
 
@@ -602,13 +793,13 @@ public sealed class EntryImportTests
     public void A_file_that_is_given_up_half_way_leaves_nothing_behind()
     {
         var (lost, kept) = (Login(), Login());
-        using (var list = new ImportList("x")) list.Add(lost, false);
+        using (var list = new ImportList("x")) list.Add(lost, []);
         Assert.All(new EntryItems().SecretsOf(lost), secret => Assert.DoesNotContain(secret, value => value != 0));
 
         using (var list = new ImportList("x"))
         {
-            list.Add(kept, true);
-            list.Add(null, true);
+            list.Add(kept, [LeftOutKind.Code]);
+            list.AddUnreadable("row 2");
             Assert.Equal((1, 1, 1), list.Finish() is var file ? (file.Entries.Count, file.Unreadable, file.CodesLeftOut) : default);
         }
         Assert.Equal("not-a-real-password"u8, kept.Password);
@@ -727,7 +918,8 @@ public sealed class EntryImportTests
         Assert.Equal(1, Read(ChromeHeader + "a,b,c," + new string('x', Size)).Unreadable);
         Assert.Equal(1, Read(ChromeHeader + "a,b,c,\"" + new string('"', Size) + "\"").Unreadable);
         Assert.Empty(Read(ChromeHeader + new string(',', Size)).Entries);
-        Assert.Equal(1, Read(BitwardenHeader + ",,login,x,,,0,\"" + new string(',', Size) + "\",a,b,").Unreadable);
+        Assert.Empty(Assert.Single(Read(BitwardenHeader + ",,login,x,,,0,\"" + new string(',', Size) + "\",a,b,").Entries).Websites);
+        Assert.Equal(1, Read(BitwardenHeader + ",,login,x,,,0,\"a/" + Many("b,") + "\",a,b,").Unreadable);
         Assert.Single(Read(BitwardenHeader + ",,login,x,,,0,\"" + Many("a.example,") + "\",a,b,").Entries);
         Assert.Equal(Unknown, Problem(new string(',', Size)));
         Assert.Equal(Unknown, Problem(new string('"', Size)));
@@ -782,5 +974,15 @@ public sealed class EntryImportTests
     {
         EntryImport.CheckSize(ImportLimits.MaxFileSize);
         Assert.Contains("too big", Assert.Throws<IOException>(() => EntryImport.CheckSize(ImportLimits.MaxFileSize + 1L)).Message);
+    }
+}
+
+internal static class LeftOutCounts
+{
+    extension(ImportedFile file)
+    {
+        public int Unreadable => file.Named(LeftOutKind.Unreadable).Count;
+        public int CodesLeftOut => file.Named(LeftOutKind.Code).Count;
+        public IReadOnlyList<string> Named(LeftOutKind kind) => file.LeftOut.SingleOrDefault(leftOut => leftOut.Kind == kind)?.Names ?? [];
     }
 }

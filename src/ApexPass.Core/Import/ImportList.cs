@@ -4,26 +4,46 @@ namespace ApexPass.Core;
 internal sealed class ImportList(string source) : IDisposable
 {
     private readonly List<Entry> _entries = [];
-    private int _unreadable, _codes;
+    private readonly SortedDictionary<LeftOutKind, List<string>> _leftOut = [];
+    private int _unreadable;
     private bool _finished;
 
-    // Null stands for something that couldn't be read. Those count towards the limit too, so a file full of rubbish ends early.
-    public void Add(Entry? entry, bool hadCode)
+    public bool IsPartial { get; init; }
+
+    public void Add(Entry entry, IEnumerable<LeftOutKind> leftOut)
     {
-        if (entry is null) _unreadable++;
-        else _entries.Add(entry);
-        if (entry is not null && hadCode) _codes++;
-        if (_entries.Count + _unreadable > ImportLimits.MaxEntries) throw ImportProblem.TooMany();
+        _entries.Add(entry);
+        foreach (var kind in leftOut) LeaveOut(kind, entry.Title);
+        CheckCount();
+    }
+
+    // Those count towards the limit too, so a file full of rubbish ends early.
+    public void AddUnreadable(string name)
+    {
+        _unreadable++;
+        LeaveOut(LeftOutKind.Unreadable, name);
+        CheckCount();
     }
 
     public ImportedFile Finish()
     {
         _finished = true;
-        return new ImportedFile(source, _entries, _unreadable, _codes);
+        return new ImportedFile(source, _entries, [.. _leftOut.Select(kind => new LeftOut(kind.Key, kind.Value))]) { IsPartial = IsPartial };
     }
 
     public void Dispose()
     {
         if (!_finished) _entries.ForEach(ImportedFile.Wipe);
+    }
+
+    private void LeaveOut(LeftOutKind kind, string name)
+    {
+        if (!_leftOut.TryGetValue(kind, out var names)) _leftOut[kind] = names = [];
+        names.Add(name);
+    }
+
+    private void CheckCount()
+    {
+        if (_entries.Count + _unreadable > ImportLimits.MaxEntries) throw ImportProblem.TooMany();
     }
 }

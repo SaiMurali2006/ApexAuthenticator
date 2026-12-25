@@ -68,8 +68,27 @@ public sealed class PasswordHealthTests
     public void Old_means_more_than_two_years()
     {
         var limit = Now.AddYears(-2);
-        var report = PasswordHealth.Check([Login("Exactly", Strong + "1", limit), Login("Older", Strong + "2", limit.AddSeconds(-1)), Login("Ancient", Strong + "3", DateTime.MinValue)], Now);
+        var report = PasswordHealth.Check([Login("Exactly", Strong + "1", limit), Login("Older", Strong + "2", limit.AddSeconds(-1)), Login("Ancient", Strong + "3", DateTime.UnixEpoch), Login("Unknown", Strong + "4", default(DateTime))], Now);
         Assert.Equal(["Ancient", "Older"], Titles(report.Old));
+        Assert.Equal(1, report.UnknownAge);
+    }
+
+    [Fact]
+    public void An_unknown_age_is_neither_old_nor_recent()
+    {
+        Entry Known(int i) => Login($"Known {i}", Strong + i);
+        Entry Unknown(int i) => Login($"Unknown {i}", Strong + "x" + i, default(DateTime));
+        static string Said(params Entry[] entries) => PasswordHealth.Check(entries, Now) is var report && report.NothingToFix ? $"{report.AllClear} {report.AgeNote}".TrimEnd() : "";
+
+        Assert.Equal("There are no passwords in your list yet.", Said());
+        Assert.Equal("Your password is strong and recent.", Said(Known(1)));
+        Assert.Equal("Your password is strong. The age of 1 password is unknown, because the file it came from has no dates.", Said(Unknown(1)));
+        Assert.Equal("All 2 passwords are strong, different and recent.", Said(Known(1), Known(2)));
+        Assert.Equal("All 3 passwords are strong and different. The age of 2 passwords is unknown, because the file they came from has no dates.", Said(Known(1), Unknown(1), Unknown(2)));
+
+        Assert.False(PasswordHealth.Check([Login("Weak", "123456", default(DateTime))], Now).NothingToFix);
+        Assert.False(PasswordHealth.Check([Unknown(1), Unknown(1)], Now).NothingToFix);
+        Assert.False(PasswordHealth.Check([Login("Old", Strong, DateTime.UnixEpoch)], Now).NothingToFix);
     }
 
     [Fact]
