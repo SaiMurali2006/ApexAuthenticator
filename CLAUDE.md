@@ -19,7 +19,7 @@ dotnet run --project src/ApexAuth         # or src/ApexPass
 ```
 Debug builds only: `APEXAUTH_DATA_DIR` redirects all data files, `APEXAUTH_ALLOW_CAPTURE=1` permits screenshots. ApexPass has `APEXPASS_DATA_DIR` and `APEXPASS_ALLOW_CAPTURE`. **Always set the data folder when testing**, so the real vaults in `%APPDATA%\ApexAuth` and `%APPDATA%\ApexPass` are never touched.
 
-Building the solution and building one project write to different folders: `bin/x64/Debug` and `bin/Debug`. Start the copy you just built.
+`src/Apex.WindowsApp.props` keeps parts of WinUI that no app uses out of the app folder. A missing part shows only when an app runs, never in a test, so start both apps after changing it.
 
 ## Layout
 ```

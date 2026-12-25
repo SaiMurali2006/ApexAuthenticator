@@ -8,9 +8,14 @@
     <SelfContained>false</SelfContained>
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- The same folders whether the solution (x64) or one project (AnyCPU) is built. -->
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
     <!-- WinUI only: the full Microsoft.WindowsAppSDK package adds 60 MB of AI, search and widget components. -->
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <!-- WinUI asks for an embedded browser. No Apex app shows a web page, and an offline app shouldn't carry one. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" ExcludeAssets="all" />
   </ItemGroup>
 </Project>

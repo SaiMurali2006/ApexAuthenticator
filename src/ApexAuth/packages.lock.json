@@ -2,6 +2,12 @@
   "version": 1,
   "dependencies": {
     "net10.0-windows10.0.22621": {
+      "Microsoft.Web.WebView2": {
+        "type": "Direct",
+        "requested": "[1.0.3719.77, )",
+        "resolved": "1.0.3719.77",
+        "contentHash": "t+ucyKw5NTwMjsUrDF6R9Lk40lpcKQD1/HgyGFxl49tdA4h9dKlsj6FYGEmDRpFNfnTpENuTypMcdbrlkqBdDA=="
+      },
       "Microsoft.WindowsAppSDK.WinUI": {
         "type": "Direct",
         "requested": "[2.7.2, )",
@@ -18,11 +24,6 @@
         "type": "Transitive",
         "resolved": "1.0.22",
         "contentHash": "KPD9SloJFclrsjnhABu7dzWrcyYkwPbvx5l1gRSPAX/0n+OBtSiVCKtGFv4n+ecWUHU0tCG9LSSwoZZx673zBQ=="
-      },
-      "Microsoft.Web.WebView2": {
-        "type": "Transitive",
-        "resolved": "1.0.3719.77",
-        "contentHash": "t+ucyKw5NTwMjsUrDF6R9Lk40lpcKQD1/HgyGFxl49tdA4h9dKlsj6FYGEmDRpFNfnTpENuTypMcdbrlkqBdDA=="
       },
       "Microsoft.Windows.SDK.BuildTools": {
         "type": "Transitive",
@@ -89,6 +90,7 @@
       "apex.platform.windows": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Web.WebView2": "[1.0.3719.77, )",
           "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
         }
       },
@@ -106,6 +108,7 @@
           "Apex.Platform.Windows": "[2.0.0, )",
           "Apex.UI.Windows": "[2.0.0, )",
           "Apex.Vault": "[2.0.0, )",
+          "Microsoft.Web.WebView2": "[1.0.3719.77, )",
           "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
         }
       },
@@ -113,6 +116,7 @@
         "type": "Project",
         "dependencies": {
           "Apex.Design": "[2.0.0, )",
+          "Microsoft.Web.WebView2": "[1.0.3719.77, )",
           "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
         }
       },
@@ -133,15 +137,16 @@
       }
     },
     "net10.0-windows10.0.22621/win-x64": {
+      "Microsoft.Web.WebView2": {
+        "type": "Direct",
+        "requested": "[1.0.3719.77, )",
+        "resolved": "1.0.3719.77",
+        "contentHash": "t+ucyKw5NTwMjsUrDF6R9Lk40lpcKQD1/HgyGFxl49tdA4h9dKlsj6FYGEmDRpFNfnTpENuTypMcdbrlkqBdDA=="
+      },
       "libsodium": {
         "type": "Transitive",
         "resolved": "1.0.22",
         "contentHash": "KPD9SloJFclrsjnhABu7dzWrcyYkwPbvx5l1gRSPAX/0n+OBtSiVCKtGFv4n+ecWUHU0tCG9LSSwoZZx673zBQ=="
-      },
-      "Microsoft.Web.WebView2": {
-        "type": "Transitive",
-        "resolved": "1.0.3719.77",
-        "contentHash": "t+ucyKw5NTwMjsUrDF6R9Lk40lpcKQD1/HgyGFxl49tdA4h9dKlsj6FYGEmDRpFNfnTpENuTypMcdbrlkqBdDA=="
       },
       "Microsoft.WindowsAppSDK.Foundation": {
         "type": "Transitive",

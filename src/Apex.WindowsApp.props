@@ -7,4 +7,15 @@
     <ApplicationManifest>$(MSBuildThisFileDirectory)Apex.WindowsApp.manifest</ApplicationManifest>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
   </PropertyGroup>
+  <!-- WinUI brings its texts in 86 languages and parts that no Apex app uses. The apps are in English. -->
+  <Target Name="LeaveOutUnusedParts" BeforeTargets="AddMicrosoftWindowsAppSDKPayloadFilesFromComponents" DependsOnTargets="GetWindowsAppSDKNativePlatform">
+    <ItemGroup>
+      <_Kit Include="@(WindowsAppSdkComponentPackages -> '%(Identity)runtimes-framework\win-$(NativePlatform)\native\')" />
+      <MicrosoftWindowsAppSDKFilesExcluded Include="%(_Kit.Identity)**\*.mui" Exclude="%(_Kit.Identity)en-us\*.mui" />
+      <!-- Descriptions for compilers -->
+      <MicrosoftWindowsAppSDKFilesExcluded Include="%(_Kit.Identity)**\*.winmd;%(WindowsAppSdkComponentPackages.Identity)metadata\**\*.winmd" />
+      <!-- 3D scenes, the map control, restarting and push notifications -->
+      <MicrosoftWindowsAppSDKFilesExcluded Include="%(_Kit.Identity)DwmSceneI.dll;%(_Kit.Identity)**\map.html;%(_Kit.Identity)RestartAgent.exe;%(_Kit.Identity)PushNotificationsLongRunningTask.ProxyStub.dll" />
+    </ItemGroup>
+  </Target>
 </Project>
