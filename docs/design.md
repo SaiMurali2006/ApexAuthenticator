@@ -401,7 +401,7 @@ A rounded square in the accent with a shield on it, in `On`. Flat: no gradient, 
 - As an icon, the square leaves 3.5% free on every side, at least 1 px. Its corners are 27% of its size.
 - The mark in the window uses `Fill`. The tray and window icon use the accent as the user picked it and change with it. Their shape is white or near-black by step 2 [above](#the-accent).
 
-In this repo, the shield is in `src/Apex.Design/AppMark.cs`, and an app only gives it the path of its sign. `docs/images/logo.svg` and the two `Assets/AppIcon.ico` are copies: make them again when the shield or a sign changes.
+In this repo, the shield is in `src/Apex.Design/AppMark.cs`, and an app only gives it the path of its sign. The two logos in `docs/images` and the two `Assets/AppIcon.ico` are copies: make them again when the shield or a sign changes.
 
 ## Changelog
 

@@ -92,7 +92,7 @@ Every field is always there, also the ones that belong to another kind. Times ar
 | `password` | Secret | 10,000 bytes |
 | `websites` | List of texts | 100, each 5,000 characters |
 | `oldPasswords` | List of `password` (secret) and `replacedUtc`, newest first | 100. The app keeps 5 when a password changes. |
-| `passwordChangedUtc` | When the password was last changed | |
+| `passwordChangedUtc` | When the password was last changed | The year 1 when nobody knows, as after some imports |
 | `cardNumber` | Secret, digits | 19 digits |
 | `securityCode` | Secret, digits | 4 digits |
 | `expiry` | `MM/YY` or empty | |

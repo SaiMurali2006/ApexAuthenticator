@@ -2,27 +2,11 @@
 
 Work from top to bottom. Read [CLAUDE.md](CLAUDE.md) first. Remove an item when it is done and checked in the running app.
 
-## Next: finish ApexPass
-
-- [ ] **Merge the import fixes.** They are done and tested on the branch `worktree-agent-abccd20049c8cde0d`. One conflict, in `src/ApexPass.Core/README.md`: keep the rows of both sides. Read the diff first. "Ask for the master password again" alone shouldn't make the app say that the file has to be kept (`ImportText.After`).
-- [ ] **Finish the review of the list and the dialogs.** It was stopped before it reported anything.
-- [ ] Look at the new marks in both apps, in the title bar, on the lock screen and in the tray, in light and dark.
-- [ ] Run every test and a Release build, then try both apps by hand.
-- [ ] README: it only covers ApexAuth, and its pictures show the old look.
-
-## Next: the new look
-
-The owner has seen before and after pictures and said yes. Do it in the shared modules, so that both apps get it: `ThemeColors.cs`, `AvatarColors.cs`, `Tokens.xaml`, and the tables, tiles and changelog in `docs/design.md`.
-
-- [ ] **Light:** `Window` `#F5F5F8`, `Card` `#FFFFFF`, `CardHover` `#F9F9FC`, `CardStroke` `#1A1A2E14`, `Overlay` and `Toast` `#FFFFFF`, `Track` `#1A1A2E17`, `Text` `#17171D`, `MutedText` `#63636F`, `Danger` `#DC1041`, `DangerFill` `#E31F46` (hover and pressed a little darker), `Warning` `#A95B00`, `Success` `#007F4E`. Letter tiles: L 0.935 and C 0.042, their letters L 0.5 and C 0.15.
-- [ ] **Dark:** `Window` `#17171B`, `CardStroke` `#FFFFFF12`, `Overlay` `#232328`, `Toast` `#2E2E35`. The rest stays.
-- [ ] **Window material:** `MicaKind.Base` instead of `BaseAlt` in `ThemeService.cs`, which is brighter in light. A faint shadow under the cards in light, as in the pictures.
-
 ## 1. Check by hand
 
 None of this has been tested on a real device:
 
-- [ ] Mouse clicks everywhere, once more after the split into modules
+- [ ] Mouse clicks everywhere in both apps, once more after the split into modules and the new look
 - [ ] Windows Hello: turn on, lock, unlock, cancel, confirm a new recovery phrase, turn off
 - [ ] Scan a "Move to phone" code with Google Authenticator
 - [ ] Tray icon: left click, right click, menu
@@ -54,4 +38,7 @@ Ask the owner before starting any of these.
 
 - A version 1 vault can't be opened from a read-only folder or a full disk, because the upgrade is saved first.
 - Starting the app in the moment it is closing does nothing.
+- ApexPass imports: two entries that differ only in their folder count as the same, so a browser file imported again after sorting adds nothing twice. 2-step codes and passkeys aren't taken over, and the app names the entries they belong to.
+- Restoring an older ApexPass backup into a newer vault adds entries that were changed since then as a second copy.
+- Pressing "Cancel" in the ApexPass editor in the moment it is saving doesn't stop the save.
 - One early build sometimes failed to start. It never happened again in 60 starts of the final build. The error message now shows a code.
