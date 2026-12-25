@@ -31,10 +31,13 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
     private static readonly (string Stock, string Ours)[] SharedKeys =
     [
         ("ContentDialogBackground", "ApexOverlayBrush"), ("ContentDialogBorderBrush", "ApexCardStrokeBrush"),
+        ("ButtonBackground", "ApexButtonBrush"), ("ButtonBackgroundPointerOver", "ApexButtonHoverBrush"),
+        ("ButtonBackgroundPressed", "ApexButtonPressedBrush"), ("ButtonBackgroundDisabled", "ApexButtonPressedBrush"),
         ("TextControlBorderBrushFocused", "ApexAccentTextBrush"), ("TextControlHeaderForeground", "ApexTextBrush"),
     ];
 
     private Window? _window;
+    private WindowMica? _mica;
     private FrameworkElement? _root;
     private ThemeSettings? _system;
     private bool _highContrast;
@@ -52,7 +55,7 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
         ShareColours();
         ApplyAccent();
         root.RequestedTheme = ToElementTheme(choice);
-        if (MicaController.IsSupported()) window.SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
+        if (MicaController.IsSupported()) window.SystemBackdrop = _mica = new WindowMica();
         ApplyWindow();
         root.ActualThemeChanged += (_, _) => OnThemeChanged();
 
@@ -138,7 +141,8 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
         if (_window is null || _root is null) return;
         var tokens = Tokens.Dictionary(Tokens.HighContrast ? "HighContrast" : IsDark ? "Default" : "Light");
 
-        if (_window.SystemBackdrop is null && _root is Panel panel) panel.Background = BrushIn(tokens, "ApexWindowBrush");
+        if (_mica is not null) _mica.Tint = BrushIn(tokens, "ApexWindowBrush").Color;
+        else if (_root is Panel panel) panel.Background = BrushIn(tokens, "ApexWindowBrush");
 
         var bar = _window.AppWindow.TitleBar;
         if (Tokens.HighContrast)

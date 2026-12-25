@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace ApexPass.Views;
 
@@ -97,8 +98,12 @@ public sealed partial class HealthDialog : ContentDialog
         var more = new HyperlinkButton { Content = $"Show more ({rest.Count})", Style = (Style)Application.Current.Resources["ApexLinkButton"] };
         more.Click += (_, _) =>
         {
-            panel.Children.Remove(more);
+            var next = panel.Children.Count;
             AddRows(panel, rest, create, MoreRows);
+            // Before the link goes, or the focus would jump back to the top.
+            panel.UpdateLayout();
+            (panel.Children[next] as Control ?? FocusManager.FindFirstFocusableElement(panel.Children[next]) as Control)?.Focus(more.FocusState);
+            panel.Children.Remove(more);
         };
         panel.Children.Add(more);
     }

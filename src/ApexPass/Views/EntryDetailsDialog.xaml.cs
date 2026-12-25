@@ -66,7 +66,7 @@ public sealed partial class EntryDetailsDialog : ContentDialog
         text.Text = TextOf(notes);
         AutomationProperties.SetName(text, "Notes");
         text.KeepPrivate(_host);
-        AddRow(Fields, "Notes", text, new CopyButton("notes", () => _host.TryCopy(notes)));
+        AddRow(Fields, "Notes", text, new CopyButton("notes", () => _host.TryCopy(TextOf(notes).ReplaceLineEndings())));
     }
 
     private void AddSecret(Panel panel, string label, string subject, byte[] secret, bool groups = false)

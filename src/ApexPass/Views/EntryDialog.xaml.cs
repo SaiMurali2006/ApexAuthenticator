@@ -48,9 +48,6 @@ public sealed partial class EntryDialog : ContentDialog
         if (existing is not null) Fill(EntryForm.Edit(existing));
     }
 
-    // Set once the entry is in the vault.
-    public Guid? SavedId { get; private set; }
-
     private string KindName => _kind switch { EntryKind.Login => "login", EntryKind.Card => "card", _ => "note" };
 
     private void Fill(EntryDraft draft)
@@ -127,7 +124,6 @@ public sealed partial class EntryDialog : ContentDialog
             var error = await SaveAsync(entry);
             args.Cancel = error is not null;
             SaveError.SetMessage(error);
-            if (error is null) SavedId = entry.Id;
         }
         catch (Exception ex)
         {

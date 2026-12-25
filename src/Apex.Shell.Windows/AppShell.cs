@@ -7,6 +7,7 @@ using Apex.Vault;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace Apex.Shell;
 
@@ -29,6 +30,7 @@ public abstract class AppShell : AppSession
 {
     private const int WindowWidth = 400;
     private const int WindowHeight = 640;
+    private static readonly TimeSpan DialogErrorTime = TimeSpan.FromSeconds(6);
 
     private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
     private readonly SemaphoreSlim _dialogGate = new(1, 1);
@@ -36,6 +38,8 @@ public abstract class AppShell : AppSession
     private readonly TrayIcon _tray;
     private IHomeView? _home;
     private ContentDialog? _dialog;
+    // At the bottom of the open dialog.
+    private TextBlock? _dialogError;
 
     public AppMark Mark { get; }
     public ThemeService Theme { get; }
@@ -212,7 +216,19 @@ public abstract class AppShell : AppSession
     // Dialogs and messages
 
     protected override bool IsWindowVisible => NativeWindow.IsVisible(Window);
-    protected override void ShowToast(string message, ToastKind kind) => Window.ShowToast(message, kind);
+    protected override async void ShowToast(string message, ToastKind kind)
+    {
+        // Behind a dialog nobody would see it.
+        if (kind != ToastKind.Error || _dialogError is not { } line)
+        {
+            Window.ShowToast(message, kind);
+            return;
+        }
+        line.SetMessage(message);
+        await Task.Delay(DialogErrorTime);
+        if (line.Text == message) line.SetMessage(null);
+    }
+
     protected override void ClearClipboardIfOurs() => Clipboard.ClearIfOurs();
     protected override void CloseDialog() => _dialog?.Hide();
 
@@ -231,7 +247,12 @@ public abstract class AppShell : AppSession
             CloseButtonText = cancelText,
             DefaultButton = destructive ? ContentDialogButton.None : ContentDialogButton.Primary
         };
-        if (destructive) dialog.PrimaryButtonStyle = (Style)resources["ApexDangerButton"];
+        if (destructive)
+        {
+            dialog.PrimaryButtonStyle = (Style)resources["ApexDangerButton"];
+            // The dialog would put the focus on the first button, so pressing Enter twice in a menu would delete something.
+            dialog.Opened += (_, _) => (FocusManager.FindLastFocusableElement(dialog) as Control)?.Focus(FocusState.Programmatic);
+        }
         return await ShowDialogAsync(dialog) == ContentDialogResult.Primary;
     }
 
@@ -250,13 +271,19 @@ public abstract class AppShell : AppSession
             // ContentDialog cuts tall content off instead of scrolling it. The margins put the scroll bar beside the content.
             var content = dialog.Content;
             dialog.Content = null;
-            dialog.Content = new ScrollViewer { Content = content, Margin = new Thickness(-4, -4, -16, -4), Padding = new Thickness(4, 4, 16, 4) };
+            var body = new Grid { RowDefinitions = { new RowDefinition(), new RowDefinition { Height = GridLength.Auto } } };
+            body.Children.Add(new ScrollViewer { Content = content, Margin = new Thickness(-4, -4, -16, -4), Padding = new Thickness(4, 4, 16, 4) });
+            _dialogError = new TextBlock { Style = (Style)Application.Current.Resources["ApexErrorText"], Margin = new Thickness(0, 12, 0, 0) };
+            Grid.SetRow(_dialogError, 1);
+            body.Children.Add(_dialogError);
+            dialog.Content = body;
             var result = await dialog.ShowAsync();
             return lockCount == LockCount ? result : ContentDialogResult.None;
         }
         finally
         {
             _dialog = null;
+            _dialogError = null;
             _dialogGate.Release();
         }
     }

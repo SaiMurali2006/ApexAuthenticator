@@ -54,22 +54,25 @@ Eight digits mean see-through, written as in CSS: `#FFFFFF0F` is white with an o
 
 | Colour | Dark | Light | For |
 | --- | --- | --- | --- |
-| `Window` | `#202020` | `#DADADA` | Behind everything, when the system has no material of its own |
-| `Card` | `#FFFFFF0F` | `#FFFFFFBF` | Cards, laid over the window |
-| `CardHover` | `#FFFFFF1A` | `#FFFFFFF2` | A card under the mouse |
-| `CardStroke` | `#FFFFFF14` | `#00000012` | The 1 px line around cards, dialogs and messages |
-| `Overlay` | `#2B2B2E` | `#FBFBFC` | Dialogs, and menus where the system has no look of its own for them |
-| `Toast` | `#37373C` | `#FFFFFF` | Messages |
-| `Track` | `#FFFFFF1F` | `#0000001F` | The empty part of a ring or meter |
-| `Text` | `#F4F4F6` | `#1A1A1F` | Text |
-| `MutedText` | `#A9A9B3` | `#5C5C66` | Second lines and explanations |
-| `Danger` | `#FF8F9E` | `#A81A33` | Error text, "Delete" in a menu, the last seconds of a ring |
-| `DangerFill` | `#D13A50` | `#C22A42` | The button that deletes |
-| `DangerFillHover` | `#C23248` | `#AE2039` | The same under the mouse |
-| `DangerFillPressed` | `#AE2A3F` | `#9A1830` | The same while pressed |
+| `Window` | `#17171B` | `#F5F5F8` | Behind everything, when the system has no material of its own |
+| `Card` | `#FFFFFF0F` | `#FFFFFF` | Cards, laid over the window |
+| `CardHover` | `#FFFFFF1A` | `#F9F9FC` | A card under the mouse |
+| `CardStroke` | `#FFFFFF12` | `#1A1A2E14` | The 1 px line around cards, dialogs and messages |
+| `Overlay` | `#232328` | `#FFFFFF` | Dialogs, and menus where the system has no look of its own for them |
+| `Toast` | `#2E2E35` | `#FFFFFF` | Messages |
+| `Track` | `#FFFFFF1F` | `#1A1A2E17` | The empty part of a ring or meter |
+| `Button` | `#FFFFFF14` | `#1A1A2E12` | A button that isn't the main one |
+| `ButtonHover` | `#FFFFFF1F` | `#1A1A2E1C` | The same under the mouse |
+| `ButtonPressed` | `#FFFFFF0D` | `#1A1A2E0D` | The same while pressed, or when it can't be used |
+| `Text` | `#F4F4F6` | `#17171D` | Text |
+| `MutedText` | `#A9A9B3` | `#63636F` | Second lines and explanations |
+| `Danger` | `#FF8F9E` | `#DC1041` | Error text, "Delete" in a menu, the last seconds of a ring |
+| `DangerFill` | `#D13A50` | `#E31F46` | The button that deletes |
+| `DangerFillHover` | `#C23248` | `#D6003C` | The same under the mouse |
+| `DangerFillPressed` | `#AE2A3F` | `#C40036` | The same while pressed |
 | `OnDangerFill` | `#FFFFFF` | `#FFFFFF` | Text on it |
-| `Warning` | `#FFC24D` | `#A66200` | A fair password |
-| `Success` | `#4FD69C` | `#086A40` | Done, copied, a good password |
+| `Warning` | `#FFC24D` | `#A95B00` | A fair password |
+| `Success` | `#4FD69C` | `#007F4E` | Done, copied, a good password |
 
 ### The accent
 
@@ -97,14 +100,14 @@ Settings offers these, and a field for any other colour. The last six columns ar
 
 | Preset | Accent | Dark fill | Dark on | Dark text | Light fill | Light on | Light text |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Violet | `#7C73FF` | `#6D61EB` | `#FFFFFF` | `#9B9CFF` | `#6D61EB` | `#FFFFFF` | `#5948D0` |
-| Blue | `#3D8BFF` | `#2271E3` | `#FFFFFF` | `#6EA8FF` | `#2271E3` | `#FFFFFF` | `#0059C8` |
-| Teal | `#1FB6A8` | `#1FB6A8` | `#10111A` | `#2FBFB0` | `#1FB6A8` | `#10111A` | `#006A62` |
-| Green | `#27C065` | `#27C065` | `#10111A` | `#2FC569` | `#27C065` | `#10111A` | `#006D33` |
-| Orange | `#FFB347` | `#FFB347` | `#10111A` | `#FFB347` | `#FFB347` | `#10111A` | `#845400` |
-| Coral | `#FF6B81` | `#FF6B81` | `#10111A` | `#FF8492` | `#FF6B81` | `#10111A` | `#B42245` |
-| Purple | `#D26AFF` | `#D26AFF` | `#10111A` | `#DA88FF` | `#D26AFF` | `#10111A` | `#9425BD` |
-| Grey | `#9C9C9C` | `#9C9C9C` | `#10111A` | `#ACACAC` | `#9C9C9C` | `#10111A` | `#5E5E5E` |
+| Violet | `#7C73FF` | `#6D61EB` | `#FFFFFF` | `#9393FF` | `#6D61EB` | `#FFFFFF` | `#6355DF` |
+| Blue | `#3D8BFF` | `#2271E3` | `#FFFFFF` | `#5F9FFF` | `#2271E3` | `#FFFFFF` | `#1466D7` |
+| Teal | `#1FB6A8` | `#1FB6A8` | `#10111A` | `#1FB6A8` | `#1FB6A8` | `#10111A` | `#007A70` |
+| Green | `#27C065` | `#27C065` | `#10111A` | `#27C065` | `#27C065` | `#10111A` | `#007D3C` |
+| Orange | `#FFB347` | `#FFB347` | `#10111A` | `#FFB347` | `#FFB347` | `#10111A` | `#9A6300` |
+| Coral | `#FF6B81` | `#FF6B81` | `#10111A` | `#FF7487` | `#FF6B81` | `#10111A` | `#C43452` |
+| Purple | `#D26AFF` | `#D26AFF` | `#10111A` | `#D67AFF` | `#D26AFF` | `#10111A` | `#A237CD` |
+| Grey | `#9C9C9C` | `#9C9C9C` | `#10111A` | `#A3A3A3` | `#9C9C9C` | `#10111A` | `#6C6C6C` |
 
 ### Letter tiles
 
@@ -117,12 +120,12 @@ hash = (hash xor (hash >> 15)) * 2246822519
 hue  = ((hash xor (hash >> 13)) mod 12) * 30 + 12 degrees
 ```
 
-In OKLCH, the tile has L 0.37 and C 0.08 in dark, L 0.89 and C 0.06 in light. The letter has L 0.88 and C 0.09 in dark, L 0.42 and C 0.12 in light.
+In OKLCH, the tile has L 0.37 and C 0.08 in dark, L 0.935 and C 0.042 in light. The letter has L 0.88 and C 0.09 in dark, L 0.5 and C 0.15 in light.
 
 | Tile | Dark fill | Dark text | Light fill | Light text |
 | --- | --- | --- | --- | --- |
-| GitHub | `#632C34` | `#FFC7CC` | `#FFCCD0` | `#812A3B` |
-| Example | `#3A3969` | `#D0D3FF` | `#D4D7FF` | `#45418C` |
+| GitHub | `#632C34` | `#FFC7CC` | `#FFE1E3` | `#A6344C` |
+| Example | `#3A3969` | `#D0D3FF` | `#E6E7FF` | `#5953B5` |
 
 ## Type
 
@@ -157,7 +160,7 @@ Corners, from small to large: 5 for a check box, 8 for buttons and fields, 10 fo
 | Style | Corner | Height | Padding | Weight | Press | Looks |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ApexPrimaryButton` | 8 | 36 | 16,7,16,8 | SemiBold | 0.95 | `Fill` with text in `On`. One on each page. |
-| `ApexButton` | 8 | 36 | 16,7,16,8 | Normal | 0.95 | Neutral, like a card. Every other action. |
+| `ApexButton` | 8 | 36 | 16,7,16,8 | Normal | 0.95 | `Button` with text in `Text`, no line. Every other action. |
 | `ApexDangerButton` | 8 | 36 | 16,7,16,8 | SemiBold | 0.95 | `DangerFill` with text in `OnDangerFill`. Only where something is deleted. |
 | `ApexIconButton` | 8 | 36 | 0 | Normal | 0.86 | A 36 px square with a 16 px icon. No background until the mouse is over it. |
 | `ApexLinkButton` | 8 | – | 12,6,12,7 | Normal | 0.95 | `AccentText`, no background. For a second choice, such as "Forgot password?" |
@@ -219,7 +222,7 @@ One set only: the system's own. On Windows that is Segoe Fluent Icons, 16 px (`A
 ### Window
 
 - One window, 400 × 640, that can't be resized. It opens 12 px from the bottom right corner of the free screen area, by the tray. On a Mac, open it below the menu bar icon.
-- Behind everything is the system's own material, on Windows 11 Mica Alt. The system rounds the corners.
+- Behind everything is the system's own material, tinted 80% with `Window` so that the wallpaper can't clash with the accent. On Windows 11 that is Mica. The system rounds the corners.
 - The title bar is 32 px high and has no background of its own. The mark (18 px) is 16 px from the left, then 8 px, then the name in `ApexCaptionText`, SemiBold. On the right is only the button that closes.
 - Closing hides the app in the tray. Only "Exit" in the tray menu or in Settings ends it.
 - There are three places: the lock screen, the app's own list, and Settings.
@@ -406,6 +409,7 @@ Add a line when type, colour, shape or movement changes.
 
 | Date | What changed |
 | --- | --- |
+| 2026-12-25 | A fresher look. Light: a nearly white window with white cards instead of see-through cards on grey, brighter accent, red, amber and green, and paler letter tiles. Dark: the window, dialogs and messages are a little darker and bluer. The window keeps its own colour whatever the wallpaper, and a button that isn't the main one has a soft fill instead of a line. |
 | 2026-12-25 | New marks: a shield with a raised top that every app shares, with a tick for ApexAuth and a keyhole for ApexPass, instead of the letters "A" and "P". |
 | 2026-12-25 | The list, its cards and the empty list are shared by every app, and every movement has a name in the tables. New: a compact card, a filter row under the search field, `ApexSecretText` for passwords. ApexAuth looks the same as before. |
 | 2026-12-24 | This file became complete enough to hand to another project, and tests compare its tables with the code. The page about the older look is gone. The look itself did not change. |

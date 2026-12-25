@@ -12,6 +12,7 @@
   </Style>
 
   <Style x:Key="ApexButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+    <Setter Property="BackgroundSizing" Value="OuterBorderEdge"/>
     <Setter Property="Padding" Value="16,7,16,8"/>
     <Setter Property="MinHeight" Value="36"/>
     <Setter Property="CornerRadius" Value="8"/>
@@ -39,7 +40,6 @@
     <Setter Property="Background" Value="{ThemeResource ApexDangerFillBrush}"/>
     <Setter Property="Foreground" Value="{ThemeResource ApexOnDangerFillBrush}"/>
     <Setter Property="BorderBrush" Value="{ThemeResource AccentButtonBorderBrush}"/>
-    <Setter Property="BackgroundSizing" Value="OuterBorderEdge"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Template">
       <Setter.Value>

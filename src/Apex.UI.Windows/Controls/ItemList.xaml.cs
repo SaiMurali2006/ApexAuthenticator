@@ -33,6 +33,8 @@ public sealed partial class ItemList : UserControl
     private Slot? _incoming;
     private double _cardHeight = FirstGuess;
     private bool _measured;
+    // The text that the list was last searched for. The event for a new one comes a little later than the text itself.
+    private string _search = "";
     private bool _moreWaiting;
 
     public ItemList()
@@ -44,6 +46,9 @@ public sealed partial class ItemList : UserControl
     public event Action? AddRequested;
     public event Action? SettingsRequested;
     public event Action? LockRequested;
+
+    // The filter hides an entry that was just added. Turn it off and call Refilter.
+    public event Action? FilterInTheWay;
 
     // The user moved a card to a new index.
     public event Action<Guid, int>? Moved;
@@ -93,6 +98,8 @@ public sealed partial class ItemList : UserControl
     // The cards that exist right now, in order.
     public IEnumerable<ItemCard> Cards => _slots.Select(slot => slot.Card).OfType<ItemCard>();
 
+    private Slot? Focused => XamlRoot is null ? null : SlotOf(FocusManager.GetFocusedElement(XamlRoot) as DependencyObject);
+
     private bool Sortable => CanReorder && !FilterActive && SearchBox.Text.Length == 0;
 
     // New order and content. `create` runs whenever a card is needed, now or later, and returns a complete one.
@@ -101,6 +108,8 @@ public sealed partial class ItemList : UserControl
     {
         _create = create;
         var wanted = ids.ToHashSet();
+        // When the focused card goes, its neighbour takes over.
+        var lost = Focused is { } focused && !wanted.Contains(focused.Id) ? _slots.TakeWhile(slot => slot != focused).Count(slot => slot.Matches && wanted.Contains(slot.Id)) : -1;
         for (var i = _slots.Count - 1; i >= 0; i--)
         {
             if (wanted.Contains(_slots[i].Id)) continue;
@@ -111,7 +120,7 @@ public sealed partial class ItemList : UserControl
 
         var first = _slots.Count == 0;
         var known = _slots.ToDictionary(slot => slot.Id);
-        var added = false;
+        Slot? added = null;
         for (var i = 0; i < ids.Count; i++)
         {
             if (i < _slots.Count && _slots[i].Id == ids[i]) continue;
@@ -126,31 +135,54 @@ public sealed partial class ItemList : UserControl
                 slot = new Slot(ids[i]) { Entrance = first ? TimeSpan.FromMilliseconds(Motion.StaggerMs * Math.Min(i, Motion.StaggeredItems)) : TimeSpan.Zero };
                 slot.Rest(_cardHeight);
                 CardPanel.Children.Insert(i, slot.Frame);
-                if (!first && !added) _incoming = _current = slot;
-                added = true;
+                added ??= slot;
             }
             _slots.Insert(i, slot);
         }
         Number();
-        Refilter();
+        if (!first && added is not null)
+        {
+            if (!IsMatch(added)) SearchBox.Text = "";
+            if (!IsMatch(added)) FilterInTheWay?.Invoke();
+            _incoming = _current = added;
+        }
+        else if (lost >= 0)
+        {
+            var left = _slots.FindAll(IsMatch);
+            _current = left.Count > 0 ? left[Math.Min(lost, left.Count - 1)] : null;
+        }
+        ApplyMatches();
+        if (lost >= 0) FocusCard(_current);
     }
 
     // The content of this entry changed, so its card is made again if there is one.
     public void Renew(Guid id)
     {
         if (_slots.Find(slot => slot.Id == id) is not { Card: not null } slot) return;
-        var hadFocus = SlotOf(FocusManager.GetFocusedElement(XamlRoot) as DependencyObject) == slot;
+        var hadFocus = Focused == slot;
         slot.Entrance = TimeSpan.Zero;
         _incoming = _current = slot;
         Fill(slot);
-        if (hadFocus && slot.Card is { } card) card.Loaded += (_, _) => card.FocusSurface();
+        if (hadFocus) FocusCard(slot);
     }
 
-    // Asks Matches again for every entry.
+    // Asks Matches again for every entry. For a change of the filter, so the list starts at the top.
     public void Refilter()
     {
+        ApplyMatches();
+        Scroller.ChangeView(null, 0, null, true);
+    }
+
+    private bool IsMatch(Slot slot) => Matches?.Invoke(slot.Id, SearchBox.Text) ?? true;
+
+    private void ApplyMatches()
+    {
         var search = SearchBox.Text;
-        foreach (var slot in _slots) slot.Show(Matches?.Invoke(slot.Id, search) ?? true);
+        if (search != _search) Scroller.ChangeView(null, 0, null, true);
+        _search = search;
+        foreach (var slot in _slots) slot.Show(IsMatch(slot));
+        // Otherwise it would pull the list away much later, when it shows up again.
+        if (_incoming is { Matches: false }) _incoming = null;
 
         var empty = _slots.Count == 0;
         EmptyHost.Visibility = ViewHelpers.Visible(empty);
@@ -167,6 +199,7 @@ public sealed partial class ItemList : UserControl
     {
         if (SearchBox.Text.Length == 0) return false;
         SearchBox.Text = "";
+        ApplyMatches();
         return true;
     }
 
@@ -277,7 +310,22 @@ public sealed partial class ItemList : UserControl
     {
         if (SlotOf(e.OriginalSource as DependencyObject) is not { } slot || slot == _current) return;
         _current = slot;
+        _incoming = null;
         MakeCards();
+    }
+
+    private static void FocusCard(Slot? slot)
+    {
+        if (slot?.Card is not { } card) return;
+        if (card.IsLoaded) card.FocusSurface();
+        else card.Loaded += OnLoaded;
+
+        // Only once: a card loads again each time its view comes back.
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            card.Loaded -= OnLoaded;
+            card.FocusSurface();
+        }
     }
 
     private Slot? SlotOf(DependencyObject? element)
@@ -290,7 +338,7 @@ public sealed partial class ItemList : UserControl
 
     private Slot? FirstMatch => _slots.Find(slot => slot.Matches);
 
-    private void OnSearchChanged(object sender, TextChangedEventArgs e) => Refilter();
+    private void OnSearchChanged(object sender, TextChangedEventArgs e) => ApplyMatches();
 
     private void OnClearSearch(object sender, RoutedEventArgs e)
     {
@@ -300,6 +348,8 @@ public sealed partial class ItemList : UserControl
 
     private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        // Fast typing gets here before the list has caught up, and Enter would use a card from the search before.
+        if (e.Key is VirtualKey.Enter or VirtualKey.Down && SearchBox.Text != _search) ApplyMatches();
         if (e.Key == VirtualKey.Enter && SearchBox.Text.Trim().Length > 0)
         {
             e.Handled = true;
@@ -318,10 +368,10 @@ public sealed partial class ItemList : UserControl
         SearchBox.SelectAll();
     }
 
-    // Typing anywhere in the view starts a search.
+    // Typing anywhere in the view starts a search, except where letters already do something.
     private void OnCharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs e)
     {
-        if (e.OriginalSource is TextBox || !SearchBox.IsEnabled || !char.IsLetterOrDigit(e.Character)) return;
+        if (e.OriginalSource is TextBox or ComboBox || !SearchBox.IsEnabled || !char.IsLetterOrDigit(e.Character)) return;
         e.Handled = true;
         SearchBox.Text += e.Character;
         SearchBox.Focus(FocusState.Keyboard);
@@ -338,7 +388,7 @@ public sealed partial class ItemList : UserControl
 
     private void MoveFocused(int by)
     {
-        if (!Sortable || SlotOf(FocusManager.GetFocusedElement(XamlRoot) as DependencyObject) is not { } slot) return;
+        if (!Sortable || Focused is not { } slot) return;
         var from = _slots.IndexOf(slot);
         var to = from + by;
         if (to < 0 || to >= _slots.Count) return;

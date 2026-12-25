@@ -22,6 +22,6 @@ public static class AvatarColors
         var degrees = (hash ^ (hash >> 13)) % HueCount * 360.0 / HueCount + 12;
         return dark
             ? (ColorMath.FromOklch(0.37, 0.08, degrees), ColorMath.FromOklch(0.88, 0.09, degrees))
-            : (ColorMath.FromOklch(0.89, 0.06, degrees), ColorMath.FromOklch(0.42, 0.12, degrees));
+            : (ColorMath.FromOklch(0.935, 0.042, degrees), ColorMath.FromOklch(0.5, 0.15, degrees));
     }
 }

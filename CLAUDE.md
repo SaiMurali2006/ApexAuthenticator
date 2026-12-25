@@ -72,7 +72,7 @@ docs/                     Architecture, vault format, design; plans for sync, a 
 
 ## Design
 Feel: a small, calm, premium Windows 11 app that is playful on touch. Fluent materials with the Apex identity.
-- 400×640 window, bottom-right by the tray, Mica Alt backdrop, content into the title bar, rounded system corners.
+- 400×640 window, bottom-right by the tray, Mica backdrop tinted with our window colour, content into the title bar, rounded system corners.
 - User accent (default violet `#7C73FF`), Light/Dark/System. Accent is for interactive elements, codes and rings only; surfaces stay neutral.
 - `Segoe UI Variable`. Headings Bold/SemiBold, body Normal/SemiBold; codes in `Cascadia Mono, Consolas` SemiBold 28.
 - Radii 8 / 12 / 16. Spacing on a 4 px grid; 16 px page margin. One primary button per view.

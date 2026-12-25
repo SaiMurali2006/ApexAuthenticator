@@ -28,6 +28,7 @@ public sealed partial class HomeView : UserControl, IHomeView
         _host = host;
         _import = new ImportFlow(host, () => Sync());
         List.Matches = (id, search) => EntrySearch.Matches(_entries[id], search, _filter);
+        List.FilterInTheWay += () => Choose(new EntryFilter());
         List.SettingsRequested += host.ShowSettings;
         List.LockRequested += host.LockVault;
         Loaded += (_, _) => List.FocusStart();
@@ -207,7 +208,8 @@ public sealed partial class HomeView : UserControl, IHomeView
     {
         List.FilterActive = _filter != new EntryFilter();
         foreach (RadioButton button in KindChoices.Children) button.IsChecked = (EntryKind?)button.Tag == _filter.Kind;
-        if (FolderBox.Items.Count > 0) FolderBox.SelectedItem = _filter.Folder ?? AllFolders;
+        // By place, because someone could name a folder "All folders".
+        if (FolderBox.ItemsSource is string[] { Length: > 0 } places) FolderBox.SelectedIndex = _filter.Folder is { } folder ? Array.IndexOf(places, folder, 1) : 0;
     }
 
     // Toolbar
