@@ -37,6 +37,9 @@ public sealed partial class GeneratorPanel : UserControl
 
     public string Result { get; private set; } = "";
 
+    // For when its dialog closes.
+    public void Clear() => Result = ResultText.Text = "";
+
     private GeneratorOptions Options => new()
     {
         Words = WordsChoice.IsChecked == true,

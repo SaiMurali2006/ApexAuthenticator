@@ -3,6 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:ApexPass.Views"
              Style="{StaticResource ApexDialog}" Title="Password generator" DefaultButton="Primary"
-             PrimaryButtonText="Copy" CloseButtonText="Done" PrimaryButtonClick="OnCopy">
+             PrimaryButtonText="Copy" CloseButtonText="Done" PrimaryButtonClick="OnCopy" Closed="OnClosed">
   <views:GeneratorPanel x:Name="Generator"/>
 </ContentDialog>

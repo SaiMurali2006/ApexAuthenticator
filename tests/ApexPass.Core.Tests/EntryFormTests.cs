@@ -295,6 +295,21 @@ public sealed class EntryFormTests
         var card = Card().With(e => e.CardNumber = Utf8("12345678"));
         Assert.Equal("Renamed", Accept(EntryForm.Edit(card) with { Title = "Renamed", CardNumber = "1234 5678" }, card).Title);
         Assert.NotNull(Read(EntryForm.Edit(card) with { CardNumber = "12345679" }, card).CardError);
+
+        var code = Card().With(e => e.SecurityCode = Utf8("12"));
+        Assert.Equal("Renamed", Accept(EntryForm.Edit(code) with { Title = "Renamed" }, code).Title);
+        Assert.NotNull(Read(EntryForm.Edit(code) with { SecurityCode = "13" }, code).SecurityCodeError);
+
+        var history = Login().With(e => e.OldPasswords = [.. Enumerable.Range(0, 8).Select(i => new OldPassword { Password = Utf8($"fake-{i}"), ReplacedUtc = Time })]);
+        Assert.Equal(8, Accept(EntryForm.Edit(history) with { Title = "Renamed" }, history).OldPasswords.Count);
+    }
+
+    [Fact]
+    public void Addresses_that_differ_only_in_upper_and_lower_case_all_stay()
+    {
+        var login = Login().With(e => e.Websites = ["https://short.example/AbC", "https://short.example/aBc"]);
+        Assert.Equal(login.Websites, Accept(EntryForm.Edit(login), login).Websites);
+        Assert.Equal(["example.com"], Accept(EntryForm.Edit(login) with { Websites = "example.com\nexample.com" }, login).Websites);
     }
 
     [Fact]

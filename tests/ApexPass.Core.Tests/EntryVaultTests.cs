@@ -72,6 +72,7 @@ public sealed class EntryVaultTests : IDisposable
         public override void Assign(Entry target, Entry source) => _items.Assign(target, source);
         public override void Validate(Entry entry) => _items.Validate(entry);
         public override bool AreSame(Entry a, Entry b) => _items.AreSame(a, b);
+        public override int HashOf(Entry entry) => _items.HashOf(entry);
 
         public override Entry Copy(Entry entry, Guid id)
         {

@@ -196,6 +196,48 @@ public sealed class VaultTests(ITestOutputHelper output) : VaultTestBase
         Assert.Equal(3, Reopen().Items.Count);
     }
 
+    // Locking waits for running work, so a hostile file must not be able to keep the vault open for long.
+    [Fact]
+    public void AddRange_does_not_compare_everything_with_everything()
+    {
+        var items = new EntryItems();
+        using var vault = new Vault<Entry>(App, Dir, items, FastCost);
+        vault.Create(Password);
+        var many = Enumerable.Range(0, 3000).Select(i => new Entry { Title = "Same", Secret = BitConverter.GetBytes(i) }).ToList();
+        Assert.Equal(new ImportResult(3000, 0), vault.AddRange(many));
+        Assert.Equal(new ImportResult(0, 3000), vault.AddRange(many));
+        Assert.InRange(items.Comparisons, 3000, 3100);
+    }
+
+    [Fact]
+    public void Get_gives_the_item_as_it_is_now()
+    {
+        var vault = NewVault(Item("A", 1), Item("B", 2));
+        var (a, b) = (vault.Items[0].Id, vault.Items[1].Id);
+        Assert.Equal("B", vault.Get(b)!.Title);
+        Assert.Null(vault.Get(Guid.NewGuid()));
+        vault.Remove(a);
+        Assert.Null(vault.Get(a));
+        vault.Lock();
+        Assert.Null(vault.Get(b));
+        vault.Unlock(Password);
+        Assert.Equal(Item("B", 2).Secret, vault.Get(b)!.Secret);
+    }
+
+    // Reading refuses a bigger file, so writing one would lock the user out.
+    [Fact]
+    public void A_vault_never_grows_too_big_to_open_again()
+    {
+        var vault = NewVault(Item("A", 1));
+        var before = DiskBytes;
+        var huge = Item("B", 2);
+        huge.Note = new string('x', VaultFormat.MaxFileSize * 3 / 4);
+        Assert.Contains("full", Assert.Throws<IOException>(() => vault.AddRange([huge])).Message);
+        Assert.Equal(before, DiskBytes);
+        Assert.Equal("A", Assert.Single(vault.Items).Title);
+        Assert.Equal("A", Assert.Single(Reopen().Items).Title);
+    }
+
     [Fact]
     public void AddRange_replaces_colliding_and_empty_ids()
     {

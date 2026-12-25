@@ -1,4 +1,3 @@
-using System.Text;
 using Apex.Vault;
 
 namespace ApexPass.Core;
@@ -32,8 +31,7 @@ public static class PasswordHealth
             logins.Count);
     }
 
-    // The rating needs a string, which can't be wiped. It is never stored, so it is gone with the next clean-up of memory.
-    private static bool IsWeak(byte[] password) => PasswordStrength.Evaluate(Encoding.UTF8.GetString(password)).Level < StrengthLevel.Good;
+    private static bool IsWeak(byte[] password) => SecretChars.Read(password, text => PasswordStrength.Evaluate(text).Level < StrengthLevel.Good);
 
     private sealed class ByContent : IEqualityComparer<byte[]>
     {

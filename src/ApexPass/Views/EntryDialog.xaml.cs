@@ -15,6 +15,9 @@ public sealed partial class EntryDialog : ContentDialog
     private readonly EntryKind _kind;
     private readonly Entry? _existing;
     private readonly IReadOnlyList<string> _folders;
+    // What these two boxes were given and what they made of it: a password box keeps only the first line, and a text box changes line ends.
+    // Saving must not change what nobody touched.
+    private (string Given, string Shown) _password = ("", ""), _notes = ("", "");
 
     public EntryDialog(AppHost host, EntryKind kind) : this(host, kind, null)
     {
@@ -39,7 +42,7 @@ public sealed partial class EntryDialog : ContentDialog
             OptionFields.Children.Insert(1, NotesBox);
         }
 
-        foreach (var box in new[] { NotesBox, CardNumberBox, SecurityCodeBox }) box.KeepPrivate(host);
+        foreach (var box in new[] { UserBox, WebsitesBox, HolderBox, CardNumberBox, ExpiryBox, SecurityCodeBox, NotesBox }) box.KeepPrivate(host);
         PasswordReveal.Toggled += revealed => PasswordInput.PasswordRevealMode = revealed ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
         Generator.Used += UseGenerated;
         if (existing is not null) Fill(EntryForm.Edit(existing));
@@ -63,6 +66,8 @@ public sealed partial class EntryDialog : ContentDialog
         NotesBox.Text = draft.Notes;
         FolderBox.Text = draft.Folder;
         FavouriteBox.IsChecked = draft.Favourite;
+        _password = (draft.Password, PasswordInput.Password);
+        _notes = (draft.Notes, NotesBox.Text);
         // Nothing that is filled in stays out of sight.
         Options.IsExpanded = draft.Folder.Length > 0 || (_kind != EntryKind.Note && draft.Notes.Length > 0);
     }
@@ -76,6 +81,8 @@ public sealed partial class EntryDialog : ContentDialog
     private void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
     {
         PasswordInput.Password = "";
+        _password = _notes = ("", "");
+        Generator.Clear();
         CardNumberBox.Text = SecurityCodeBox.Text = NotesBox.Text = "";
     }
 
@@ -144,9 +151,9 @@ public sealed partial class EntryDialog : ContentDialog
             Folder = FolderBox.Text,
             Favourite = FavouriteBox.IsChecked == true,
             // WinUI ends a line with a carriage return only.
-            Notes = NotesBox.Text.ReplaceLineEndings("\n"),
+            Notes = NotesBox.Text == _notes.Shown ? _notes.Given : NotesBox.Text.ReplaceLineEndings("\n"),
             User = UserBox.Text,
-            Password = PasswordInput.Password,
+            Password = PasswordInput.Password == _password.Shown ? _password.Given : PasswordInput.Password,
             Websites = WebsitesBox.Text,
             Holder = HolderBox.Text,
             CardNumber = CardNumberBox.Text,

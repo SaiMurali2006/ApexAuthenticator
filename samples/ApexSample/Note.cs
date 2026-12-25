@@ -18,6 +18,14 @@ public sealed class NoteItems : VaultItems<Note>
     public override void Assign(Note target, Note source) => (target.Title, target.Text) = (source.Title, source.Text);
     public override bool AreSame(Note a, Note b) => a.Title == b.Title && a.Text.AsSpan().SequenceEqual(b.Text);
 
+    public override int HashOf(Note item)
+    {
+        var hash = new HashCode();
+        hash.Add(item.Title);
+        hash.AddBytes(item.Text);
+        return hash.ToHashCode();
+    }
+
     public override void Validate(Note item)
     {
         if (string.IsNullOrWhiteSpace(item.Title) || item.Text is null) throw new ArgumentException("A note needs a title.");

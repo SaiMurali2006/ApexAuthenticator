@@ -28,7 +28,8 @@ public static class EntrySearch
 
     private static StringComparer IgnoringCase => StringComparer.CurrentCultureIgnoreCase;
 
-    // "cafe" finds "Café".
+    // "cafe" finds "Café". The second try is for Turkish, where "i" isn't the small letter of "I".
     private static bool Contains(string text, string word) =>
-        CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+        CultureInfo.CurrentCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0
+        || text.Contains(word, StringComparison.OrdinalIgnoreCase);
 }

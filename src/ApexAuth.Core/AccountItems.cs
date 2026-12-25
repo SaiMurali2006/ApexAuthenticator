@@ -40,6 +40,14 @@ internal sealed class AccountItems : VaultItems<Account>
         a.Type == b.Type && a.Algorithm == b.Algorithm && a.Digits == b.Digits && a.Period == b.Period
         && a.Secret.AsSpan().SequenceEqual(b.Secret);
 
+    public override int HashOf(Account account)
+    {
+        var hash = new HashCode();
+        hash.Add((account.Type, account.Algorithm, account.Digits, account.Period));
+        hash.AddBytes(account.Secret);
+        return hash.ToHashCode();
+    }
+
     public override IReadOnlyList<Account> OpenVersion1(byte[] file, string password) => LegacyVault.Open(file, password);
 
     internal static void CopyFields(Account target, Account source)

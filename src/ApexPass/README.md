@@ -33,7 +33,7 @@ The Windows app: the list of logins, cards and notes, and the dialogs around it.
 ## What it promises
 
 - A hidden secret is not on screen in any form, and a secret is never in an automation name, shown or hidden.
-- Every copy goes through `AppHost.TryCopy`, so it skips the clipboard history and is gone after 30 seconds.
+- Every copy, except of a title or a folder name, goes through `AppHost.TryCopy`, so it skips the clipboard history and is gone after 30 seconds.
 - Dialogs empty their boxes when they close, and wipe the secrets that didn't go into the vault.
 
 ## What it may touch

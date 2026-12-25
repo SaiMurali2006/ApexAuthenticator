@@ -83,7 +83,7 @@ public sealed partial class HomeView : UserControl, IHomeView
         };
         AutomationProperties.SetName(button, $"Copy user name for {entry.Title}");
         ToolTipService.SetToolTip(button, "Copy user name");
-        button.Click += (_, _) => Copy(card, _entries[card.Id].User, "User name copied");
+        button.Click += (_, _) => Copy(card.Id, entry => entry.User, "User name copied");
         return button;
     }
 
@@ -91,10 +91,10 @@ public sealed partial class HomeView : UserControl, IHomeView
     {
         var entry = _entries[id];
         var actions = new List<ItemAction>();
-        if (entry.Password.Length > 0) actions.Add(new("Copy password", "\uE8D7", () => CopySecret(id, entry.Password, "Password copied")));
-        if (entry.User.Length > 0) actions.Add(new("Copy user name", "\uE77B", () => Copy(CardOf(id), entry.User, "User name copied")));
-        if (entry.CardNumber.Length > 0) actions.Add(new("Copy card number", "\uE8C7", () => CopySecret(id, entry.CardNumber, "Card number copied")));
-        if (entry.SecurityCode.Length > 0) actions.Add(new("Copy security code", "\uE8D7", () => CopySecret(id, entry.SecurityCode, "Security code copied")));
+        if (entry.Password.Length > 0) actions.Add(new("Copy password", "\uE8D7", () => Copy(id, entry => entry.Password, "Password copied")));
+        if (entry.User.Length > 0) actions.Add(new("Copy user name", "\uE77B", () => Copy(id, entry => entry.User, "User name copied")));
+        if (entry.CardNumber.Length > 0) actions.Add(new("Copy card number", "\uE8C7", () => Copy(id, entry => entry.CardNumber, "Card number copied")));
+        if (entry.SecurityCode.Length > 0) actions.Add(new("Copy security code", "\uE8D7", () => Copy(id, entry => entry.SecurityCode, "Security code copied")));
         actions.Add(new("Show details", "\uE946", () => _host.Run(() => ShowDetailsAsync(id)), StartsGroup: actions.Count > 0));
         actions.Add(new("Edit", "\uE70F", () => _host.Run(() => EditAsync(id))));
         actions.Add(entry.Favourite
@@ -107,20 +107,20 @@ public sealed partial class HomeView : UserControl, IHomeView
     // A click copies what the entry is for. Without that, it opens.
     private void Use(ItemCard card)
     {
-        var entry = _entries[card.Id];
-        if (entry.Password.Length > 0) CopySecret(card.Id, entry.Password, "Password copied");
-        else if (entry.CardNumber.Length > 0) CopySecret(card.Id, entry.CardNumber, "Card number copied");
-        else _host.Run(() => ShowDetailsAsync(card.Id));
+        var (id, entry) = (card.Id, _entries[card.Id]);
+        if (entry.Password.Length > 0) Copy(id, now => now.Password, "Password copied");
+        else if (entry.CardNumber.Length > 0) Copy(id, now => now.CardNumber, "Card number copied");
+        else _host.Run(() => ShowDetailsAsync(id));
     }
 
-    private ItemCard? CardOf(Guid id) => List.Cards.FirstOrDefault(card => card.Id == id);
+    private void Copy(Guid id, Func<Entry, byte[]> secret, string done) => Copy(id, done, entry => _host.TryCopy(secret(entry)));
+    private void Copy(Guid id, Func<Entry, string> text, string done) => Copy(id, done, entry => _host.TryCopy(text(entry)));
 
-    private void CopySecret(Guid id, byte[] secret, string done) => Copy(CardOf(id), Encoding.UTF8.GetString(secret), done);
-
-    private void Copy(ItemCard? card, string text, string done)
+    // What a card or an open menu was made from may be wiped by now. So here, and below, the entry comes fresh from the vault.
+    private void Copy(Guid id, string done, Func<Entry, bool> copy)
     {
-        if (!_host.TryCopy(text)) return;
-        if (card is not null) card.ShowCopied(done);
+        if (_host.Vault.Get(id) is not { } entry || !copy(entry)) return;
+        if (List.Cards.FirstOrDefault(card => card.Id == id) is { } card) card.ShowCopied(done);
         else _host.Toast(done + ".", ToastKind.Success);
     }
 
@@ -128,7 +128,7 @@ public sealed partial class HomeView : UserControl, IHomeView
 
     private async Task ShowDetailsAsync(Guid id)
     {
-        if (await _host.OpenEntryAsync(_entries[id])) Sync(id);
+        if (_host.Vault.Get(id) is { } entry && await _host.OpenEntryAsync(entry)) Sync(id);
     }
 
     private async Task AddAsync(EntryKind kind)
@@ -138,8 +138,7 @@ public sealed partial class HomeView : UserControl, IHomeView
 
     private async Task EditAsync(Guid id)
     {
-        if (!_entries.TryGetValue(id, out var entry)) return;
-        if (await _host.ShowDialogAsync(new EntryDialog(_host, entry)) == ContentDialogResult.Primary) Sync(id);
+        if (_host.Vault.Get(id) is { } entry && await _host.ShowDialogAsync(new EntryDialog(_host, entry)) == ContentDialogResult.Primary) Sync(id);
     }
 
     private async Task SetFavouriteAsync(Guid id, bool favourite)
@@ -149,7 +148,7 @@ public sealed partial class HomeView : UserControl, IHomeView
 
     private async Task DeleteAsync(Guid id)
     {
-        var entry = _entries[id];
+        if (_host.Vault.Get(id) is not { } entry) return;
         var confirmed = await _host.ConfirmAsync($"Delete {entry.Title}?", $"{entry.Title} and its old passwords will be gone. Deleting can't be undone.", "Delete", true);
         if (confirmed && await _host.TrySaveAsync(vault => vault.Remove(id))) Sync();
     }

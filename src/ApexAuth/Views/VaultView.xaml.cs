@@ -73,9 +73,9 @@ public sealed partial class VaultView : UserControl, IHomeView
         card.MenuItems = () =>
         [
             new("Copy code", "\uE8C8", () => Copy(card)),
-            new("Edit", "\uE70F", () => _host.Run(() => EditAsync(account))),
-            new("Show QR code", "\uED14", () => _host.Run(() => ShowQrAsync(account))),
-            new("Delete", "\uE74D", () => _host.Run(() => DeleteAsync(account)), Destructive: true, StartsGroup: true),
+            new("Edit", "\uE70F", () => _host.Run(() => EditAsync(id))),
+            new("Show QR code", "\uED14", () => _host.Run(() => ShowQrAsync(id))),
+            new("Delete", "\uE74D", () => _host.Run(() => DeleteAsync(id)), Destructive: true, StartsGroup: true),
         ];
         return card;
     }
@@ -99,11 +99,12 @@ public sealed partial class VaultView : UserControl, IHomeView
         if (!await _host.TrySaveAsync(vault => vault.Move(id, index))) Sync();
     });
 
-    // Card actions
+    // Card actions. What a card or an open menu was made from may be wiped by now, so the account comes fresh from the vault.
 
     private void Copy(ItemCard card)
     {
-        if (_host.Clipboard.Copy(OtpGenerator.Generate(_accounts[card.Id], DateTimeOffset.UtcNow))) card.ShowCopied();
+        if (_host.Vault.Get(card.Id) is not { } account) return;
+        if (_host.Clipboard.Copy(OtpGenerator.Generate(account, DateTimeOffset.UtcNow))) card.ShowCopied();
         else _host.Toast("The code wasn't copied because another app is using the clipboard. Try again.", ToastKind.Error);
     }
 
@@ -112,14 +113,14 @@ public sealed partial class VaultView : UserControl, IHomeView
         if (await _host.TrySaveAsync(vault => vault.NextHotpCode(id))) Sync();
     }
 
-    private async Task EditAsync(Account account)
+    private async Task EditAsync(Guid id)
     {
-        if (await _host.ShowDialogAsync(new AccountDialog(_host, account)) == ContentDialogResult.Primary) Sync(account.Id);
+        if (_host.Vault.Get(id) is { } account && await _host.ShowDialogAsync(new AccountDialog(_host, account)) == ContentDialogResult.Primary) Sync(id);
     }
 
-    private async Task ShowQrAsync(Account account)
+    private async Task ShowQrAsync(Guid id)
     {
-        if (!await _host.ConfirmIdentityAsync("Show QR code", "The QR code holds the secret for this account. Enter your master password to show it.")) return;
+        if (!await _host.ConfirmIdentityAsync("Show QR code", "The QR code holds the secret for this account. Enter your master password to show it.") || _host.Vault.Get(id) is not { } account) return;
         QrDialog dialog;
         try { dialog = new QrDialog(account); }
         catch (ArgumentException)
@@ -130,13 +131,14 @@ public sealed partial class VaultView : UserControl, IHomeView
         await _host.ShowDialogAsync(dialog);
     }
 
-    private async Task DeleteAsync(Account account)
+    private async Task DeleteAsync(Guid id)
     {
+        if (_host.Vault.Get(id) is not { } account) return;
         var confirmed = await _host.ConfirmAsync(
             $"Delete {account.Title}?",
             $"You may lose access to {account.Title}. Turn off 2-step verification there first, or set up another way to sign in. Deleting here can't be undone.",
             "Delete", true);
-        if (confirmed && await _host.TrySaveAsync(vault => vault.Remove(account.Id))) Sync();
+        if (confirmed && await _host.TrySaveAsync(vault => vault.Remove(id))) Sync();
     }
 
     // Adding

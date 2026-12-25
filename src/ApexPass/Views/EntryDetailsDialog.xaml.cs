@@ -66,7 +66,7 @@ public sealed partial class EntryDetailsDialog : ContentDialog
         text.Text = TextOf(notes);
         AutomationProperties.SetName(text, "Notes");
         text.KeepPrivate(_host);
-        AddRow(Fields, "Notes", text, new CopyButton("notes", () => _host.TryCopy(TextOf(notes))));
+        AddRow(Fields, "Notes", text, new CopyButton("notes", () => _host.TryCopy(notes)));
     }
 
     private void AddSecret(Panel panel, string label, string subject, byte[] secret, bool groups = false)
@@ -75,7 +75,7 @@ public sealed partial class EntryDetailsDialog : ContentDialog
         var text = new SecretText(label, () => groups ? string.Join(' ', TextOf(secret).Chunk(4).Select(group => new string(group))) : PrivateText.FillLines(TextOf(secret)));
         var reveal = new RevealButton { Subject = subject };
         reveal.Toggled += text.Show;
-        AddRow(panel, label, text, reveal, new CopyButton(subject, () => _host.TryCopy(TextOf(secret))));
+        AddRow(panel, label, text, reveal, new CopyButton(subject, () => _host.TryCopy(secret)));
     }
 
     private static void AddRow(Panel panel, string label, UIElement value, params Button[] buttons)

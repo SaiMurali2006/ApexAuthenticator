@@ -27,7 +27,7 @@ internal static class VaultFormat
     public static byte[] Serialize(VaultFile file)
     {
         var bytes = JsonSerializer.SerializeToUtf8Bytes(file, Json);
-        return bytes.Length <= MaxFileSize ? bytes : throw new InvalidOperationException("The vault is too large to save.");
+        return bytes.Length <= MaxFileSize ? bytes : throw new IOException("Your vault is full. Shorten long notes or delete something, then try again.");
     }
 }
 

@@ -16,6 +16,7 @@ public sealed class VaultRunnerTests : IDisposable
         public override void Assign(Thing target, Thing source) { }
         public override void Validate(Thing item) { }
         public override bool AreSame(Thing a, Thing b) => false;
+        public override int HashOf(Thing item) => item.Id.GetHashCode();
     }
 
     private readonly string _dir = Directory.CreateTempSubdirectory("apex-app-test-").FullName;

@@ -156,6 +156,7 @@ public sealed class EntryItemsTests
         var other = Full().With(e => (e.Folder, e.Favourite, e.CreatedUtc, e.ChangedUtc, e.PasswordChangedUtc) = ("Other", false, default, default, default));
         other.OldPasswords[0].ReplacedUtc = default;
         Assert.True(Items.AreSame(Full(), other));
+        Assert.Equal(Items.HashOf(Full()), Items.HashOf(other));
     }
 
     public static TheoryData<string> DifferenceNames => [.. Differences.Keys];
@@ -185,5 +186,6 @@ public sealed class EntryItemsTests
         var changed = Full().With(Differences[name]);
         Assert.False(Items.AreSame(Full(), changed));
         Assert.False(Items.AreSame(changed, Full()));
+        Assert.NotEqual(Items.HashOf(Full()), Items.HashOf(changed));
     }
 }

@@ -44,7 +44,7 @@ public abstract class AppSession
 
     protected abstract bool IsWindowVisible { get; }
     protected abstract void ShowToast(string message, ToastKind kind);
-    // Closes the open dialog, if any, as if the user had cancelled it.
+    // Closes the open dialog, if any, as if the user had cancelled it. Open menus close with the view they belong to.
     protected abstract void CloseDialog();
     protected abstract void ClearClipboardIfOurs();
     // Stays open and shows the message whenever `check` returns one. True once it returned null.

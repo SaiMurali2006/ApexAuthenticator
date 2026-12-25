@@ -79,6 +79,15 @@ internal sealed class EntryItems : VaultItems<Entry>
         && a.OldPasswords.Count == b.OldPasswords.Count
         && SecretsOf(a).Zip(SecretsOf(b)).All(pair => pair.First.AsSpan().SequenceEqual(pair.Second));
 
+    public override int HashOf(Entry entry)
+    {
+        var hash = new HashCode();
+        hash.Add((entry.Kind, entry.Title, entry.User, entry.Holder, entry.Expiry));
+        foreach (var website in entry.Websites) hash.Add(website);
+        foreach (var secret in SecretsOf(entry)) hash.AddBytes(secret);
+        return hash.ToHashCode();
+    }
+
     public static bool IsDigits(ReadOnlySpan<byte> text) => !text.ContainsAnyExceptInRange((byte)'0', (byte)'9');
 
     private static bool IsText(byte[]? secret, int max) => secret is not null && secret.Length <= max && Utf8.IsValid(secret);

@@ -21,7 +21,7 @@ internal static class PrivateText
         return text.ToString();
     }
 
-    // For a box that holds a secret. The user may copy from it, but only through the app's own clipboard, which skips the history and clears itself.
+    // For a box in the editor or the details. The user may copy from it, but only through the app's own clipboard, which skips the history and clears itself.
     public static void KeepPrivate(this TextBox box, AppHost host)
     {
         box.IsSpellCheckEnabled = box.IsTextPredictionEnabled = false;

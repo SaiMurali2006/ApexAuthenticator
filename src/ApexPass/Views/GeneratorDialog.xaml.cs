@@ -16,6 +16,8 @@ public sealed partial class GeneratorDialog : ContentDialog
         _host = host;
     }
 
+    private void OnClosed(ContentDialog sender, ContentDialogClosedEventArgs args) => Generator.Clear();
+
     private async void OnCopy(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         args.Cancel = true;

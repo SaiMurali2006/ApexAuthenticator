@@ -376,6 +376,8 @@ public sealed class VaultFormatTests : VaultTestBase
     [InlineData("""{"version":1,"items":[{"secret":"AQID","title":null}]}""")]
     [InlineData("""{"version":1,"items":[{"secret":"AQID","rank":-1}]}""")]
     [InlineData("""{"version":1,"items":[],"extra":1}""")]
+    [InlineData("""{"version":1,"items":[],"items":[]}""")]
+    [InlineData("""{"version":1,"items":[{"secret":"AQID","title":"A","title":"B"}]}""")]
     [InlineData("""{"version":1,"recoveryKey":"AQID","items":[]}""")]
     [InlineData("""{"version":2,"recoveryKey":"not base64!","items":[]}""")]
     [InlineData("""{"version":0,"items":[]}""")]

@@ -102,12 +102,16 @@ public sealed class Vault<T> : IVault where T : class
 
     // Items
 
+    // As it is now. Null when it is gone or the vault is locked. An item kept from before a lock is wiped, so look it up again before using it.
+    public T? Get(Guid id) => Items.FirstOrDefault(item => _items.IdOf(item) == id);
+
     // Skips items that are the same as one already present, see VaultItems.AreSame. Keeps its own copies.
     public ImportResult AddRange(IEnumerable<T> items)
     {
         var session = Session;
         var all = session.Items.ToList();
         var ids = all.Select(_items.IdOf).ToHashSet();
+        var known = new HashSet<T>(all, EqualityComparer<T>.Create((a, b) => _items.AreSame(a!, b!), _items.HashOf));
         var added = new List<T>();
         var skipped = 0;
 
@@ -116,7 +120,7 @@ public sealed class Vault<T> : IVault where T : class
             foreach (var item in items)
             {
                 _items.Validate(item);
-                if (all.Exists(existing => _items.AreSame(existing, item)))
+                if (known.Contains(item))
                 {
                     skipped++;
                     continue;
@@ -127,6 +131,7 @@ public sealed class Vault<T> : IVault where T : class
                 var copy = _items.Copy(item, id);
                 added.Add(copy);
                 all.Add(copy);
+                known.Add(copy);
             }
 
             if (added.Count > 0) Save(session, session.File.Slots, all);

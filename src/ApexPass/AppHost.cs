@@ -27,17 +27,19 @@ public sealed class AppHost() : AppShell<Entry>(ApexPassApp.Identity, ApexPassAp
     }
 
     // The clipboard clears itself after 30 seconds. False when it didn't work, after telling the user.
-    public bool TryCopy(string text)
+    public bool TryCopy(ReadOnlySpan<char> text)
     {
         if (Clipboard.Copy(text)) return true;
         Toast("Nothing was copied because another app is using the clipboard. Try again.", ToastKind.Error);
         return false;
     }
 
+    public bool TryCopy(byte[] secret) => SecretChars.Read(secret, TryCopy);
+
     private async Task CheckPasswordsAsync()
     {
         var checkUp = new HealthDialog(this);
         await ShowDialogAsync(checkUp);
-        if (Vault.Items.FirstOrDefault(entry => entry.Id == checkUp.Chosen) is { } chosen) await OpenEntryAsync(chosen);
+        if (checkUp.Chosen is { } id && Vault.Get(id) is { } entry) await OpenEntryAsync(entry);
     }
 }

@@ -45,6 +45,15 @@ public sealed class EntrySearchTests : IDisposable
     [InlineData("04/29")]
     public void Secrets_and_missing_words_match_nothing(string search) => Assert.False(EntrySearch.Matches(Cafe, search, Everything));
 
+    [Theory]
+    [InlineData("instagram")]
+    [InlineData("INSTAGRAM")]
+    public void Turkish_letters_do_not_hide_an_entry(string search)
+    {
+        CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+        Assert.True(EntrySearch.Matches(Login("Instagram"), search, Everything));
+    }
+
     [Fact]
     public void Filters_and_words_all_have_to_fit()
     {

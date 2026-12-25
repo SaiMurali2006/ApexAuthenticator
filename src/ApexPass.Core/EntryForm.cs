@@ -53,7 +53,7 @@ public sealed class EntryForm
             TitleError = title.Length == 0 ? "Give it a title." : FindLengthProblem(draft, title),
             WebsiteError = FindWebsiteProblem(websites, existing),
             CardError = isCard ? FindCardProblem(draft, existing) : null,
-            SecurityCodeError = isCard && !IsSecurityCode(draft.SecurityCode) ? $"Check the security code. It has {MinCodeDigits} or {EntryItems.MaxCodeDigits} digits." : null,
+            SecurityCodeError = isCard && !IsSecurityCode(draft.SecurityCode, existing) ? $"Check the security code. It has {MinCodeDigits} or {EntryItems.MaxCodeDigits} digits." : null,
             ExpiryError = isCard && !TryReadExpiry(draft.Expiry, out expiry) ? "Check the expiry date. Enter it like 04/29." : null
         };
         if (form is not { TitleError: null, WebsiteError: null, CardError: null, SecurityCodeError: null, ExpiryError: null }) return form;
@@ -129,9 +129,19 @@ public sealed class EntryForm
     }
 
     private static List<string> ReadWebsites(string text) =>
-        [.. text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase)];
+        [.. text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).DistinctBy(IgnoringHostCase)];
 
-    // An import may bring a website or card number that would be refused here. Left as it is, it must not stop someone from editing the rest.
+    // Short links can differ in upper and lower case only, and lead to different places. That doesn't go for the host in front of the path.
+    private static string IgnoringHostCase(string website)
+    {
+        var scheme = website.IndexOf("//", StringComparison.Ordinal);
+        var host = scheme < 0 ? 0 : scheme + 2;
+        var length = website.AsSpan(host).IndexOfAny("/?#");
+        var path = length < 0 ? website.Length : host + length;
+        return website[..path].ToLowerInvariant() + website[path..];
+    }
+
+    // An import may bring a website, card number or security code that would be refused here. Left as it is, it must not stop someone from editing the rest.
     private static string? FindWebsiteProblem(List<string> websites, Entry? existing) =>
         websites.Count > EntryItems.MaxWebsites ? $"That's too many websites. Keep at most {EntryItems.MaxWebsites}."
         : websites.Any(website => website.Length > EntryItems.MaxWebsite) ? "One of the websites is too long. Shorten it."
@@ -141,7 +151,7 @@ public sealed class EntryForm
     private static string? FindCardProblem(EntryDraft draft, Entry? existing)
     {
         var digits = draft.CardNumber.Count(char.IsAsciiDigit);
-        var sameNumber = existing is not null && draft.CardNumber.Where(char.IsAsciiDigit).SequenceEqual(existing.CardNumber.Select(digit => (char)digit));
+        var sameNumber = HasSameDigits(draft.CardNumber, existing?.CardNumber);
         return !HasOnlyDigits(draft.CardNumber) || (!sameNumber && digits is not 0 and (< MinCardDigits or > EntryItems.MaxCardDigits))
                 ? $"Check the card number. It has {MinCardDigits} to {EntryItems.MaxCardDigits} digits."
             : !sameNumber && !PassesLuhn(draft.CardNumber) ? "Check the card number. One of the digits isn't right."
@@ -149,7 +159,11 @@ public sealed class EntryForm
             : null;
     }
 
-    private static bool IsSecurityCode(string text) => HasOnlyDigits(text) && text.Count(char.IsAsciiDigit) is 0 or (>= MinCodeDigits and <= EntryItems.MaxCodeDigits);
+    private static bool IsSecurityCode(string text, Entry? existing) =>
+        HasOnlyDigits(text) && (text.Count(char.IsAsciiDigit) is 0 or (>= MinCodeDigits and <= EntryItems.MaxCodeDigits) || HasSameDigits(text, existing?.SecurityCode));
+
+    private static bool HasSameDigits(string text, byte[]? stored) =>
+        stored is not null && text.Where(char.IsAsciiDigit).SequenceEqual(stored.Select(digit => (char)digit));
 
     // Spaces and dashes don't count.
     private static bool HasOnlyDigits(string text) =>

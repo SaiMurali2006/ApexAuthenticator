@@ -38,10 +38,9 @@ public static class PasswordStrength
         + "ir id im ee oo ow op ol os pe pl po pa pr so su sp ss tt be ba bl bo br da di do fo fi fr ga gr ke wa we wh wi wo "
         + "ay ey ly ry ck ab ac ad ag ap av ak ai au ev ef ep ex ig iv mo mi mp nc ns ot ov rd rn sc ul um up ts gh ht";
 
-    public static StrengthResult Evaluate(string password)
+    public static StrengthResult Evaluate(ReadOnlySpan<char> password)
     {
-        password ??= "";
-        var steps = FindCheapestGuess(password.AsSpan(0, Math.Min(password.Length, MaxLength)));
+        var steps = FindCheapestGuess(password[..Math.Min(password.Length, MaxLength)]);
         var bits = steps[^1].Bits;
         var level = password.Length < IVault.MinPasswordLength ? StrengthLevel.TooShort
             : LevelFor(bits);

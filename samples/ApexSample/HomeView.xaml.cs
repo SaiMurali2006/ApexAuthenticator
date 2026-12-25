@@ -58,11 +58,12 @@ public sealed partial class HomeView : UserControl, IHomeView
         var note = _notes[id];
         var card = new ItemCard(id);
         card.SetText(note.Title, Encoding.UTF8.GetString(note.Text));
-        card.Invoked += _ => Edit(note);
+        // By id: once the app has locked, the note this card was made from is wiped.
+        card.Invoked += _ => Edit(id);
         card.MenuItems = () =>
         [
-            new("Edit", "\uE70F", () => Edit(note)),
-            new("Delete", "\uE74D", () => Delete(note), Destructive: true, StartsGroup: true),
+            new("Edit", "\uE70F", () => Edit(id)),
+            new("Delete", "\uE74D", () => Delete(id), Destructive: true, StartsGroup: true),
         ];
         return card;
     }
@@ -75,16 +76,18 @@ public sealed partial class HomeView : UserControl, IHomeView
 
     private void OnAdd(object sender, RoutedEventArgs e) => OnAdd();
 
-    private void Edit(Note note) => _host.Run(async () =>
+    private void Edit(Guid id) => _host.Run(async () =>
     {
+        if (_host.Vault.Get(id) is not { } note) return;
         var changed = new Note { Id = note.Id, Title = note.Title, Text = note.Text };
-        if (await _host.ShowDialogAsync(new NoteDialog(changed)) == ContentDialogResult.Primary && await _host.TrySaveAsync(vault => vault.Update(changed))) ShowNotes(note.Id);
+        if (await _host.ShowDialogAsync(new NoteDialog(changed)) == ContentDialogResult.Primary && await _host.TrySaveAsync(vault => vault.Update(changed))) ShowNotes(id);
     });
 
-    private void Delete(Note note) => _host.Run(async () =>
+    private void Delete(Guid id) => _host.Run(async () =>
     {
+        if (_host.Vault.Get(id) is not { } note) return;
         if (!await _host.ConfirmAsync("Delete this note?", $"{note.Title} will be gone for good.", "Delete", true)) return;
-        if (await _host.TrySaveAsync(vault => vault.Remove(note.Id))) ShowNotes();
+        if (await _host.TrySaveAsync(vault => vault.Remove(id))) ShowNotes();
     });
 
     private void OnMoved(Guid id, int index) => _host.Run(async () =>

@@ -37,5 +37,20 @@ internal sealed class EntryItems : VaultItems<Entry>
         if (item is not { Title: not null, Note: not null, Secret.Length: > 0, Rank: >= 0 } || !Enum.IsDefined(item.Kind)) throw new ArgumentException("Unusable entry.");
     }
 
-    public override bool AreSame(Entry a, Entry b) => a.Kind == b.Kind && a.Secret.AsSpan().SequenceEqual(b.Secret);
+    // How often two items were compared.
+    public int Comparisons { get; private set; }
+
+    public override bool AreSame(Entry a, Entry b)
+    {
+        Comparisons++;
+        return a.Kind == b.Kind && a.Secret.AsSpan().SequenceEqual(b.Secret);
+    }
+
+    public override int HashOf(Entry item)
+    {
+        var hash = new HashCode();
+        hash.Add(item.Kind);
+        hash.AddBytes(item.Secret);
+        return hash.ToHashCode();
+    }
 }
