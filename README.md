@@ -68,8 +68,8 @@ It doesn't fill in passwords in the browser. You copy them, and they are cleared
 You need Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-git clone https://github.com/SaiMurali2006/ApexAuthenticator.git
-cd ApexAuthenticator
+git clone https://github.com/SaiMurali2006/ApexSuite.git
+cd ApexSuite
 dotnet run --project src/ApexAuth -c Release
 dotnet run --project src/ApexPass -c Release
 ```
