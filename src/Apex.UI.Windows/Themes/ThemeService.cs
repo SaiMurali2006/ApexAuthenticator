@@ -1,6 +1,5 @@
 using Apex.Design;
 using Microsoft.UI;
-using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.System;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -47,8 +46,7 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
     ];
 
     private Window? _window;
-    private WindowMica? _mica;
-    private FrameworkElement? _root;
+    private Panel? _root;
     private ThemeSettings? _system;
     private bool _highContrast;
 
@@ -56,16 +54,15 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
     public bool IsDark => (_root?.ActualTheme ?? ElementTheme.Dark) == ElementTheme.Dark;
     public event Action? Changed;
 
-    // Applies theme + accent to the window (content, title bar buttons, backdrop) and follows Windows when set to System.
-    public void Attach(Window window, FrameworkElement root)
+    // Applies theme + accent to the window (content, title bar buttons) and follows Windows when set to System.
+    public void Attach(Window window, Panel root)
     {
         _window = window;
         _root = root;
 
         ShareColours();
-        ApplyAccent();
+        ApplyColours();
         root.RequestedTheme = ToElementTheme(choice);
-        if (MicaController.IsSupported()) window.SystemBackdrop = _mica = new WindowMica();
         ApplyWindow();
         root.ActualThemeChanged += (_, _) => OnThemeChanged();
 
@@ -82,7 +79,11 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
     public void SetTheme(ThemeChoice theme)
     {
         choice = theme;
-        if (_root is not null) _root.RequestedTheme = ToElementTheme(theme);
+        if (_root is null) return;
+        ApplyColours();
+        // To WinUI, dark and OLED are the same theme, so it doesn't announce a change from one to the other.
+        ApplyWindow();
+        _root.RequestedTheme = ToElementTheme(theme);
     }
 
     public void SetAccent(Rgba color)
@@ -104,12 +105,23 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
         }
     }
 
+    private ThemeColors DarkColors => choice == ThemeChoice.Oled ? ThemeColors.Oled : ThemeColors.Dark;
+
+    private void ApplyColours()
+    {
+        var dark = Tokens.Dictionary("Default");
+        Set(dark, "ApexWindowBrush", DarkColors.Window);
+        Set(dark, "ApexOverlayBrush", DarkColors.Overlay);
+        Set(dark, "ApexToastBrush", DarkColors.Toast);
+        ApplyAccent();
+    }
+
     private void ApplyAccent()
     {
         foreach (var theme in new[] { "Default", "Light" })
         {
             var apex = Tokens.Dictionary(theme);
-            var palette = (theme == "Default" ? ThemeColors.Dark : ThemeColors.Light).Accent(Accent);
+            var palette = (theme == "Default" ? DarkColors : ThemeColors.Light).Accent(Accent);
 
             Set(apex, "ApexAccentBrush", palette.Fill);
             Set(apex, "ApexOnAccentBrush", palette.On);
@@ -151,8 +163,7 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
         if (_window is null || _root is null) return;
         var tokens = Tokens.Dictionary(Tokens.HighContrast ? "HighContrast" : IsDark ? "Default" : "Light");
 
-        if (_mica is not null) _mica.Tint = BrushIn(tokens, "ApexWindowBrush").Color;
-        else if (_root is Panel panel) panel.Background = BrushIn(tokens, "ApexWindowBrush");
+        _root.Background = BrushIn(tokens, "ApexWindowBrush");
 
         var bar = _window.AppWindow.TitleBar;
         if (Tokens.HighContrast)
@@ -189,7 +200,7 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
     private static ElementTheme ToElementTheme(ThemeChoice choice) => choice switch
     {
         ThemeChoice.Light => ElementTheme.Light,
-        ThemeChoice.Dark => ElementTheme.Dark,
+        ThemeChoice.Dark or ThemeChoice.Oled => ElementTheme.Dark,
         _ => ElementTheme.Default,
     };
 }

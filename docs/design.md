@@ -54,20 +54,20 @@ Eight digits mean see-through, written as in CSS: `#FFFFFF0F` is white with an o
 
 | Colour | Dark | Light | For |
 | --- | --- | --- | --- |
-| `Window` | `#17171B` | `#F5F5F8` | Behind everything, when the system has no material of its own |
-| `Card` | `#FFFFFF0F` | `#FFFFFF` | Cards, laid over the window |
-| `CardHover` | `#FFFFFF1A` | `#F9F9FC` | A card under the mouse |
-| `CardStroke` | `#FFFFFF12` | `#1A1A2E14` | The 1 px line around cards, dialogs and messages |
-| `Overlay` | `#232328` | `#FFFFFF` | Dialogs, and menus where the system has no look of its own for them |
-| `Toast` | `#2E2E35` | `#FFFFFF` | Messages |
-| `Track` | `#FFFFFF1F` | `#1A1A2E17` | The empty part of a ring, meter, slider or switch |
-| `Button` | `#FFFFFF14` | `#1A1A2E12` | A button that isn't the main one |
-| `ButtonHover` | `#FFFFFF1F` | `#1A1A2E1C` | The same under the mouse |
-| `ButtonPressed` | `#FFFFFF0D` | `#1A1A2E0D` | The same while pressed, or when it can't be used |
+| `Window` | `#0C0C0F` | `#FFFFFF` | Behind everything |
+| `Card` | `#FFFFFF0D` | `#FFFFFF` | Cards, laid over the window |
+| `CardHover` | `#FFFFFF17` | `#F6F6F9` | A card under the mouse |
+| `CardStroke` | `#FFFFFF17` | `#1A1A2E1A` | The 1 px line around cards, dialogs and messages |
+| `Overlay` | `#161619` | `#FFFFFF` | Dialogs, and menus where the system has no look of its own for them |
+| `Toast` | `#212126` | `#FFFFFF` | Messages |
+| `Track` | `#FFFFFF24` | `#1A1A2E17` | The empty part of a ring, meter, slider or switch |
+| `Button` | `#FFFFFF14` | `#1A1A2E0F` | A button that isn't the main one |
+| `ButtonHover` | `#FFFFFF1F` | `#1A1A2E1A` | The same under the mouse |
+| `ButtonPressed` | `#FFFFFF0D` | `#1A1A2E0A` | The same while pressed, or when it can't be used |
 | `Field` | `#FFFFFF0A` | `#FFFFFF` | Text fields and lists that drop down |
-| `FieldStroke` | `#FFFFFF1F` | `#1A1A2E26` | The even 1 px line around them, and around a switch that is off |
-| `Text` | `#F4F4F6` | `#17171D` | Text |
-| `MutedText` | `#A9A9B3` | `#63636F` | Second lines and explanations |
+| `FieldStroke` | `#FFFFFF26` | `#1A1A2E2B` | The even 1 px line around them, and around a switch that is off |
+| `Text` | `#FAFAFA` | `#0B0B10` | Text |
+| `MutedText` | `#A1A1AA` | `#62626D` | Second lines and explanations |
 | `Danger` | `#FF8F9E` | `#DC1041` | Error text, "Delete" in a menu, the last seconds of a ring |
 | `DangerFill` | `#D13A50` | `#E31F46` | The button that deletes |
 | `DangerFillHover` | `#C23248` | `#D6003C` | The same under the mouse |
@@ -75,6 +75,14 @@ Eight digits mean see-through, written as in CSS: `#FFFFFF0F` is white with an o
 | `OnDangerFill` | `#FFFFFF` | `#FFFFFF` | Text on it |
 | `Warning` | `#FFC24D` | `#A95B00` | A fair password |
 | `Success` | `#4FD69C` | `#007F4E` | Done, copied, a good password |
+
+The user chooses between System, Light, Dark and OLED. OLED is the dark theme on pure black, for screens that switch black pixels off. It only changes these; everything see-through follows by itself, and the accent uses the same rules with these surfaces. "System" never picks it.
+
+| Changed colour | OLED |
+| --- | --- |
+| `Window` | `#000000` |
+| `Overlay` | `#0C0C0E` |
+| `Toast` | `#18181B` |
 
 ### The accent
 
@@ -102,14 +110,14 @@ Settings offers these, and a field for any other colour. The last six columns ar
 
 | Preset | Accent | Dark fill | Dark on | Dark text | Light fill | Light on | Light text |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Violet | `#7C73FF` | `#6D61EB` | `#FFFFFF` | `#9393FF` | `#6D61EB` | `#FFFFFF` | `#6355DF` |
-| Blue | `#3D8BFF` | `#2271E3` | `#FFFFFF` | `#5F9FFF` | `#2271E3` | `#FFFFFF` | `#1466D7` |
+| Violet | `#7C73FF` | `#6D61EB` | `#FFFFFF` | `#8783FF` | `#6D61EB` | `#FFFFFF` | `#6355DF` |
+| Blue | `#3D8BFF` | `#2271E3` | `#FFFFFF` | `#4791FF` | `#2271E3` | `#FFFFFF` | `#1466D7` |
 | Teal | `#1FB6A8` | `#1FB6A8` | `#10111A` | `#1FB6A8` | `#1FB6A8` | `#10111A` | `#007A70` |
 | Green | `#27C065` | `#27C065` | `#10111A` | `#27C065` | `#27C065` | `#10111A` | `#007D3C` |
-| Orange | `#FFB347` | `#FFB347` | `#10111A` | `#FFB347` | `#FFB347` | `#10111A` | `#9A6300` |
-| Coral | `#FF6B81` | `#FF6B81` | `#10111A` | `#FF7487` | `#FF6B81` | `#10111A` | `#C43452` |
-| Purple | `#D26AFF` | `#D26AFF` | `#10111A` | `#D67AFF` | `#D26AFF` | `#10111A` | `#A237CD` |
-| Grey | `#9C9C9C` | `#9C9C9C` | `#10111A` | `#A3A3A3` | `#9C9C9C` | `#10111A` | `#6C6C6C` |
+| Orange | `#FFB347` | `#FFB347` | `#10111A` | `#FFB347` | `#FFB347` | `#10111A` | `#9A6400` |
+| Coral | `#FF6B81` | `#FF6B81` | `#10111A` | `#FF6B81` | `#FF6B81` | `#10111A` | `#C43452` |
+| Purple | `#D26AFF` | `#D26AFF` | `#10111A` | `#D26AFF` | `#D26AFF` | `#10111A` | `#A237CD` |
+| Grey | `#9C9C9C` | `#9C9C9C` | `#10111A` | `#9C9C9C` | `#9C9C9C` | `#10111A` | `#6C6C6C` |
 
 ### Letter tiles
 
@@ -122,12 +130,12 @@ hash = (hash xor (hash >> 15)) * 2246822519
 hue  = ((hash xor (hash >> 13)) mod 12) * 30 + 12 degrees
 ```
 
-In OKLCH, the tile has L 0.37 and C 0.08 in dark, L 0.935 and C 0.042 in light. The letter has L 0.88 and C 0.09 in dark, L 0.5 and C 0.15 in light.
+In OKLCH, the tile has L 0.3 and C 0.075 in dark, L 0.935 and C 0.042 in light. The letter has L 0.85 and C 0.12 in dark, L 0.5 and C 0.15 in light.
 
 | Tile | Dark fill | Dark text | Light fill | Light text |
 | --- | --- | --- | --- | --- |
-| GitHub | `#632C34` | `#FFC7CC` | `#FFE1E3` | `#A6344C` |
-| Example | `#3A3969` | `#D0D3FF` | `#E6E7FF` | `#5953B5` |
+| GitHub | `#4C1B24` | `#FFB8BF` | `#FFE1E3` | `#A6344C` |
+| Example | `#292852` | `#C5C8FF` | `#E6E7FF` | `#5953B5` |
 
 ## Type
 
@@ -194,7 +202,7 @@ Sizes that the system's own controls read on Windows, from `Tokens.xaml`:
 Smaller parts:
 
 - **On and off** is a switch at the right end of its row, without the words "On" and "Off".
-- **Joined choices** (System, Light, Dark): `ApexSegment` in an `ApexSegmentFrame`, equal parts 2 px apart. The text is SemiBold. The chosen one is `Soft` with its text in `AccentText`. A row that narrows a list has no frame, and its parts are as wide as their words.
+- **Joined choices** (System, Light, Dark, OLED): `ApexSegment` in an `ApexSegmentFrame`, equal parts 2 px apart. The text is SemiBold. The chosen one is `Soft` with its text in `AccentText`. A row that narrows a list has no frame, and its parts are as wide as their words.
 - **Colour choices:** round, 32 px, with a dot of 22 px. The chosen one has a 2 px ring in `Text`.
 - **An icon inside a field,** such as the eye, has no border of its own.
 - **Countdown ring:** 26 px, a line of 3 px with round ends, `AccentText` on `Track`. The gap opens clockwise from the top. `Danger` from 5 seconds on.
@@ -224,7 +232,7 @@ One set only: the system's own. On Windows that is Segoe Fluent Icons, 16 px (`A
 ### Window
 
 - One window, 400 × 640, that can't be resized. It opens 12 px from the bottom right corner of the free screen area, by the tray. On a Mac, open it below the menu bar icon.
-- Behind everything is the system's own material, tinted 80% with `Window` so that the wallpaper can't clash with the accent. On Windows 11 that is Mica. The system rounds the corners.
+- Behind everything is plain `Window`, never a see-through material: pure white and near black only look clean without the wallpaper in them. The system rounds the corners.
 - The title bar is 32 px high and has no background of its own. The mark (18 px) is 16 px from the left, then 8 px, then the name in `ApexCaptionText`, SemiBold. On the right is only the button that closes.
 - Closing hides the app in the tray. Only "Exit" in the tray menu or in Settings ends it.
 - There are three places: the lock screen, the app's own list, and Settings.
@@ -411,6 +419,7 @@ Add a line when type, colour, shape or movement changes.
 
 | Date | What changed |
 | --- | --- |
+| 2026-12-25 | Darker and whiter. The dark window is nearly black and the light one pure white, both without Mica. Thin lines are a little stronger, text is closer to black and white, and the letter tiles in dark are deeper with brighter letters. New: an OLED theme on pure black. |
 | 2026-12-25 | A fresher look. Light: a nearly white window with white cards instead of see-through cards on grey, brighter accent, red, amber and green, and paler letter tiles. Dark: the window, dialogs and messages are a little darker and bluer. The window keeps its own colour whatever the wallpaper, and a button that isn't the main one has a soft fill instead of a line. Fields and lists have the same thin line on all sides, without the darker one below. |
 | 2026-12-25 | New marks: a shield with a raised top that every app shares, with a tick for ApexAuth and a keyhole for ApexPass, instead of the letters "A" and "P". |
 | 2026-12-25 | The list, its cards and the empty list are shared by every app, and every movement has a name in the tables. New: a compact card, a filter row under the search field, `ApexSecretText` for passwords. ApexAuth looks the same as before. |

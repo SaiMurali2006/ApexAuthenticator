@@ -46,7 +46,7 @@ It doesn't fill in passwords in the browser. You copy them, and they are cleared
 ## Both apps
 
 - **Get in fast.** Unlock with Windows Hello or your master password.
-- **Make it yours.** Light or dark, with any accent colour.
+- **Make it yours.** Light, dark or pure black for OLED screens, with any accent colour.
 - **Stay safe.** Save encrypted backups and restore them any time.
 - **Forgot your password?** 12 words on paper open your vault again.
 - **Stay out of the way.** Locked in the tray, they give memory they no longer need back to Windows.

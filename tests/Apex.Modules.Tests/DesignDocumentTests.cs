@@ -37,6 +37,14 @@ public sealed class DesignDocumentTests
     }
 
     [Fact]
+    public void Colours_of_the_OLED_theme_match()
+    {
+        var changed = ColoursOf(typeof(ThemeColors)).Where(colour => !Equals(colour.GetValue(ThemeColors.Oled), colour.GetValue(ThemeColors.Dark))).ToList();
+        AssertListed("Changed colour", changed.Select(colour => colour.Name));
+        AssertSame(changed.Select(colour => (colour.Name, Find("Changed colour", colour.Name)["OLED"], Hex(colour.GetValue(ThemeColors.Oled)))));
+    }
+
+    [Fact]
     public void Accent_colours_match()
     {
         AssertListed("Accent colour", ColoursOf(typeof(AccentPalette)).Select(colour => colour.Name));

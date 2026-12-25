@@ -2,6 +2,7 @@ using Apex.App;
 using Apex.Design;
 using Apex.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Windows.System;
 
 namespace Apex.Shell;
@@ -34,7 +35,7 @@ public sealed partial class ShellWindow : Window
     public event Action? BackRequested;
 
     public bool AllowClose { get; set; }
-    public FrameworkElement ContentRoot => Root;
+    public Panel ContentRoot => Root;
     public UIElement? View => ViewHost.Child;
 
     public void Show(UIElement view, double fromY = Motion.RiseBy)

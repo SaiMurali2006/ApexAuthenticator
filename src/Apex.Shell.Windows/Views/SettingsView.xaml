@@ -70,10 +70,11 @@
           <StackPanel Spacing="12">
             <Border Style="{StaticResource ApexSegmentFrame}">
               <Grid x:Name="ThemeChoices" ColumnSpacing="2" AutomationProperties.Name="Theme">
-                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
                 <RadioButton Content="System" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
                 <RadioButton Content="Light" Grid.Column="1" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
                 <RadioButton Content="Dark" Grid.Column="2" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
+                <RadioButton Content="OLED" Grid.Column="3" GroupName="Theme" Style="{StaticResource ApexSegment}" Checked="OnThemeChecked"/>
               </Grid>
             </Border>
             <TextBlock Text="Accent colour" Style="{StaticResource Label}"/>
