@@ -12,7 +12,7 @@ public sealed class IdentityTests
     [InlineData(16)]
     [InlineData(32)]
     [InlineData(256)]
-    public void The_mark_shows_its_letter_at_every_size(int size)
+    public void The_mark_shows_at_every_size(int size)
     {
         Assert.True(Rgba.TryParseHex(ApexPassApp.Identity.DefaultAccent, out var accent));
         var pixels = ApexPassApp.Mark.Render(size, accent).Chunk(4).ToList();

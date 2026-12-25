@@ -32,7 +32,7 @@ A screen never holds a colour, font, text size, corner or spring of its own. A t
 | Its own choice | Example |
 | --- | --- |
 | Its name | ApexAuth, ApexPass |
-| Its mark: one shape on the rounded square | A bold "A", a bold "P" |
+| The sign in its mark, cut out of the shield | A tick, a keyhole |
 | Its default accent. The user can pick another one. | Violet `#7C73FF` |
 | Two words: what people open it for, and one thing in its list. The second takes an "s" for more than one. | "codes" and "account", "passwords" and "item" |
 
@@ -391,14 +391,14 @@ left(100, 0.62, 60); // 0.364
 
 ## App marks
 
-A rounded square in the accent with one bold, simple shape in the middle, in `On`. Flat: no gradient, shine, outline or shadow.
+A rounded square in the accent with a shield on it, in `On`. Flat: no gradient, shine, outline or shadow.
 
-- Draw the shape on a 32 × 32 canvas. It takes a little more than half of the height, as the letters do (from 6.9 to 25.1).
+- **The apex**, the raised top of the shield, stands for the family. It and the body are exactly the same in every app.
+- **The sign** cut out of the body says what the app is for: a tick for ApexAuth, a keyhole for ApexPass. One bold, simple shape, between 12 and 20 across and 15 and 24 down on a 32 × 32 canvas, with no part thinner than 1.7.
 - As an icon, the square leaves 3.5% free on every side, at least 1 px. Its corners are 27% of its size.
 - The mark in the window uses `Fill`. The tray and window icon use the accent as the user picked it and change with it. Their shape is white or near-black by step 2 [above](#the-accent).
-- Long horizontal edges sit on whole pixels, so the shape is sharp at 16 px.
 
-In this repo, an app draws its shape once, in a class based on `AppMark`.
+In this repo, the shield is in `src/Apex.Design/AppMark.cs`, and an app only gives it the path of its sign. `docs/images/logo.svg` and the two `Assets/AppIcon.ico` are copies: make them again when the shield or a sign changes.
 
 ## Changelog
 
@@ -406,6 +406,7 @@ Add a line when type, colour, shape or movement changes.
 
 | Date | What changed |
 | --- | --- |
+| 2026-12-25 | New marks: a shield with a raised top that every app shares, with a tick for ApexAuth and a keyhole for ApexPass, instead of the letters "A" and "P". |
 | 2026-12-25 | The list, its cards and the empty list are shared by every app, and every movement has a name in the tables. New: a compact card, a filter row under the search field, `ApexSecretText` for passwords. ApexAuth looks the same as before. |
 | 2026-12-24 | This file became complete enough to hand to another project, and tests compare its tables with the code. The page about the older look is gone. The look itself did not change. |
 | 2026-12-23 | This page became the design language of the family. Colours, contrast, movements and marks moved to `Apex.Design`, so that other systems can share them. The look itself did not change. |

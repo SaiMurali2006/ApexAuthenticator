@@ -37,7 +37,7 @@ public static AppIdentity Identity { get; } = new("ApexPass", "#7C73FF", "passwo
 
 ## 3. Draw the mark
 
-One class, based on `AppMark`: the shape as a path on a 32 × 32 canvas, and the same shape as a test for a point. `ApexAuthApp.cs` has an "A", `ApexPassApp.cs` a "P", `SampleHost.cs` a dot.
+The shield is the same in every app. Yours only needs a sign to cut out of it: `new AppMark("…")` with a path on a 32 × 32 canvas, made of `M`, `L`, `C` and `Z`. `ApexAuthApp.cs` has a tick, `ApexPassApp.cs` a keyhole, `SampleHost.cs` a dot.
 
 ## 4. Say what the vault holds
 

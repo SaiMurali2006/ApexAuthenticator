@@ -18,7 +18,7 @@ The rules behind the numbers are in [docs/design.md](../../docs/design.md).
 | `AccentPalette.cs` | Button, text and chip colours made from one accent, and the colours offered in Settings |
 | `Motion.cs` | Every shared spring and time. **Change movement here.** `Spring.Left` gives the position for systems without springs. |
 | `AvatarColors.cs` | The tile with a letter in front of a list item |
-| `AppMark.cs` | The rounded square with an app's own shape |
+| `AppMark.cs` | The shield of the family, with an app's own sign in it |
 | `ColorMath.cs`, `Rgba.cs` | Contrast and colour conversion |
 
 ## Use it
@@ -28,7 +28,7 @@ AccentPalette palette = ThemeColors.Dark.Accent(accent);
 double height = from + (to - from) * (1 - Motion.Open.Left(milliseconds));
 ```
 
-A new app adds one `AppMark` with its shape. See `ApexAuthApp.cs` for the "A" and `SampleHost.cs` for a dot.
+A new app adds one `AppMark` with its sign. See `ApexAuthApp.cs` for the tick and `SampleHost.cs` for a dot.
 
 ## Change it
 

@@ -2,26 +2,21 @@
 
 Work from top to bottom. Read [CLAUDE.md](CLAUDE.md) first. Remove an item when it is done and checked in the running app.
 
-## Next: a more modern look
+## Next: finish ApexPass
 
-The owner finds the look a bit outdated, most of all the light theme, where some colours don't go well together. Do this only in the shared modules, so that ApexAuth and ApexPass both get it.
+- [ ] **Merge the import fixes.** They are done and tested on the branch `worktree-agent-abccd20049c8cde0d`. One conflict, in `src/ApexPass.Core/README.md`: keep the rows of both sides. Read the diff first. "Ask for the master password again" alone shouldn't make the app say that the file has to be kept (`ImportText.After`).
+- [ ] **Finish the review of the list and the dialogs.** It was stopped before it reported anything.
+- [ ] Look at the new marks in both apps, in the title bar, on the lock screen and in the tray, in light and dark.
+- [ ] Run every test and a Release build, then try both apps by hand.
+- [ ] README: it only covers ApexAuth, and its pictures show the old look.
 
-- [ ] **Light theme first.** The window is a mid grey (`#DADADA`) with see-through white cards on it, which looks dull. Text needs a contrast of 4.5:1 on that grey, so the accent, red, amber and green all had to become dark and muddy. A lighter background with clearer cards lets them be fresher.
-- [ ] **Colours that go together:** the accent, its soft background, the 12 letter tiles, and red, amber and green, checked side by side with every accent on offer.
-- [ ] **Dark theme:** the same check. Change only what looks old.
-- [ ] **Shapes and spacing:** cards, search field, buttons, dialogs, Settings and the lock screen. Keep the springs and the calm feeling.
-- [ ] Show the owner before and after pictures of both apps in light and dark, and get a yes before it is final.
-- [ ] Keep text at 4.5:1 or better, then update `docs/design.md` and its changelog.
+## Next: the new look
 
-## Next: new logos for ApexAuth and ApexPass
+The owner has seen before and after pictures and said yes. Do it in the shared modules, so that both apps get it: `ThemeColors.cs`, `AvatarColors.cs`, `Tokens.xaml`, and the tables, tiles and changelog in `docs/design.md`.
 
-The owner wants a logo for each app that looks modern and secure. Today they are a plain bold "A" and "P" on a rounded square, and ApexPass still has ApexAuth's `.exe` icon. Do this together with the new look, so the colours fit.
-
-- [ ] **Every logo has two parts.** One stands for "apex", the highest point, such as a peak or the tip of a triangle. It is exactly the same in both apps, and in every later app of the family. The other part says what the app is for: codes and proving who you are for "auth", such as a shield with a tick or a countdown ring, and passwords for "pass", such as a key or a keyhole.
-- [ ] Draw three or four ideas for the pair and show them side by side at 16, 32 and 256 px, in light and dark. The owner picks one.
-- [ ] Draw the apex part once, in `Apex.Design`, so that both apps take it from there and a change reaches both.
-- [ ] Keep it simple enough to be recognised in the tray at 16 px. It must also work in every accent colour, because the tray icon follows the accent.
-- [ ] Put the chosen ones everywhere: the shape in `ApexAuthApp.cs` and `ApexPassApp.cs`, both `Assets/AppIcon.ico`, `docs/images/logo.svg`, the pictures in the README, and "App marks" in `docs/design.md`.
+- [ ] **Light:** `Window` `#F5F5F8`, `Card` `#FFFFFF`, `CardHover` `#F9F9FC`, `CardStroke` `#1A1A2E14`, `Overlay` and `Toast` `#FFFFFF`, `Track` `#1A1A2E17`, `Text` `#17171D`, `MutedText` `#63636F`, `Danger` `#DC1041`, `DangerFill` `#E31F46` (hover and pressed a little darker), `Warning` `#A95B00`, `Success` `#007F4E`. Letter tiles: L 0.935 and C 0.042, their letters L 0.5 and C 0.15.
+- [ ] **Dark:** `Window` `#17171B`, `CardStroke` `#FFFFFF12`, `Overlay` `#232328`, `Toast` `#2E2E35`. The rest stays.
+- [ ] **Window material:** `MicaKind.Base` instead of `BaseAlt` in `ThemeService.cs`, which is brighter in light. A faint shadow under the cards in light, as in the pictures.
 
 ## 1. Check by hand
 

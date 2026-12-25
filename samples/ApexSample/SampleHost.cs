@@ -8,7 +8,7 @@ namespace ApexSample;
 
 // A whole app of the family: a name, a mark, what the vault holds and one view.
 // The lock screen, Settings, backups, recovery phrase, Windows Hello, tray icon and auto-lock come with the shell.
-public sealed class SampleHost() : AppShell<Note>(Identity, new DotMark(), new Vault<Note>(Identity.Name, Identity.DataDirectory, new NoteItems()))
+public sealed class SampleHost() : AppShell<Note>(Identity, new AppMark(Dot), new Vault<Note>(Identity.Name, Identity.DataDirectory, new NoteItems()))
 {
     public static AppIdentity Identity { get; } = new("ApexSample", "#1FB6A8", "notes", "note");
 
@@ -24,14 +24,6 @@ public sealed class SampleHost() : AppShell<Note>(Identity, new DotMark(), new V
         return Task.CompletedTask;
     }
 
-    private sealed class DotMark : AppMark
-    {
-        public override string PathData => "M16,8 A8,8 0 1 1 15.99,8 Z";
-
-        protected override Func<float, float, bool> Shape(float margin, float side)
-        {
-            float center = margin + side / 2, radius = side * 0.267f;
-            return (x, y) => (x - center) * (x - center) + (y - center) * (y - center) <= radius * radius;
-        }
-    }
+    // The sign in the shield. A real app shows what it is for.
+    private const string Dot = "M18.6,19.6 C18.6,21.04 17.44,22.2 16,22.2 C14.56,22.2 13.4,21.04 13.4,19.6 C13.4,18.16 14.56,17 16,17 C17.44,17 18.6,18.16 18.6,19.6 Z";
 }

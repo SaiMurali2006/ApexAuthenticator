@@ -11,7 +11,7 @@ What makes ApexPass ApexPass, on any system: its name and mark, what an entry is
 
 | File | What it does |
 | --- | --- |
-| `ApexPassApp.cs` | Name, words and the "P" mark |
+| `ApexPassApp.cs` | Name, words and the keyhole in the mark |
 | `Entry.cs` | A login, a card or a note: the format inside the vault |
 | `EntryVault.cs`, `EntryItems.cs` | Entries in an `Apex.Vault` |
 | `EntryForm.cs` | Checks what someone typed |

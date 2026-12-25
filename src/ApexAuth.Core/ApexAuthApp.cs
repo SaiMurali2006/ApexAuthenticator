@@ -7,26 +7,6 @@ namespace ApexAuth.Core;
 public static class ApexAuthApp
 {
     public static AppIdentity Identity { get; } = new(AccountVault.App, "#7C73FF", "codes", "account");
-    public static AppMark Mark { get; } = new LetterMark();
-
-    // A bold "A".
-    private sealed class LetterMark : AppMark
-    {
-        public override string PathData => "F0 M13.1,6.9 L18.9,6.9 L25.8,25.1 L21,25.1 L19.3,20.6 L12.7,20.6 L11,25.1 L6.2,25.1 Z M16,11.8 L18.3,17.8 L13.7,17.8 Z";
-
-        protected override Func<float, float, bool> Shape(float margin, float side)
-        {
-            float center = margin + side / 2, top = MathF.Round(margin + side * 0.215f), bottom = MathF.Round(margin + side * 0.785f), height = bottom - top;
-            float barTop = MathF.Round(top + height * 0.6f), barBottom = barTop + MathF.Max(1, MathF.Round(height * 0.15f));
-            float halfTop = side * 0.09f, halfBottom = side * 0.305f, leg = side * 0.148f;
-
-            return (x, y) =>
-            {
-                if (y < top || y >= bottom) return false;
-                var half = halfTop + (halfBottom - halfTop) * (y - top) / height;
-                var distance = MathF.Abs(x - center);
-                return distance <= half && (distance > half - leg || (y >= barTop && y < barBottom));
-            };
-        }
-    }
+    // A tick: the code is right.
+    public static AppMark Mark { get; } = new("M13.05,18.69 L15.03,20.53 L19.08,16.15 C19.55,15.64 20.34,15.61 20.85,16.08 C21.36,16.55 21.39,17.34 20.92,17.85 L16.02,23.15 C15.79,23.39 15.48,23.54 15.15,23.55 C14.81,23.56 14.49,23.44 14.25,23.21 L11.35,20.51 C10.84,20.04 10.81,19.25 11.29,18.75 C11.76,18.24 12.55,18.21 13.05,18.69 Z");
 }
