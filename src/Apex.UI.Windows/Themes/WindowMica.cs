@@ -20,6 +20,11 @@ internal sealed partial class WindowMica : SystemBackdrop
         _controller.AddSystemBackdropTarget(target);
     }
 
+    // Windows keeps the configuration up to date by itself. The base method throws on every change of the theme, so don't call it.
+    protected override void OnDefaultSystemBackdropConfigurationChanged(ICompositionSupportsSystemBackdrop target, XamlRoot root)
+    {
+    }
+
     protected override void OnTargetDisconnected(ICompositionSupportsSystemBackdrop target)
     {
         base.OnTargetDisconnected(target);
