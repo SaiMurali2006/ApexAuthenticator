@@ -4,7 +4,7 @@ public sealed class ContrastTests
 {
     private const double Readable = 4.5;
 
-    private static readonly (string Name, ThemeColors Colors)[] Themes = [("dark", ThemeColors.Dark), ("light", ThemeColors.Light)];
+    private static readonly (string Name, ThemeColors Colors)[] Themes = [("dark", ThemeColors.Dark), ("OLED", ThemeColors.Oled), ("light", ThemeColors.Light)];
 
     // Every surface text can sit on.
     private static Rgba[] Surfaces(ThemeColors theme) =>
@@ -46,7 +46,23 @@ public sealed class ContrastTests
             foreach (var fill in new[] { theme.DangerFill, theme.DangerFillHover, theme.DangerFillPressed })
                 AssertReadable(theme.OnDangerFill, fill, $"danger button {fill.ToHex()}, {name}");
             AssertReadable(theme.Text, theme.Toast, $"toast, {name}");
+            foreach (var surface in Surfaces(theme)) AssertReadable(theme.MutedText, ColorMath.Over(theme.Field, surface), $"field, {name}");
+            foreach (var button in new[] { theme.Button, theme.ButtonHover, theme.ButtonPressed })
+            {
+                foreach (var surface in Surfaces(theme)) AssertReadable(theme.Text, ColorMath.Over(button, surface), $"button, {name}");
+                // The check-up has buttons with a second line.
+                AssertReadable(theme.MutedText, ColorMath.Over(button, theme.Overlay), $"second line of a button, {name}");
+            }
         }
+    }
+
+    // Each system's theme files hold only dark and light, and repaint these three for OLED.
+    [Fact]
+    public void Oled_is_dark_with_three_other_surfaces()
+    {
+        var (dark, oled) = (ThemeColors.Dark, ThemeColors.Oled);
+        Assert.Equal(Rgba.Opaque(0, 0, 0), oled.Window);
+        Assert.Equal(dark, oled with { Window = dark.Window, Overlay = dark.Overlay, Toast = dark.Toast });
     }
 
     [Fact]

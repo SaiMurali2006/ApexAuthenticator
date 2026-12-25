@@ -1,3 +1,4 @@
+using Apex.Design;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -36,7 +37,7 @@ public static class DialogChrome
         var dialog = (ContentDialog)sender;
         if (Find(dialog, "Container") is not Border container || Find(container, "BackgroundElement") is not Border card) return;
         // Not the card: WinUI sets its Translation for the shadow, see Springs.StateOf. The stock opening also scales it down from 1.05.
-        Springs.Enter(container, 18, 0.86f);
+        Springs.Enter(container, Motion.DialogRiseBy, Motion.DialogGrowFrom);
 
         // Content and buttons share one padding resource, which would double the gap between them.
         if (Find(card, "CommandSpace") is Grid commands) commands.Padding = commands.Padding with { Top = 0 };
@@ -50,7 +51,7 @@ public static class DialogChrome
             if (Find(card, name) is not Button button) return;
             button.MinHeight = 36;
             if (dialog.DefaultButton == kind) button.FontWeight = FontWeights.SemiBold;
-            Springs.AttachPress(button, 0.95f);
+            Springs.AttachPress(button, Motion.PressedButton);
         }
     }
 

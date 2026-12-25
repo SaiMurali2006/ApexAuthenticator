@@ -6,7 +6,7 @@ The rules behind the numbers are in [docs/design.md](../../docs/design.md).
 
 ## What it promises
 
-- Text is readable, at least 4.5:1, for any accent colour a user picks, in light and dark. A test tries thousands of accents.
+- Text is readable, at least 4.5:1, for any accent colour a user picks, in every theme. A test tries thousands of accents.
 - No movement takes longer than half a second.
 - An app's icon has the same shape everywhere: title bar, lock screen, tray or menu bar.
 
@@ -14,11 +14,11 @@ The rules behind the numbers are in [docs/design.md](../../docs/design.md).
 
 | File | What it does |
 | --- | --- |
-| `ThemeColors.cs` | Every fixed colour, light and dark. **Change colours here.** |
+| `ThemeColors.cs` | Every fixed colour: light, dark and OLED. **Change colours here.** |
 | `AccentPalette.cs` | Button, text and chip colours made from one accent, and the colours offered in Settings |
 | `Motion.cs` | Every shared spring and time. **Change movement here.** `Spring.Left` gives the position for systems without springs. |
 | `AvatarColors.cs` | The tile with a letter in front of a list item |
-| `AppMark.cs` | The rounded square with an app's own shape |
+| `AppMark.cs` | The shield of the family, with an app's own sign in it |
 | `ColorMath.cs`, `Rgba.cs` | Contrast and colour conversion |
 
 ## Use it
@@ -28,7 +28,7 @@ AccentPalette palette = ThemeColors.Dark.Accent(accent);
 double height = from + (to - from) * (1 - Motion.Open.Left(milliseconds));
 ```
 
-A new app adds one `AppMark` with its shape. See `ApexAuthApp.cs` for the "A" and `SampleHost.cs` for a dot.
+A new app adds one `AppMark` with its sign. See `ApexAuthApp.cs` for the tick and `SampleHost.cs` for a dot.
 
 ## Change it
 

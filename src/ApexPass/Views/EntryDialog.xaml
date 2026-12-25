@@ -1,0 +1,59 @@
+<ContentDialog x:Class="ApexPass.Views.EntryDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:ApexPass.Controls"
+             xmlns:shell="using:Apex.Shell"
+             xmlns:ui="using:Apex.UI"
+             xmlns:views="using:ApexPass.Views"
+             Style="{StaticResource ApexDialog}" DefaultButton="Primary" CloseButtonText="Cancel"
+             Opened="OnOpened" Closed="OnClosed" PrimaryButtonClick="OnSubmit">
+  <ContentDialog.Resources>
+    <Style x:Key="FieldError" TargetType="TextBlock" BasedOn="{StaticResource ApexErrorText}">
+      <Setter Property="Margin" Value="0,-8,0,0"/>
+    </Style>
+  </ContentDialog.Resources>
+  <StackPanel x:Name="Fields" Spacing="12">
+    <TextBox x:Name="TitleBox" Header="Title" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
+    <TextBlock x:Name="TitleError" Style="{StaticResource FieldError}"/>
+
+    <StackPanel x:Name="LoginFields" Spacing="12" Visibility="Collapsed">
+      <TextBox x:Name="UserBox" Header="User name" PlaceholderText="name@example.com" Style="{StaticResource ApexTextBox}"
+               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
+      <Grid ColumnSpacing="4">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <PasswordBox x:Name="PasswordInput" Header="Password" Style="{StaticResource ApexPasswordBox}" PasswordRevealMode="Hidden" PasswordChanged="OnPasswordChanged"/>
+        <controls:RevealButton x:Name="PasswordReveal" Grid.Column="1" Subject="password" VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+      </Grid>
+      <shell:StrengthMeter x:Name="Meter" Visibility="Collapsed"/>
+      <ui:SpringExpander x:Name="GeneratorArea" Header="Generate a password" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <views:GeneratorPanel x:Name="Generator"/>
+      </ui:SpringExpander>
+      <TextBox x:Name="WebsitesBox" Header="Websites" PlaceholderText="One address on each line" Style="{StaticResource ApexTextBox}"
+               AcceptsReturn="True" TextWrapping="Wrap" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
+      <TextBlock x:Name="WebsiteError" Style="{StaticResource FieldError}"/>
+    </StackPanel>
+
+    <StackPanel x:Name="CardFields" Spacing="12" Visibility="Collapsed">
+      <TextBox x:Name="HolderBox" Header="Name on the card" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
+      <TextBox x:Name="CardNumberBox" Header="Card number" Style="{StaticResource ApexTextBox}" InputScope="Number"/>
+      <TextBlock x:Name="CardError" Style="{StaticResource FieldError}"/>
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <TextBox x:Name="ExpiryBox" Header="Valid until" PlaceholderText="MM/YY" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"/>
+        <TextBox x:Name="SecurityCodeBox" Grid.Column="1" Header="Security code" Style="{StaticResource ApexTextBox}" InputScope="Number"/>
+      </Grid>
+      <TextBlock x:Name="ExpiryError" Style="{StaticResource FieldError}"/>
+      <TextBlock x:Name="SecurityCodeError" Style="{StaticResource FieldError}"/>
+    </StackPanel>
+
+    <TextBox x:Name="NotesBox" Header="Notes" Style="{StaticResource ApexTextBox}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="240"/>
+
+    <ui:SpringExpander x:Name="Options" Header="More options" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+      <StackPanel x:Name="OptionFields" Spacing="12">
+        <AutoSuggestBox x:Name="FolderBox" Header="Folder" TextBoxStyle="{StaticResource ApexTextBox}" GotFocus="OnFolderFocus" TextChanged="OnFolderChanged"/>
+        <CheckBox x:Name="FavouriteBox" Content="Favourite"/>
+      </StackPanel>
+    </ui:SpringExpander>
+    <TextBlock x:Name="SaveError" Style="{StaticResource ApexErrorText}"/>
+  </StackPanel>
+</ContentDialog>

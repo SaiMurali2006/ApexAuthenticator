@@ -12,5 +12,5 @@ public static class Bounce
     public static void SetPress(DependencyObject element, double value) => element.SetValue(PressProperty, value);
 
     private static void OnPressChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        Springs.AttachPress((UIElement)d, (float)(double)e.NewValue);
+        Springs.AttachPress((UIElement)d, (double)e.NewValue);
 }

@@ -12,7 +12,7 @@ What makes ApexAuth ApexAuth, on any system: its name and mark, how accounts are
 
 | File | What it does |
 | --- | --- |
-| `ApexAuthApp.cs` | Name, words and the "A" mark |
+| `ApexAuthApp.cs` | Name, words and the tick in the mark |
 | `AccountVault.cs`, `AccountItems.cs` | Accounts in an `Apex.Vault` |
 | `AccountForm.cs` | Checks what someone typed for an account |
 | `SetupScan.cs` | From QR codes and copied links to accounts, also when a transfer has several codes |

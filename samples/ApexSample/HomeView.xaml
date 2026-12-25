@@ -3,66 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="using:Apex.UI"
              IsTabStop="False">
-  <Grid RowSpacing="4">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
-    <Grid Padding="16,4,16,4" ColumnSpacing="4">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <TextBlock Text="Notes" Style="{StaticResource ApexTitleText}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
-      <Button Grid.Column="1" Style="{StaticResource ApexIconButton}" Click="OnSettings" AutomationProperties.Name="Settings" ToolTipService.ToolTip="Settings">
-        <FontIcon Glyph="&#xE713;" FontSize="16"/>
-      </Button>
-      <Button Grid.Column="2" Style="{StaticResource ApexIconButton}" Click="OnLock" AutomationProperties.Name="Lock" ToolTipService.ToolTip="Lock">
-        <FontIcon Glyph="&#xE72E;" FontSize="16"/>
-      </Button>
-    </Grid>
-
-    <ScrollViewer Grid.Row="1" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-      <StackPanel Padding="16,4,16,24" Spacing="12">
-        <TextBox x:Name="TitleBox" Header="Title" Style="{StaticResource ApexTextBox}"/>
-        <TextBox x:Name="TextBox" Header="Note" Style="{StaticResource ApexTextBox}"/>
-        <Button x:Name="AddButton" Content="Add note" Style="{StaticResource ApexPrimaryButton}" HorizontalAlignment="Stretch" Click="OnAdd"/>
-        <StackPanel x:Name="Notes" Spacing="8"/>
-
-        <!-- The style guide: one of everything the look module offers. -->
-        <TextBlock Text="Style guide" Style="{StaticResource ApexTitleText}" Margin="0,16,0,0" AutomationProperties.HeadingLevel="Level1"/>
-        <Border Style="{StaticResource ApexCard}">
-          <StackPanel Spacing="8">
-            <TextBlock Text="ApexTitleText" Style="{StaticResource ApexTitleText}"/>
-            <TextBlock Text="ApexHeadingText" Style="{StaticResource ApexHeadingText}"/>
-            <TextBlock Text="ApexBodyText" Style="{StaticResource ApexBodyText}"/>
-            <TextBlock Text="ApexCaptionText" Style="{StaticResource ApexCaptionText}"/>
-            <TextBlock Text="123 456" Style="{StaticResource ApexCodeText}"/>
-          </StackPanel>
+  <Grid x:Name="Root">
+    <ui:ItemList x:Name="List" ItemsName="notes" AddName="Add note" AddRequested="OnAdd" Moved="OnMoved">
+      <ui:ItemList.FilterRow>
+        <Border Style="{StaticResource ApexSegmentFrame}">
+          <Grid ColumnSpacing="2" AutomationProperties.Name="Filter">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <RadioButton Content="All notes" GroupName="Filter" Style="{StaticResource ApexSegment}" IsChecked="True"/>
+            <RadioButton x:Name="WithText" Grid.Column="1" Content="With text" GroupName="Filter" Style="{StaticResource ApexSegment}" Checked="OnFilter" Unchecked="OnFilter"/>
+          </Grid>
         </Border>
-        <Border Style="{StaticResource ApexCard}">
-          <StackPanel Spacing="8">
-            <Button Content="ApexPrimaryButton" Style="{StaticResource ApexPrimaryButton}" HorizontalAlignment="Stretch" Click="OnInfo"/>
-            <Button Content="ApexButton" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnSuccess"/>
-            <Button Content="ApexDangerButton" Style="{StaticResource ApexDangerButton}" HorizontalAlignment="Stretch" Click="OnError"/>
-            <HyperlinkButton Content="ApexLinkButton" Style="{StaticResource ApexLinkButton}" HorizontalAlignment="Center"/>
-            <ToggleSwitch Header="ApexToggleSwitch" Style="{StaticResource ApexToggleSwitch}" IsOn="True"/>
-            <PasswordBox Header="ApexPasswordBox" Style="{StaticResource ApexPasswordBox}"/>
-          </StackPanel>
-        </Border>
-        <Border Style="{StaticResource ApexCard}">
-          <StackPanel Orientation="Horizontal" Spacing="16">
-            <ui:Logo x:Name="Mark" Width="40" Height="40"/>
-            <Border x:Name="Avatar" Width="40" Height="40" CornerRadius="10">
-              <TextBlock x:Name="Letter" Text="A" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-            <ui:CountdownRing x:Name="Ring" VerticalAlignment="Center"/>
-            <Border Background="{ThemeResource ApexAccentSoftBrush}" CornerRadius="8" Padding="12,8" VerticalAlignment="Center">
-              <TextBlock Text="Accent" Style="{StaticResource ApexBodyText}" Foreground="{ThemeResource ApexAccentTextBrush}" FontWeight="SemiBold"/>
-            </Border>
-          </StackPanel>
-        </Border>
-        <ui:SpringExpander Header="SpringExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-          <TextBlock Text="Opens on a spring and takes the layout along." Style="{StaticResource ApexBodyText}" TextWrapping="Wrap"/>
-        </ui:SpringExpander>
-      </StackPanel>
-    </ScrollViewer>
+      </ui:ItemList.FilterRow>
+      <ui:ItemList.EmptyContent>
+        <ui:EmptyState Glyph="&#xE70B;" Title="Write your first note" Text="Notes are kept in a vault, like in every app of the family."
+                       PrimaryText="Add note" PrimaryClick="OnAdd" SecondaryText="Style guide" SecondaryClick="OnGuide" Hint="The style guide is also in Settings."/>
+      </ui:ItemList.EmptyContent>
+    </ui:ItemList>
   </Grid>
 </UserControl>

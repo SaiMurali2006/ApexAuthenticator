@@ -151,4 +151,13 @@ public sealed class PasswordStrengthTests
         for (var i = 0; i < 20; i++) PasswordStrength.Evaluate(password);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), watch.Elapsed.ToString());
     }
+
+    [Theory]
+    [InlineData(0, StrengthLevel.Weak)]
+    [InlineData(34.9, StrengthLevel.Weak)]
+    [InlineData(35, StrengthLevel.Fair)]
+    [InlineData(45, StrengthLevel.Good)]
+    [InlineData(65, StrengthLevel.Strong)]
+    [InlineData(300, StrengthLevel.Strong)]
+    public void Known_bits_give_the_same_levels(double bits, StrengthLevel level) => Assert.Equal(level, PasswordStrength.LevelFor(bits));
 }

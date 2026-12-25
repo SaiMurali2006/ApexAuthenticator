@@ -1,0 +1,6 @@
+name,url,username,password,note
+example.com,https://example.com/login,ada@example.com,"fake,pass""word 1",
+Example App,android://ZmFrZS1oYXNo==@com.example.app/,ada,fäke-ünï-日本,
+shop.example,https://www.shop.example/account,ada,fake-3,"First line
+Second line, with a comma"
+,http://192.168.0.1/,admin,fake-4,

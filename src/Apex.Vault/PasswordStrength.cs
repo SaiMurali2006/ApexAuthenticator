@@ -38,18 +38,23 @@ public static class PasswordStrength
         + "ir id im ee oo ow op ol os pe pl po pa pr so su sp ss tt be ba bl bo br da di do fo fi fr ga gr ke wa we wh wi wo "
         + "ay ey ly ry ck ab ac ad ag ap av ak ai au ev ef ep ex ig iv mo mi mp nc ns ot ov rd rn sc ul um up ts gh ht";
 
-    public static StrengthResult Evaluate(string password)
+    public static StrengthResult Evaluate(ReadOnlySpan<char> password)
     {
-        password ??= "";
-        var steps = FindCheapestGuess(password.AsSpan(0, Math.Min(password.Length, MaxLength)));
+        var steps = FindCheapestGuess(password[..Math.Min(password.Length, MaxLength)]);
         var bits = steps[^1].Bits;
         var level = password.Length < IVault.MinPasswordLength ? StrengthLevel.TooShort
-            : bits < FairBits ? StrengthLevel.Weak
-            : bits < GoodBits ? StrengthLevel.Fair
-            : bits < StrongBits ? StrengthLevel.Good
-            : StrengthLevel.Strong;
+            : LevelFor(bits);
         return new StrengthResult(level, bits, HintFor(level, steps));
     }
+
+    // Also for something whose number of possibilities is known, such as a generated password.
+    public static StrengthLevel LevelFor(double bits) => bits switch
+    {
+        < FairBits => StrengthLevel.Weak,
+        < GoodBits => StrengthLevel.Fair,
+        < StrongBits => StrengthLevel.Good,
+        _ => StrengthLevel.Strong
+    };
 
     // steps[i] is the cheapest way an attacker could guess the first i characters, as a chain of single characters and patterns.
     private static Step[] FindCheapestGuess(ReadOnlySpan<char> text)

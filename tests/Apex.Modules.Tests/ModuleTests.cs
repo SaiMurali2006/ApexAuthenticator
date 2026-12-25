@@ -41,7 +41,7 @@ public sealed class ModuleTests
     {
         var module = Get(name);
         var builds = module.Code.References.Select(PackageOf).ToHashSet();
-        if (module.IsShared) Assert.DoesNotContain(builds, other => other.StartsWith("ApexAuth", StringComparison.Ordinal));
+        if (module.IsShared) Assert.DoesNotContain(builds, other => Module.Apps.Any(app => other.StartsWith(app, StringComparison.Ordinal)));
         if (module.RunsAnywhere)
         {
             Assert.DoesNotContain(builds, other => other == "WinUI" || other.EndsWith(".Windows", StringComparison.Ordinal));
@@ -84,11 +84,13 @@ public sealed class ModuleTests
             Assert.True(line.Split("://").Length - 1 == line.Split("xmlns").Skip(1).Count(part => part.Contains("://")) + line.Split("ms-appx://").Length - 1, line);
         }));
 
-    [Fact]
-    public void Nothing_unknown_ships_with_the_app()
+    [Theory]
+    [InlineData("ApexAuth")]
+    [InlineData("ApexPass")]
+    public void Nothing_unknown_ships_with_the_app(string app)
     {
         var known = Module.All.Select(module => module.Name).Concat(["NSec.Cryptography", "libsodium", "zxing"]).Concat(SdkWithoutCompanyName).ToHashSet();
-        var others = Directory.GetFiles(Module.AppFolder, "*.dll").Where(path => !known.Contains(Path.GetFileNameWithoutExtension(path))).ToList();
+        var others = Directory.GetFiles(Module.AppFolder(app), "*.dll").Where(path => !known.Contains(Path.GetFileNameWithoutExtension(path))).ToList();
         // The rest is WinUI. A package that slips in names another company here.
         Assert.All(others, path => Assert.Equal("Microsoft Corporation", FileVersionInfo.GetVersionInfo(path).CompanyName));
     }
@@ -98,7 +100,7 @@ public sealed class ModuleTests
     [InlineData("zxing")]
     public void Packages_reach_no_network_either(string file)
     {
-        var powers = Powers.Of(Compiled.Read(Path.Combine(Module.AppFolder, file + ".dll"))!);
+        var powers = Powers.Of(Compiled.Read(Path.Combine(Module.AppFolder("ApexAuth"), file + ".dll"))!);
         Assert.DoesNotContain("Network", powers);
         Assert.DoesNotContain("Web pages and other apps", powers);
         Assert.DoesNotContain("Files", powers);

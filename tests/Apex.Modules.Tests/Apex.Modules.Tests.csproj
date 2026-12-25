@@ -5,6 +5,7 @@
     <ProjectReference Include="../../src/Apex.Vault/Apex.Vault.csproj" />
     <!-- Built first and then read as files: the checks look at what was compiled, not at the source. -->
     <ProjectReference Include="../../src/ApexAuth/ApexAuth.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="ApexApp" />
+    <ProjectReference Include="../../src/ApexPass/ApexPass.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="ApexApp" />
     <ProjectReference Include="../../samples/ApexSample/ApexSample.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="ApexApp" />
   </ItemGroup>
   <Target Name="NoteAppFolders" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolveProjectReferences">

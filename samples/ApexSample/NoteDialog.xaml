@@ -1,0 +1,10 @@
+<ContentDialog x:Class="ApexSample.NoteDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource ApexDialog}" Title="Note" DefaultButton="Primary" PrimaryButtonText="Save" CloseButtonText="Cancel" PrimaryButtonClick="OnSave">
+  <StackPanel Spacing="12">
+    <TextBox x:Name="TitleBox" Header="Title" Style="{StaticResource ApexTextBox}"/>
+    <TextBox x:Name="TextBox" Header="Text (optional)" Style="{StaticResource ApexTextBox}"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
+  </StackPanel>
+</ContentDialog>

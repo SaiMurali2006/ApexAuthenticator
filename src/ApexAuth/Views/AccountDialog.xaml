@@ -5,22 +5,18 @@
              Style="{StaticResource ApexDialog}" DefaultButton="Primary" CloseButtonText="Cancel"
              Closed="OnClosed" PrimaryButtonClick="OnSubmit">
   <ContentDialog.Resources>
-    <Style x:Key="ErrorText" TargetType="TextBlock" BasedOn="{StaticResource ApexCaptionText}">
-      <Setter Property="Foreground" Value="{ThemeResource ApexDangerBrush}"/>
-      <Setter Property="TextWrapping" Value="Wrap"/>
-      <Setter Property="Visibility" Value="Collapsed"/>
+    <Style x:Key="FieldError" TargetType="TextBlock" BasedOn="{StaticResource ApexErrorText}">
       <Setter Property="Margin" Value="0,-8,0,0"/>
-      <Setter Property="AutomationProperties.LiveSetting" Value="Assertive"/>
     </Style>
   </ContentDialog.Resources>
   <StackPanel Spacing="12">
     <TextBox x:Name="ServiceBox" Header="Service" PlaceholderText="Example" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
     <TextBox x:Name="NameBox" Header="Account" PlaceholderText="name@example.com" Style="{StaticResource ApexTextBox}" IsSpellCheckEnabled="False"/>
-    <TextBlock x:Name="Error" Style="{StaticResource ErrorText}"/>
+    <TextBlock x:Name="Error" Style="{StaticResource FieldError}"/>
     <StackPanel x:Name="KeyFields" Spacing="12">
       <TextBox x:Name="KeyBox" Header="Setup key" PlaceholderText="Letters and numbers from the service" Style="{StaticResource ApexTextBox}"
                IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextWrapping="Wrap" LostFocus="OnKeyLostFocus"/>
-      <TextBlock x:Name="KeyError" Style="{StaticResource ErrorText}"/>
+      <TextBlock x:Name="KeyError" Style="{StaticResource FieldError}"/>
       <ui:SpringExpander x:Name="Options" Header="More options" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="12">
           <TextBlock Text="Leave these alone unless the service tells you otherwise." Style="{StaticResource ApexCaptionText}" TextWrapping="Wrap"/>
@@ -40,7 +36,7 @@
           </ComboBox>
           <TextBox x:Name="PeriodBox" Header="Period in seconds" Text="30" Style="{StaticResource ApexTextBox}"/>
           <TextBox x:Name="CounterBox" Header="Counter" Text="0" Style="{StaticResource ApexTextBox}" Visibility="Collapsed"/>
-          <TextBlock x:Name="OptionsError" Style="{StaticResource ErrorText}"/>
+          <TextBlock x:Name="OptionsError" Style="{StaticResource FieldError}"/>
         </StackPanel>
       </ui:SpringExpander>
     </StackPanel>

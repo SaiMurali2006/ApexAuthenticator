@@ -1,4 +1,5 @@
 using System.Numerics;
+using Apex.Design;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -111,7 +112,7 @@ public sealed partial class CountdownRing : UserControl
         }
         var fade = _stroke.Compositor.CreateColorKeyFrameAnimation();
         fade.InsertKeyFrame(1, color);
-        fade.Duration = TimeSpan.FromMilliseconds(250);
+        fade.Duration = TimeSpan.FromMilliseconds(Motion.RingColorMs);
         _stroke.StartAnimation("Color", fade);
     }
 

@@ -9,8 +9,7 @@
     <TextBox x:Name="WordsInput" Header="Your 12 words" PlaceholderText="With a space between them" Style="{StaticResource ApexTextBox}"
              TextWrapping="Wrap" MinHeight="116"/>
     <shell:NewPasswordFields x:Name="NewFields" Header="New master password" Visibility="Collapsed"/>
-    <TextBlock x:Name="Error" Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexDangerBrush}" TextWrapping="Wrap"
-               Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
     <ProgressBar x:Name="Busy" IsIndeterminate="True" Visibility="Collapsed"/>
   </StackPanel>
 </ContentDialog>

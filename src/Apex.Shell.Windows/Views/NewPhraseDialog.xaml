@@ -22,7 +22,7 @@
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
         </Grid>
       </Border>
-      <TextBlock Text="The words open this vault and its backups. They can't bring your accounts back without one of those files."
+      <TextBlock Text="The words open this vault and its backups. They can't bring anything back without one of those files."
                  Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexMutedTextBrush}" TextWrapping="Wrap"/>
       <TextBlock x:Name="ReplaceNote" Text="Your old words will stop opening this vault. Keep them for the backups you already have."
                  Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexMutedTextBrush}" TextWrapping="Wrap"/>
@@ -31,7 +31,6 @@
       <TextBlock Text="Type these words from your paper." Style="{StaticResource ApexBodyText}" TextWrapping="Wrap"/>
       <StackPanel x:Name="Checks" Spacing="12"/>
     </StackPanel>
-    <TextBlock x:Name="Error" Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexDangerBrush}" TextWrapping="Wrap"
-               Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+    <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}"/>
   </StackPanel>
 </ContentDialog>

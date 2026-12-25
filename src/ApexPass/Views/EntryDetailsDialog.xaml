@@ -1,0 +1,14 @@
+<ContentDialog x:Class="ApexPass.Views.EntryDetailsDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Apex.UI"
+             Style="{StaticResource ApexDialog}" DefaultButton="Primary"
+             PrimaryButtonText="Edit" CloseButtonText="Done" PrimaryButtonClick="OnEdit" Closed="OnClosed">
+  <StackPanel Spacing="12">
+    <StackPanel x:Name="Fields" Spacing="12"/>
+    <TextBlock x:Name="Nothing" Text="Only the title is filled in. Choose Edit to add more." Style="{StaticResource ApexBodyText}" Visibility="Collapsed"/>
+    <ui:SpringExpander x:Name="OldPasswords" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+      <StackPanel x:Name="OldFields" Spacing="12"/>
+    </ui:SpringExpander>
+  </StackPanel>
+</ContentDialog>

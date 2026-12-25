@@ -1,0 +1,88 @@
+using Apex.UI;
+using Apex.Vault;
+using ApexPass.Controls;
+using ApexPass.Core;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace ApexPass.Views;
+
+// Makes passwords and shows how strong they are. The button that uses one is there only when someone listens to Used.
+public sealed partial class GeneratorPanel : UserControl
+{
+    private static readonly (string Name, string Text)[] Separators = [("Hyphen", "-"), ("Dot", "."), ("Underscore", "_"), ("Space", " ")];
+
+    public GeneratorPanel()
+    {
+        InitializeComponent();
+        var defaults = new GeneratorOptions();
+        (LengthSlider.Minimum, LengthSlider.Maximum, LengthSlider.Value) = (PasswordGenerator.MinLength, PasswordGenerator.MaxLength, defaults.Length);
+        (WordCountSlider.Minimum, WordCountSlider.Maximum, WordCountSlider.Value) = (PasswordGenerator.MinWords, PasswordGenerator.MaxWords, defaults.WordCount);
+        (CapitalsSwitch.IsOn, DigitsSwitch.IsOn, SymbolsSwitch.IsOn, EasySwitch.IsOn) = (defaults.Capitals, defaults.Digits, defaults.Symbols, defaults.EasyToRead);
+        (CapitaliseSwitch.IsOn, AddDigitSwitch.IsOn) = (defaults.CapitaliseWords, defaults.AddDigit);
+        foreach (var separator in Separators) SeparatorBox.Items.Add(separator.Name);
+        SeparatorBox.SelectedIndex = Array.FindIndex(Separators, separator => separator.Text == defaults.Separator);
+
+        // Only now, because setting the values above raises the same events.
+        foreach (var slider in new[] { LengthSlider, WordCountSlider }) slider.ValueChanged += (_, _) => Renew();
+        foreach (var option in new[] { CapitalsSwitch, DigitsSwitch, SymbolsSwitch, EasySwitch, CapitaliseSwitch, AddDigitSwitch }) option.Toggled += (_, _) => Renew();
+        SeparatorBox.SelectionChanged += (_, _) => Renew();
+        WordsChoice.Checked += (_, _) => Renew();
+        CharactersChoice.Checked += (_, _) => Renew();
+        Loaded += (_, _) => UseButton.Visibility = ViewHelpers.Visible(Used is not null);
+        Renew();
+    }
+
+    public event Action<string>? Used;
+
+    public string Result { get; private set; } = "";
+
+    // For when its dialog closes.
+    public void Clear() => Result = ResultText.Text = "";
+
+    private GeneratorOptions Options => new()
+    {
+        Words = WordsChoice.IsChecked == true,
+        Length = (int)LengthSlider.Value,
+        Capitals = CapitalsSwitch.IsOn,
+        Digits = DigitsSwitch.IsOn,
+        Symbols = SymbolsSwitch.IsOn,
+        EasyToRead = EasySwitch.IsOn,
+        WordCount = (int)WordCountSlider.Value,
+        Separator = Separators[SeparatorBox.SelectedIndex].Text,
+        CapitaliseWords = CapitaliseSwitch.IsOn,
+        AddDigit = AddDigitSwitch.IsOn
+    };
+
+    private void Renew()
+    {
+        var options = Options;
+        Result = PasswordGenerator.Create(options);
+        ResultText.Text = options.Words ? Result : PrivateText.FillLines(Result);
+        Meter.Update(Judge(PasswordGenerator.Bits(options)));
+        LengthText.Text = $"{options.Length}";
+        WordCountText.Text = $"{options.WordCount}";
+        CharacterOptions.Visibility = ViewHelpers.Visible(!options.Words);
+        WordOptions.Visibility = ViewHelpers.Visible(options.Words);
+    }
+
+    private static StrengthResult Judge(double bits)
+    {
+        var level = PasswordStrength.LevelFor(bits);
+        return new(level, bits, level switch
+        {
+            StrengthLevel.Strong => "This password is hard to guess.",
+            StrengthLevel.Good => "Make it longer for important accounts.",
+            _ => "Make it longer."
+        });
+    }
+
+    private void OnNew(object sender, RoutedEventArgs e)
+    {
+        Renew();
+        Springs.Pulse(NewIcon);
+        Springs.Pulse(ResultText);
+    }
+
+    private void OnUse(object sender, RoutedEventArgs e) => Used?.Invoke(Result);
+}

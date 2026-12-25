@@ -2,6 +2,7 @@ using Apex.App;
 using Apex.Design;
 using Apex.UI;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Windows.System;
 
 namespace Apex.Shell;
@@ -34,17 +35,17 @@ public sealed partial class ShellWindow : Window
     public event Action? BackRequested;
 
     public bool AllowClose { get; set; }
-    public FrameworkElement ContentRoot => Root;
+    public Panel ContentRoot => Root;
     public UIElement? View => ViewHost.Child;
 
-    public void Show(UIElement view, float fromY)
+    public void Show(UIElement view, double fromY = Motion.RiseBy)
     {
         if (ViewHost.Child == view) return;
         ViewHost.Child = view;
         Springs.Enter(view, fromY);
     }
 
-    public void PlayEntrance() => Springs.Enter(Root, 28, 0.96f);
+    public void PlayEntrance() => Springs.Enter(Root, Motion.WindowRiseBy, Motion.WindowGrowFrom);
 
     public void ShowToast(string message, ToastKind kind) => Toasts.Show(message, kind);
 }

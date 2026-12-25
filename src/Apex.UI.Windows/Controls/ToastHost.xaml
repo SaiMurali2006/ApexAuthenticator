@@ -11,7 +11,7 @@
             <ThemeShadow/>
           </Border.Shadow>
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <FontIcon FontSize="16" VerticalAlignment="Center"/>
+            <FontIcon Style="{StaticResource ApexIcon}" VerticalAlignment="Center"/>
             <TextBlock Style="{StaticResource ApexBodyText}" MaxWidth="290" MaxLines="3" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                        AutomationProperties.LiveSetting="Polite"/>
           </StackPanel>

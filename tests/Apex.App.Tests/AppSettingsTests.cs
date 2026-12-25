@@ -20,9 +20,9 @@ public sealed class AppSettingsTests : IDisposable
     {
         var settings = Loaded();
         Assert.Equal((ThemeChoice.System, "#1FB6A8", 5), Values(settings));
-        (settings.Theme, settings.Accent, settings.AutoLockMinutes) = (ThemeChoice.Dark, "ff6b81", 15);
+        (settings.Theme, settings.Accent, settings.AutoLockMinutes) = (ThemeChoice.Oled, "ff6b81", 15);
         settings.Save();
-        Assert.Equal((ThemeChoice.Dark, "#FF6B81", 15), Values(Loaded()));
+        Assert.Equal((ThemeChoice.Oled, "#FF6B81", 15), Values(Loaded()));
         Assert.Equal(["settings.json"], Directory.GetFileSystemEntries(_dir).Select(Path.GetFileName));
     }
 

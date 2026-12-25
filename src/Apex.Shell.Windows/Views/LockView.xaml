@@ -11,8 +11,7 @@
       <PasswordBox x:Name="PasswordInput" PlaceholderText="Master password" Style="{StaticResource ApexPasswordBox}"
                    AutomationProperties.Name="Master password" KeyDown="OnPasswordKeyDown"/>
       <shell:NewPasswordFields x:Name="NewFields" Header="Master password" Submitted="Submit"/>
-      <TextBlock x:Name="Error" Style="{StaticResource ApexCaptionText}" Foreground="{ThemeResource ApexDangerBrush}" TextAlignment="Center" TextWrapping="Wrap"
-                 Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive"/>
+      <TextBlock x:Name="Error" Style="{StaticResource ApexErrorText}" TextAlignment="Center"/>
       <Button x:Name="SubmitButton" Style="{StaticResource ApexPrimaryButton}" HorizontalAlignment="Stretch" Click="OnSubmitClick">
         <StackPanel Orientation="Horizontal" Spacing="10">
           <ProgressRing x:Name="Busy" Width="16" Height="16" MinWidth="16" MinHeight="16" IsActive="False" Visibility="Collapsed" Foreground="{ThemeResource ApexOnAccentBrush}"/>
@@ -22,7 +21,7 @@
       <Button x:Name="StartAgainButton" Content="Start with an empty vault" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnStartAgainClick" Visibility="Collapsed"/>
       <Button x:Name="HelloButton" Style="{StaticResource ApexButton}" HorizontalAlignment="Stretch" Click="OnHelloClick" AutomationProperties.Name="Use Windows Hello">
         <StackPanel Orientation="Horizontal" Spacing="10">
-          <FontIcon Glyph="&#xE928;" FontSize="16"/>
+          <FontIcon Glyph="&#xE928;" Style="{StaticResource ApexIcon}"/>
           <TextBlock Text="Use Windows Hello"/>
         </StackPanel>
       </Button>

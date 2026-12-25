@@ -24,6 +24,10 @@ public abstract class VaultItems<T> where T : class
     // Items that count as the same when adding or importing; the second one is skipped.
     public abstract bool AreSame(T a, T b);
 
+    // The same number for items that are the same. Built from everything AreSame looks at, secrets too:
+    // otherwise a file with thousands of similar items is slow to import, and locking has to wait for it.
+    public abstract int HashOf(T item);
+
     // Reads the app's version 1 files, from before this format. Null when the app never had any. The vault wipes the result.
     public virtual IReadOnlyList<T>? OpenVersion1(byte[] file, string password) => null;
 }

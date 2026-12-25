@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Apex.Windows.props" />
+  <Import Project="../Apex.WindowsApp.props" />
+  <PropertyGroup>
+    <AssemblyName>ApexPass</AssemblyName>
+    <RootNamespace>ApexPass</RootNamespace>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Apex.App/Apex.App.csproj" />
+    <ProjectReference Include="../Apex.Platform.Windows/Apex.Platform.Windows.csproj" />
+    <ProjectReference Include="../Apex.Shell.Windows/Apex.Shell.Windows.csproj" />
+    <ProjectReference Include="../Apex.UI.Windows/Apex.UI.Windows.csproj" />
+    <ProjectReference Include="../Apex.Vault/Apex.Vault.csproj" />
+    <ProjectReference Include="../ApexPass.Core/ApexPass.Core.csproj" />
+    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

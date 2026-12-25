@@ -20,17 +20,22 @@
       <SolidColorBrush x:Key="ApexAccentBrush" Color="#6D61EB"/>
       <SolidColorBrush x:Key="ApexOnAccentBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="ApexAccentSoftBrush" Color="#297C73FF"/>
-      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="#9B9CFF"/>
+      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="#8783FF"/>
 
-      <SolidColorBrush x:Key="ApexWindowBrush" Color="#202020"/>
-      <SolidColorBrush x:Key="ApexCardBrush" Color="#0FFFFFFF"/>
-      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="#1AFFFFFF"/>
-      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="#14FFFFFF"/>
-      <SolidColorBrush x:Key="ApexOverlayBrush" Color="#2B2B2E"/>
-      <SolidColorBrush x:Key="ApexToastBrush" Color="#37373C"/>
-      <SolidColorBrush x:Key="ApexTrackBrush" Color="#1FFFFFFF"/>
-      <SolidColorBrush x:Key="ApexTextBrush" Color="#F4F4F6"/>
-      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#A9A9B3"/>
+      <SolidColorBrush x:Key="ApexWindowBrush" Color="#0C0C0F"/>
+      <SolidColorBrush x:Key="ApexCardBrush" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="#17FFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="#17FFFFFF"/>
+      <SolidColorBrush x:Key="ApexOverlayBrush" Color="#161619"/>
+      <SolidColorBrush x:Key="ApexToastBrush" Color="#212126"/>
+      <SolidColorBrush x:Key="ApexTrackBrush" Color="#24FFFFFF"/>
+      <SolidColorBrush x:Key="ApexButtonBrush" Color="#14FFFFFF"/>
+      <SolidColorBrush x:Key="ApexButtonHoverBrush" Color="#1FFFFFFF"/>
+      <SolidColorBrush x:Key="ApexButtonPressedBrush" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ApexFieldBrush" Color="#0AFFFFFF"/>
+      <SolidColorBrush x:Key="ApexFieldStrokeBrush" Color="#26FFFFFF"/>
+      <SolidColorBrush x:Key="ApexTextBrush" Color="#FAFAFA"/>
+      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#A1A1AA"/>
 
       <SolidColorBrush x:Key="ApexDangerBrush" Color="#FF8F9E"/>
       <SolidColorBrush x:Key="ApexDangerFillBrush" Color="#D13A50"/>
@@ -42,6 +47,10 @@
 
       <!-- WinUI keys that stock controls read. ThemeService adds the ones that share a colour with ours. -->
       <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent"/>
       <Thickness x:Key="TextControlBorderThemeThicknessFocused">1.5</Thickness>
     </ResourceDictionary>
 
@@ -49,28 +58,37 @@
       <SolidColorBrush x:Key="ApexAccentBrush" Color="#6D61EB"/>
       <SolidColorBrush x:Key="ApexOnAccentBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="ApexAccentSoftBrush" Color="#247C73FF"/>
-      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="#5948D0"/>
+      <SolidColorBrush x:Key="ApexAccentTextBrush" Color="#6355DF"/>
 
-      <SolidColorBrush x:Key="ApexWindowBrush" Color="#DADADA"/>
-      <SolidColorBrush x:Key="ApexCardBrush" Color="#BFFFFFFF"/>
-      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="#F2FFFFFF"/>
-      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="#12000000"/>
-      <SolidColorBrush x:Key="ApexOverlayBrush" Color="#FBFBFC"/>
+      <SolidColorBrush x:Key="ApexWindowBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexCardHoverBrush" Color="#F6F6F9"/>
+      <SolidColorBrush x:Key="ApexCardStrokeBrush" Color="#1A1A1A2E"/>
+      <SolidColorBrush x:Key="ApexOverlayBrush" Color="#FFFFFF"/>
       <SolidColorBrush x:Key="ApexToastBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="ApexTrackBrush" Color="#1F000000"/>
-      <SolidColorBrush x:Key="ApexTextBrush" Color="#1A1A1F"/>
-      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#5C5C66"/>
+      <SolidColorBrush x:Key="ApexTrackBrush" Color="#171A1A2E"/>
+      <SolidColorBrush x:Key="ApexButtonBrush" Color="#0F1A1A2E"/>
+      <SolidColorBrush x:Key="ApexButtonHoverBrush" Color="#1A1A1A2E"/>
+      <SolidColorBrush x:Key="ApexButtonPressedBrush" Color="#0A1A1A2E"/>
+      <SolidColorBrush x:Key="ApexFieldBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexFieldStrokeBrush" Color="#2B1A1A2E"/>
+      <SolidColorBrush x:Key="ApexTextBrush" Color="#0B0B10"/>
+      <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#62626D"/>
 
-      <SolidColorBrush x:Key="ApexDangerBrush" Color="#A81A33"/>
-      <SolidColorBrush x:Key="ApexDangerFillBrush" Color="#C22A42"/>
-      <SolidColorBrush x:Key="ApexDangerFillHoverBrush" Color="#AE2039"/>
-      <SolidColorBrush x:Key="ApexDangerFillPressedBrush" Color="#9A1830"/>
+      <SolidColorBrush x:Key="ApexDangerBrush" Color="#DC1041"/>
+      <SolidColorBrush x:Key="ApexDangerFillBrush" Color="#E31F46"/>
+      <SolidColorBrush x:Key="ApexDangerFillHoverBrush" Color="#D6003C"/>
+      <SolidColorBrush x:Key="ApexDangerFillPressedBrush" Color="#C40036"/>
       <SolidColorBrush x:Key="ApexOnDangerFillBrush" Color="#FFFFFF"/>
-      <SolidColorBrush x:Key="ApexWarningBrush" Color="#A66200"/>
-      <SolidColorBrush x:Key="ApexSuccessBrush" Color="#086A40"/>
+      <SolidColorBrush x:Key="ApexWarningBrush" Color="#A95B00"/>
+      <SolidColorBrush x:Key="ApexSuccessBrush" Color="#007F4E"/>
 
       <!-- WinUI keys that stock controls read. ThemeService adds the ones that share a colour with ours. -->
       <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent"/>
+      <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent"/>
       <Thickness x:Key="TextControlBorderThemeThicknessFocused">1.5</Thickness>
     </ResourceDictionary>
 
@@ -87,6 +105,11 @@
       <SolidColorBrush x:Key="ApexOverlayBrush" Color="{ThemeResource SystemColorWindowColor}"/>
       <SolidColorBrush x:Key="ApexToastBrush" Color="{ThemeResource SystemColorWindowColor}"/>
       <SolidColorBrush x:Key="ApexTrackBrush" Color="{ThemeResource SystemColorGrayTextColor}"/>
+      <SolidColorBrush x:Key="ApexButtonBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+      <SolidColorBrush x:Key="ApexButtonHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+      <SolidColorBrush x:Key="ApexButtonPressedBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+      <SolidColorBrush x:Key="ApexFieldBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexFieldStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
       <SolidColorBrush x:Key="ApexTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
       <SolidColorBrush x:Key="ApexMutedTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
 

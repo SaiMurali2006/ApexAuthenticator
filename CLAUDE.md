@@ -1,23 +1,25 @@
-# ApexAuth — CLAUDE.md
+# ApexAuth and ApexPass — CLAUDE.md
 
 > **Read next.** [docs/architecture.md](docs/architecture.md) shows how the modules fit together. Each module has a README with its job, its promises and what it may touch. [docs/design.md](docs/design.md) is the design language of the Apex family: add a line to its changelog when type, colour, shape or movement changes.
 >
 > **Open work.** [TODO.md](TODO.md) lists what to do next, most urgent first.
 
 ## What this is
-A Windows authenticator that lives in the system tray, made of modules that later Apex apps and a Mac version share. C# + WinUI 3 (Windows App SDK, unpackaged). Fully offline: no code in this repo may open a network connection.
+Two Windows apps that live in the system tray: ApexAuth, an authenticator, and ApexPass, a password manager. Both are made of the same modules, which later Apex apps and a Mac version share too. C# + WinUI 3 (Windows App SDK, unpackaged). Fully offline: no code in this repo may open a network connection.
 
 Targets .NET 10 (LTS); versions live in `Directory.Build.props`.
 
 ## Build, test, run
 ```powershell
-dotnet build src/ApexAuth
+dotnet build src/ApexAuth                 # or src/ApexPass
 dotnet test ApexAuth.sln                  # everything
 dotnet test tests/Apex.Vault.Tests        # one module
 dotnet test tests/Apex.Modules.Tests      # borders, no network, READMEs match the code
-dotnet run --project src/ApexAuth
+dotnet run --project src/ApexAuth         # or src/ApexPass
 ```
-Debug builds only: `APEXAUTH_DATA_DIR` redirects all data files, `APEXAUTH_ALLOW_CAPTURE=1` permits screenshots. **Always set `APEXAUTH_DATA_DIR` when testing**, so the real vault in `%APPDATA%\ApexAuth` is never touched.
+Debug builds only: `APEXAUTH_DATA_DIR` redirects all data files, `APEXAUTH_ALLOW_CAPTURE=1` permits screenshots. ApexPass has `APEXPASS_DATA_DIR` and `APEXPASS_ALLOW_CAPTURE`. **Always set the data folder when testing**, so the real vaults in `%APPDATA%\ApexAuth` and `%APPDATA%\ApexPass` are never touched.
+
+Building the solution and building one project write to different folders: `bin/x64/Debug` and `bin/Debug`. Start the copy you just built.
 
 ## Layout
 ```
@@ -28,11 +30,13 @@ src/                      Shared by every system (net10.0, no Windows):
   Apex.Design/             Colours, contrast, movement, app marks
   Apex.App/                AppSession: locking, unlocking, saving, identity checks; settings, sentences
   ApexAuth.Core/           Accounts, adding, searching, read-only v1 files
+  ApexPass.Core/           Entries, forms, search, password generator, check-up, imports
                           Windows only:
   Apex.Platform.Windows/   Every Win32/WinRT call: tray, window, clipboard, Hello, session, capture, pickers
-  Apex.UI.Windows/         Tokens.xaml, Styles.xaml, ThemeService, Springs, shared controls
+  Apex.UI.Windows/         Tokens.xaml, Styles.xaml, ThemeService, Springs, shared controls such as ItemList and ItemCard
   Apex.Shell.Windows/      AppShell (window, navigation, dialogs), lock screen, Settings, phrase and password dialogs
   ApexAuth/                AppHost, list of codes, account dialogs
+  ApexPass/                AppHost, list of entries, dialogs for entries, generator, check-up and import
 samples/ApexSample/       Tiny app on the same modules; style guide and start for a new app
 tests/                    One project per shared module, and Apex.Modules.Tests for the borders
 docs/                     Architecture, vault format, design; plans for sync, a Mac version and new apps
@@ -68,15 +72,15 @@ docs/                     Architecture, vault format, design; plans for sync, a 
 
 ## Design
 Feel: a small, calm, premium Windows 11 app that is playful on touch. Fluent materials with the Apex identity.
-- 400×640 window, bottom-right by the tray, Mica Alt backdrop, content into the title bar, rounded system corners.
-- User accent (default violet `#7C73FF`), Light/Dark/System. Accent is for interactive elements, codes and rings only; surfaces stay neutral.
+- 400×640 window, bottom-right by the tray, plain window colour (pure white, near black, or black for OLED; no Mica), content into the title bar, rounded system corners.
+- User accent (default violet `#7C73FF`), System/Light/Dark/OLED. Accent is for interactive elements, codes and rings only; surfaces stay neutral.
 - `Segoe UI Variable`. Headings Bold/SemiBold, body Normal/SemiBold; codes in `Cascadia Mono, Consolas` SemiBold 28.
 - Radii 8 / 12 / 16. Spacing on a 4 px grid; 16 px page margin. One primary button per view.
-- Motion: springs, never linear. Press squish then bouncy release; lists stagger in; codes pulse on change; nothing over ~500 ms. Honour the Windows "animation effects" setting.
+- Motion: springs, never linear. Press squish then bouncy release; lists stagger in; codes roll to the next one; nothing over ~500 ms. Honour the Windows "animation effects" setting.
 - Everything reachable by keyboard, with `AutomationProperties.Name` on every icon-only control. Text contrast at least 4.5:1 in both themes with any accent.
 - Copy is short and plain: sentence case, no jargon, no exclamation marks, errors say what to do next.
 
 ### Resource keys
 Brushes (use `{ThemeResource}`): `ApexAccentBrush` `ApexOnAccentBrush` `ApexAccentSoftBrush` `ApexAccentTextBrush` (accent adjusted for contrast on surfaces) `ApexCardBrush` `ApexCardHoverBrush` `ApexCardStrokeBrush` `ApexTextBrush` `ApexMutedTextBrush` `ApexDangerBrush` `ApexSuccessBrush`
 
-Styles (use `{StaticResource}`): buttons `ApexPrimaryButton` `ApexButton` `ApexIconButton` `ApexDangerButton` `ApexLinkButton` (for a HyperlinkButton); text `ApexTitleText` `ApexHeadingText` `ApexBodyText` `ApexCaptionText` `ApexCodeText`; inputs `ApexTextBox` `ApexPasswordBox`; `ApexCard` (Border); `ApexDialog` (ContentDialog)
+Styles (use `{StaticResource}`): buttons `ApexPrimaryButton` `ApexButton` `ApexIconButton` `ApexDangerButton` `ApexLinkButton` (for a HyperlinkButton); text `ApexTitleText` `ApexHeadingText` `ApexBodyText` `ApexCaptionText` `ApexErrorText` `ApexCodeText` `ApexSecretText`; inputs `ApexTextBox` `ApexPasswordBox`; `ApexCard` (Border); `ApexSegment` in an `ApexSegmentFrame` (joined choices); `ApexIcon` `ApexBadgeIcon` (FontIcon); `ApexLetterTile` `ApexLetterText`; `ApexDialog` (ContentDialog)

@@ -25,7 +25,7 @@ public sealed unsafe class SecureClipboard : IDisposable
     public SecureClipboard() => _window = new HiddenWindow(OnMessage);
 
     // False when the clipboard was busy or refused the data. A code is never placed without its privacy flags.
-    public bool Copy(string code)
+    public bool Copy(ReadOnlySpan<char> code)
     {
         if (!TryOpen(_window.Handle)) return false;
         Native.KillTimer(_window.Handle, ClearTimer);
