@@ -60,10 +60,12 @@ Eight digits mean see-through, written as in CSS: `#FFFFFF0F` is white with an o
 | `CardStroke` | `#FFFFFF12` | `#1A1A2E14` | The 1 px line around cards, dialogs and messages |
 | `Overlay` | `#232328` | `#FFFFFF` | Dialogs, and menus where the system has no look of its own for them |
 | `Toast` | `#2E2E35` | `#FFFFFF` | Messages |
-| `Track` | `#FFFFFF1F` | `#1A1A2E17` | The empty part of a ring or meter |
+| `Track` | `#FFFFFF1F` | `#1A1A2E17` | The empty part of a ring, meter, slider or switch |
 | `Button` | `#FFFFFF14` | `#1A1A2E12` | A button that isn't the main one |
 | `ButtonHover` | `#FFFFFF1F` | `#1A1A2E1C` | The same under the mouse |
 | `ButtonPressed` | `#FFFFFF0D` | `#1A1A2E0D` | The same while pressed, or when it can't be used |
+| `Field` | `#FFFFFF0A` | `#FFFFFF` | Text fields and lists that drop down |
+| `FieldStroke` | `#FFFFFF1F` | `#1A1A2E26` | The even 1 px line around them, and around a switch that is off |
 | `Text` | `#F4F4F6` | `#17171D` | Text |
 | `MutedText` | `#A9A9B3` | `#63636F` | Second lines and explanations |
 | `Danger` | `#FF8F9E` | `#DC1041` | Error text, "Delete" in a menu, the last seconds of a ring |
@@ -409,7 +411,7 @@ Add a line when type, colour, shape or movement changes.
 
 | Date | What changed |
 | --- | --- |
-| 2026-12-25 | A fresher look. Light: a nearly white window with white cards instead of see-through cards on grey, brighter accent, red, amber and green, and paler letter tiles. Dark: the window, dialogs and messages are a little darker and bluer. The window keeps its own colour whatever the wallpaper, and a button that isn't the main one has a soft fill instead of a line. |
+| 2026-12-25 | A fresher look. Light: a nearly white window with white cards instead of see-through cards on grey, brighter accent, red, amber and green, and paler letter tiles. Dark: the window, dialogs and messages are a little darker and bluer. The window keeps its own colour whatever the wallpaper, and a button that isn't the main one has a soft fill instead of a line. Fields and lists have the same thin line on all sides, without the darker one below. |
 | 2026-12-25 | New marks: a shield with a raised top that every app shares, with a tick for ApexAuth and a keyhole for ApexPass, instead of the letters "A" and "P". |
 | 2026-12-25 | The list, its cards and the empty list are shared by every app, and every movement has a name in the tables. New: a compact card, a filter row under the search field, `ApexSecretText` for passwords. ApexAuth looks the same as before. |
 | 2026-12-24 | This file became complete enough to hand to another project, and tests compare its tables with the code. The page about the older look is gone. The look itself did not change. |

@@ -33,6 +33,16 @@ public sealed class ThemeService(ThemeChoice choice, Rgba accent)
         ("ContentDialogBackground", "ApexOverlayBrush"), ("ContentDialogBorderBrush", "ApexCardStrokeBrush"),
         ("ButtonBackground", "ApexButtonBrush"), ("ButtonBackgroundPointerOver", "ApexButtonHoverBrush"),
         ("ButtonBackgroundPressed", "ApexButtonPressedBrush"), ("ButtonBackgroundDisabled", "ApexButtonPressedBrush"),
+        ("TextControlBackground", "ApexFieldBrush"), ("TextControlBackgroundPointerOver", "ApexFieldBrush"),
+        ("TextControlBackgroundFocused", "ApexFieldBrush"), ("TextControlBorderBrush", "ApexFieldStrokeBrush"),
+        ("TextControlBorderBrushPointerOver", "ApexFieldStrokeBrush"), ("ComboBoxBackground", "ApexFieldBrush"),
+        ("ComboBoxBackgroundPointerOver", "ApexCardHoverBrush"), ("ComboBoxBackgroundPressed", "ApexCardHoverBrush"),
+        ("ComboBoxBorderBrush", "ApexFieldStrokeBrush"), ("ComboBoxBorderBrushPointerOver", "ApexFieldStrokeBrush"),
+        ("ComboBoxBorderBrushPressed", "ApexFieldStrokeBrush"), ("SliderTrackFill", "ApexTrackBrush"),
+        ("SliderTrackFillPointerOver", "ApexTrackBrush"), ("SliderTrackFillPressed", "ApexTrackBrush"),
+        ("ToggleSwitchFillOff", "ApexTrackBrush"), ("ToggleSwitchFillOffPointerOver", "ApexTrackBrush"),
+        ("ToggleSwitchFillOffPressed", "ApexTrackBrush"), ("ToggleSwitchStrokeOff", "ApexFieldStrokeBrush"),
+        ("ToggleSwitchStrokeOffPointerOver", "ApexFieldStrokeBrush"), ("ToggleSwitchStrokeOffPressed", "ApexFieldStrokeBrush"),
         ("TextControlBorderBrushFocused", "ApexAccentTextBrush"), ("TextControlHeaderForeground", "ApexTextBrush"),
     ];
 

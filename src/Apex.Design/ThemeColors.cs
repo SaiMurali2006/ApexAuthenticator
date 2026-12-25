@@ -18,6 +18,9 @@ public sealed record ThemeColors
     public required Rgba Button { get; init; }
     public required Rgba ButtonHover { get; init; }
     public required Rgba ButtonPressed { get; init; }
+    // What can be typed in or opened: text fields and drop-down lists.
+    public required Rgba Field { get; init; }
+    public required Rgba FieldStroke { get; init; }
     public required Rgba Text { get; init; }
     public required Rgba MutedText { get; init; }
     // Danger, Warning and Success are for text and icons on surfaces; DangerFill is for buttons.
@@ -41,6 +44,8 @@ public sealed record ThemeColors
         Button = new(0xFF, 0xFF, 0xFF, 0x14),
         ButtonHover = new(0xFF, 0xFF, 0xFF, 0x1F),
         ButtonPressed = new(0xFF, 0xFF, 0xFF, 0x0D),
+        Field = new(0xFF, 0xFF, 0xFF, 0x0A),
+        FieldStroke = new(0xFF, 0xFF, 0xFF, 0x1F),
         Text = new(0xF4, 0xF4, 0xF6, 0xFF),
         MutedText = new(0xA9, 0xA9, 0xB3, 0xFF),
         Danger = new(0xFF, 0x8F, 0x9E, 0xFF),
@@ -64,6 +69,8 @@ public sealed record ThemeColors
         Button = new(0x1A, 0x1A, 0x2E, 0x12),
         ButtonHover = new(0x1A, 0x1A, 0x2E, 0x1C),
         ButtonPressed = new(0x1A, 0x1A, 0x2E, 0x0D),
+        Field = new(0xFF, 0xFF, 0xFF, 0xFF),
+        FieldStroke = new(0x1A, 0x1A, 0x2E, 0x26),
         Text = new(0x17, 0x17, 0x1D, 0xFF),
         MutedText = new(0x63, 0x63, 0x6F, 0xFF),
         Danger = new(0xDC, 0x10, 0x41, 0xFF),

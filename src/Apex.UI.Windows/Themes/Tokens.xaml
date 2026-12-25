@@ -32,6 +32,8 @@
       <SolidColorBrush x:Key="ApexButtonBrush" Color="#14FFFFFF"/>
       <SolidColorBrush x:Key="ApexButtonHoverBrush" Color="#1FFFFFFF"/>
       <SolidColorBrush x:Key="ApexButtonPressedBrush" Color="#0DFFFFFF"/>
+      <SolidColorBrush x:Key="ApexFieldBrush" Color="#0AFFFFFF"/>
+      <SolidColorBrush x:Key="ApexFieldStrokeBrush" Color="#1FFFFFFF"/>
       <SolidColorBrush x:Key="ApexTextBrush" Color="#F4F4F6"/>
       <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#A9A9B3"/>
 
@@ -68,6 +70,8 @@
       <SolidColorBrush x:Key="ApexButtonBrush" Color="#121A1A2E"/>
       <SolidColorBrush x:Key="ApexButtonHoverBrush" Color="#1C1A1A2E"/>
       <SolidColorBrush x:Key="ApexButtonPressedBrush" Color="#0D1A1A2E"/>
+      <SolidColorBrush x:Key="ApexFieldBrush" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ApexFieldStrokeBrush" Color="#261A1A2E"/>
       <SolidColorBrush x:Key="ApexTextBrush" Color="#17171D"/>
       <SolidColorBrush x:Key="ApexMutedTextBrush" Color="#63636F"/>
 
@@ -104,6 +108,8 @@
       <SolidColorBrush x:Key="ApexButtonBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
       <SolidColorBrush x:Key="ApexButtonHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
       <SolidColorBrush x:Key="ApexButtonPressedBrush" Color="{ThemeResource SystemColorButtonFaceColor}"/>
+      <SolidColorBrush x:Key="ApexFieldBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+      <SolidColorBrush x:Key="ApexFieldStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
       <SolidColorBrush x:Key="ApexTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
       <SolidColorBrush x:Key="ApexMutedTextBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
 

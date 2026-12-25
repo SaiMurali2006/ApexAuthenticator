@@ -46,6 +46,7 @@ public sealed class ContrastTests
             foreach (var fill in new[] { theme.DangerFill, theme.DangerFillHover, theme.DangerFillPressed })
                 AssertReadable(theme.OnDangerFill, fill, $"danger button {fill.ToHex()}, {name}");
             AssertReadable(theme.Text, theme.Toast, $"toast, {name}");
+            foreach (var surface in Surfaces(theme)) AssertReadable(theme.MutedText, ColorMath.Over(theme.Field, surface), $"field, {name}");
             foreach (var button in new[] { theme.Button, theme.ButtonHover, theme.ButtonPressed })
             {
                 foreach (var surface in Surfaces(theme)) AssertReadable(theme.Text, ColorMath.Over(button, surface), $"button, {name}");
